@@ -69,7 +69,7 @@ bun add @vuqs/core
 
 </details>
 
-Requires Vue 3.5+ and Node 22+. ESM-only.
+Requires Vue 3.5+ and Node 24.15+. ESM-only.
 
 ## Usage
 

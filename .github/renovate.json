@@ -51,11 +51,11 @@
       "enabled": false
     },
     {
-      "description": "Match the Node.js 22 compatibility target",
+      "description": "Match the Node.js 24 compatibility target",
       "matchPackageNames": [
         "@types/node"
       ],
-      "allowedVersions": "<23"
+      "allowedVersions": "<25"
     },
     {
       "description": "Keep the package manager within the supported pnpm 12 range",

@@ -28,7 +28,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           cache: pnpm
 
       - name: Install dependencies
@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [22, 24]
+        node: [24, 26]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -71,7 +71,7 @@ jobs:
         run: pnpm exec turbo run test:coverage --filter=@vuqs/core
 
       - name: Upload coverage to Codecov
-        if: matrix.node == 24
+        if: matrix.node == 26
         uses: codecov/codecov-action@v7
         with:
           use_oidc: true
@@ -93,7 +93,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [22, 24]
+        node: [24, 26]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
