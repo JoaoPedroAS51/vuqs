@@ -16,25 +16,49 @@ import {
 // silently agree with wrong production behavior.
 describe('default resolution matrix oracle anchors', () => {
   it('derives handwritten flat expectations', () => {
-    const base: FlatCase = { label: '', urls: ['absent', 'absent'], statics: [true, true], own: 'none', gated: false, runtime: 'none' }
+    const base: FlatCase = {
+      label: '',
+      urls: ['absent', 'absent'],
+      statics: [true, true],
+      own: 'none',
+      gated: false,
+      runtime: 'none',
+    }
 
     expect(expectFlat({ ...base }).resolved).toEqual({ a: 1, b: 2 })
     expect(expectFlat({ ...base, runtime: 'partial' }).resolved).toEqual({ a: 20, b: 2 })
     expect(expectFlat({ ...base, own: 'partial', runtime: 'partial' }).resolved).toEqual({ a: 20, b: 2 })
     expect(expectFlat({ ...base, own: 'partial' }).resolved).toEqual({ a: 10, b: 2 })
-    expect(expectFlat({ ...base, urls: ['absent', 'valid'], runtime: 'full' })).toEqual({
+    expect(expectFlat({
+      ...base,
+      urls: ['absent', 'valid'],
+      runtime: 'full',
+    })).toEqual({
       explicit: { b: 31 },
       resolved: { a: 20, b: 31 },
     })
-    expect(expectFlat({ ...base, gated: true, own: 'partial', runtime: 'full' })).toEqual({
+    expect(expectFlat({
+      ...base,
+      gated: true,
+      own: 'partial',
+      runtime: 'full',
+    })).toEqual({
       explicit: undefined,
       resolved: undefined,
     })
-    expect(expectFlat({ ...base, urls: ['invalid', 'absent'], statics: [false, false] })).toEqual({
+    expect(expectFlat({
+      ...base,
+      urls: ['invalid', 'absent'],
+      statics: [false, false],
+    })).toEqual({
       explicit: undefined,
       resolved: undefined,
     })
-    expect(expectFlat({ ...base, statics: [false, false], own: 'partial' }).resolved).toEqual({ a: 10 })
+    expect(expectFlat({
+      ...base,
+      statics: [false, false],
+      own: 'partial',
+    }).resolved).toEqual({ a: 10 })
   })
 
   it('derives handwritten nested expectations', () => {
@@ -49,35 +73,87 @@ describe('default resolution matrix oracle anchors', () => {
       runtime: 'none',
     }
 
-    expect(expectNested(base).resolved).toEqual({ x: 1, inner: { y: 2, z: 3 } })
+    expect(expectNested(base).resolved).toEqual({
+      x: 1,
+      inner: { y: 2, z: 3 },
+    })
     expect(expectNested({ ...base, rootOwn: true, innerOwn: true }).resolved).toEqual({
       x: 100,
       inner: { y: 101, z: 111 },
     })
-    expect(expectNested({ ...base, runtime: 'partial', rootOwn: true, innerOwn: true }).resolved).toEqual({
+    expect(expectNested({
+      ...base,
+      runtime: 'partial',
+      rootOwn: true,
+      innerOwn: true,
+    }).resolved).toEqual({
       x: 200,
       inner: { y: 201, z: 111 },
     })
     expect(expectNested({ ...base, innerGated: true, runtime: 'full' }).resolved).toEqual({ x: 200 })
-    expect(expectNested({ ...base, innerGated: true, urls: [false, false, true], runtime: 'partial' })).toEqual({
-      explicit: { inner: { z: 32 } },
-      resolved: { x: 200, inner: { y: 201, z: 32 } },
+    expect(expectNested({
+      ...base,
+      innerGated: true,
+      urls: [false, false, true],
+      runtime: 'partial',
+    })).toEqual({
+      explicit: {
+        inner: { z: 32 },
+      },
+      resolved: {
+        x: 200,
+        inner: { y: 201, z: 32 },
+      },
     })
-    expect(expectNested({ ...base, statics: [false, false, false], innerGated: true, innerOwn: true }).resolved).toEqual(undefined)
-    expect(expectNested({ ...base, statics: [false, false, false], rootOwn: true, innerGated: true }).resolved).toEqual({ x: 100 })
-    expect(expectNested({ ...base, rootGated: true, rootOwn: true, runtime: 'full' }).resolved).toBeUndefined()
+    expect(expectNested({
+      ...base,
+      statics: [false, false, false],
+      innerGated: true,
+      innerOwn: true,
+    }).resolved).toEqual(undefined)
+    expect(expectNested({
+      ...base,
+      statics: [false, false, false],
+      rootOwn: true,
+      innerGated: true,
+    }).resolved).toEqual({ x: 100 })
+    expect(expectNested({
+      ...base,
+      rootGated: true,
+      rootOwn: true,
+      runtime: 'full',
+    }).resolved).toBeUndefined()
   })
 
   it('derives handwritten identity-transform expectations', () => {
-    const base: IdentityCase = { label: '', urls: ['absent', 'absent'], statics: [true, true], runtime: 'none' }
+    const base: IdentityCase = {
+      label: '',
+      urls: ['absent', 'absent'],
+      statics: [true, true],
+      runtime: 'none',
+    }
 
-    expect(expectIdentity(base)).toEqual({ explicit: undefined, resolved: { a: 1, b: 2 } })
-    expect(expectIdentity({ ...base, runtime: 'full' })).toEqual({ explicit: undefined, resolved: { a: 20, b: 21 } })
-    expect(expectIdentity({ ...base, urls: ['absent', 'valid'], runtime: 'full' })).toEqual({
+    expect(expectIdentity(base)).toEqual({
+      explicit: undefined,
+      resolved: { a: 1, b: 2 },
+    })
+    expect(expectIdentity({ ...base, runtime: 'full' })).toEqual({
+      explicit: undefined,
+      resolved: { a: 20, b: 21 },
+    })
+    expect(expectIdentity({
+      ...base,
+      urls: ['absent', 'valid'],
+      runtime: 'full',
+    })).toEqual({
       explicit: { a: 1, b: 31 },
       resolved: { a: 1, b: 31 },
     })
-    expect(expectIdentity({ ...base, statics: [false, false], urls: ['invalid', 'invalid'] }).resolved).toBeUndefined()
+    expect(expectIdentity({
+      ...base,
+      statics: [false, false],
+      urls: ['invalid', 'invalid'],
+    }).resolved).toBeUndefined()
   })
 })
 

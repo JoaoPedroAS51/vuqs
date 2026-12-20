@@ -18,7 +18,10 @@ describe('nullable codec types', () => {
     expectTypeOf(codecs.literal(['asc', 'desc']).nullable()).toEqualTypeOf<Codec<'asc' | 'desc' | null>>()
     expectTypeOf(codecs.arrayOf(codecs.string).nullable()).toEqualTypeOf<Codec<string[] | null>>()
     expectTypeOf(codecs.json<{ id: number }>().nullable()).toEqualTypeOf<Codec<{ id: number } | null>>()
-    expectTypeOf(createCodec({ parse: codecs.string.parse, serialize: (value: string) => value }).nullable())
+    expectTypeOf(createCodec({
+      parse: codecs.string.parse,
+      serialize: (value: string) => value,
+    }).nullable())
       .toEqualTypeOf<Codec<string | null>>()
 
     expectTypeOf(codecs.integer.nullable().serialize).parameter(0).toEqualTypeOf<number | null>()
@@ -61,11 +64,17 @@ describe('nullable codec types', () => {
 describe('codec value types', () => {
   it('infers JSON values from callback and Standard Schema outputs', () => {
     const schema: StandardSchemaV1<string, number> = {
-      '~standard': { version: 1, vendor: 'test', validate: value => ({ value: String(value).length }) },
+      '~standard': {
+        version: 1,
+        vendor: 'test',
+        validate: value => ({ value: String(value).length }),
+      },
     }
 
     expectTypeOf(codecs.json({ validate: schema })).toEqualTypeOf<Codec<number>>()
-    expectTypeOf(codecs.json({ validate: (value: unknown) => String(value) })).toEqualTypeOf<Codec<string>>()
+    expectTypeOf(codecs.json({
+      validate: (value: unknown) => String(value),
+    })).toEqualTypeOf<Codec<string>>()
     expectTypeOf(codecs.json<{ id: number }>()).toEqualTypeOf<Codec<{ id: number }>>()
     expectTypeOf(codecs.json()).toEqualTypeOf<Codec<unknown>>()
     expectTypeOf(codecs.json({ validate: schema }).withDefault(0).defaultValue).toEqualTypeOf<number>()

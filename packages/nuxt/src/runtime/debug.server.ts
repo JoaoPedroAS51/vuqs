@@ -16,7 +16,9 @@ export default defineNuxtPlugin({
       return
     }
 
-    const stop = once(addConsoleDebugReporter({ channel: getDebugChannel(adapter) }))
+    const stop = once(addConsoleDebugReporter({
+      channel: getDebugChannel(adapter),
+    }))
     nuxtApp.hook('app:rendered', stop)
     nuxtApp.hook('app:error', stop)
     nuxtApp.hook('app:redirected', stop)

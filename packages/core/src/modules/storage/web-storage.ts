@@ -28,7 +28,9 @@ export function createWebStorage(resolveStorage: () => Storage | undefined): Que
   return {
     load: (key) => {
       const raw = resolve().getItem(key)
-      return raw === null ? undefined : JSON.parse(raw) as StoredQuerySnapshot
+      return raw === null
+        ? undefined
+        : JSON.parse(raw) as StoredQuerySnapshot
     },
     save: (key, snapshot) => {
       resolve().setItem(key, JSON.stringify(snapshot))

@@ -57,7 +57,10 @@ describe('queryParam', () => {
 
   it('applies a withDefault override placed after transform', () => {
     const t = queryParam('n', codecs.integer.withDefault(5))
-      .transform<string>({ read: v => `#${v}`, write: v => Number(v.slice(1)) })
+      .transform<string>({
+        read: v => `#${v}`,
+        write: v => Number(v.slice(1)),
+      })
       .withDefault('#99')
 
     expect(t.defaultValue).toBe('#99')
@@ -84,9 +87,19 @@ describe('queryParam', () => {
 
   it('derives the transformed default only from a defined transform of the input default', () => {
     const rejected = queryParam('n', codecs.integer.withDefault(0))
-      .transform<string>({ read: v => (v > 0 ? `#${v}` : undefined), write: v => Number(v.slice(1)) })
+      .transform<string>({
+        read: v => (v > 0
+          ? `#${v}`
+          : undefined),
+        write: v => Number(v.slice(1)),
+      })
     const accepted = queryParam('n', codecs.integer.withDefault(5))
-      .transform<string>({ read: v => (v > 0 ? `#${v}` : undefined), write: v => Number(v.slice(1)) })
+      .transform<string>({
+        read: v => (v > 0
+          ? `#${v}`
+          : undefined),
+        write: v => Number(v.slice(1)),
+      })
 
     expect(rejected.defaultValue).toBeUndefined()
     expect(accepted.defaultValue).toBe('#5')
@@ -107,7 +120,10 @@ describe('queryParam', () => {
   it('keeps a custom input equality when a scalar param is transformed', () => {
     const rounded = queryParam('n', codecs.float)
       .withEquality((a, b) => Math.round(a) === Math.round(b))
-      .transform<string>({ read: value => `#${value}`, write: value => Number(value.slice(1)) })
+      .transform<string>({
+        read: value => `#${value}`,
+        write: value => Number(value.slice(1)),
+      })
 
     expect(rounded.eq('#1.1', '#1.2')).toBe(true)
     expect(rounded.eq('#1.1', '#3')).toBe(false)

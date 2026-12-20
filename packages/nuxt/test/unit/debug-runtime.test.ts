@@ -37,7 +37,9 @@ describe('nuxt debug runtime ownership', () => {
     mocks.addConsole.mockReturnValue(release)
     const onUnmount = vi.fn()
 
-    ;(clientPlugin as Plugin).setup({ vueApp: { onUnmount } })
+    ;(clientPlugin as Plugin).setup({
+      vueApp: { onUnmount },
+    })
 
     expect(mocks.addConsole).toHaveBeenCalledWith()
 
@@ -55,16 +57,26 @@ describe('nuxt debug runtime ownership', () => {
       options: {
         preset: 'trace',
         payload: 'hidden',
-        filter: { include: { scopes: ['gtq'] } },
+        filter: {
+          include: {
+            scopes: ['gtq'],
+          },
+        },
       },
     })
 
-    ;(clientPlugin as Plugin).setup({ vueApp: { onUnmount } })
+    ;(clientPlugin as Plugin).setup({
+      vueApp: { onUnmount },
+    })
 
     expect(mocks.addConsole).toHaveBeenCalledWith({
       preset: 'trace',
       payload: 'hidden',
-      filter: { include: { scopes: ['gtq'] } },
+      filter: {
+        include: {
+          scopes: ['gtq'],
+        },
+      },
     })
     expect(onUnmount).toHaveBeenCalledOnce()
   })
@@ -72,7 +84,11 @@ describe('nuxt debug runtime ownership', () => {
   it('stored configuration disables the client reporter', () => {
     mocks.readStored.mockReturnValue({ status: 'disabled' })
 
-    ;(clientPlugin as Plugin).setup({ vueApp: { onUnmount: vi.fn() } })
+    ;(clientPlugin as Plugin).setup({
+      vueApp: {
+        onUnmount: vi.fn(),
+      },
+    })
 
     expect(mocks.addConsole).not.toHaveBeenCalled()
   })
@@ -81,7 +97,11 @@ describe('nuxt debug runtime ownership', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     mocks.readStored.mockReturnValue({ status: 'invalid', message: 'invalid debug config' })
 
-    ;(clientPlugin as Plugin).setup({ vueApp: { onUnmount: vi.fn() } })
+    ;(clientPlugin as Plugin).setup({
+      vueApp: {
+        onUnmount: vi.fn(),
+      },
+    })
 
     expect(warn).toHaveBeenCalledWith('invalid debug config')
     expect(mocks.addConsole).not.toHaveBeenCalled()
@@ -98,13 +118,17 @@ describe('nuxt debug runtime ownership', () => {
 
     expect((serverPlugin as Plugin).enforce).toBe('post')
     ;(serverPlugin as Plugin).setup({
-      vueApp: { runWithContext: (run: () => unknown) => run() },
+      vueApp: {
+        runWithContext: (run: () => unknown) => run(),
+      },
       hook: (name: string, callback: () => void) => hooks.set(name, callback),
     })
 
     expect(mocks.addConsole).toHaveBeenCalledExactlyOnceWith({ channel })
     expect(mocks.addConsole.mock.calls[0]![0].channel).toBe(channel)
-    expect([...hooks.keys()]).toEqual(['app:rendered', 'app:error', 'app:redirected'])
+    expect([
+      ...hooks.keys(),
+    ]).toEqual(['app:rendered', 'app:error', 'app:redirected'])
     expect(mocks.getChannel).toHaveBeenCalledExactlyOnceWith(adapter)
     expect(mocks.getChannel.mock.calls[0]![0]).toBe(adapter)
 
@@ -125,7 +149,9 @@ describe('nuxt debug runtime ownership', () => {
     const hook = vi.fn()
 
     ;(serverPlugin as Plugin).setup({
-      vueApp: { runWithContext: (run: () => unknown) => run() },
+      vueApp: {
+        runWithContext: (run: () => unknown) => run(),
+      },
       hook,
     })
 

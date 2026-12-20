@@ -39,15 +39,21 @@ function defineDebugEventCatalog<const Catalog extends DebugEventCatalogShape>(
 }
 
 function count(value: number, singular: string, plural = `${singular}s`): string {
-  return `${value} ${value === 1 ? singular : plural}`
+  return `${value} ${value === 1
+    ? singular
+    : plural}`
 }
 
 function clearOnDefaultLabel(data: DebugEventMap['engine:clear-on-default']): string {
-  return data.key === 'value' && data.paths.length === 1 ? data.paths[0]! : data.key
+  return data.key === 'value' && data.paths.length === 1
+    ? data.paths[0]!
+    : data.key
 }
 
 function bindingLabels(data: { keys: readonly string[], managedPaths: readonly string[] }, values = data.keys): readonly string[] {
-  return data.keys.length === 1 && data.keys[0] === 'value' ? data.managedPaths : values
+  return data.keys.length === 1 && data.keys[0] === 'value'
+    ? data.managedPaths
+    : values
 }
 
 /** Presentation and documentation metadata for every structured debug event. */
@@ -71,7 +77,15 @@ export const DEBUG_EVENT_CATALOG = defineDebugEventCatalog({
     summary: 'aggregate',
     summaryNote: 'Contributes the paths requested by this binding to the final committed-write summary.',
     emittedWhen: 'A binding requests a patch or replacement transaction.',
-    payload: ['id', 'keys', 'managedPaths', 'touched', 'touchedPaths', 'values', 'options'],
+    payload: [
+      'id',
+      'keys',
+      'managedPaths',
+      'touched',
+      'touchedPaths',
+      'values',
+      'options',
+    ],
     formatTrace: (data, raw) => `Requested changes to ${formatDebugLabelList(data.touchedPaths, 3, raw.touchedPaths)}.`,
   },
   'engine:clear-on-default': {
@@ -79,7 +93,13 @@ export const DEBUG_EVENT_CATALOG = defineDebugEventCatalog({
     summary: 'aggregate',
     summaryNote: 'Explains when a changed URL path now uses its resolved default in the final committed-write summary.',
     emittedWhen: 'The engine omits a value that equals its resolved default.',
-    payload: ['id', 'keys', 'key', 'paths', 'defaultValue'],
+    payload: [
+      'id',
+      'keys',
+      'key',
+      'paths',
+      'defaultValue',
+    ],
     formatTrace: data => `Omitted ${quoteDebugLabel(clearOnDefaultLabel(data))} from the serialized query because it matches the resolved default value.`,
   },
   'engine:parse-miss': {
@@ -96,13 +116,20 @@ export const DEBUG_EVENT_CATALOG = defineDebugEventCatalog({
     summary: 'trace-only',
     emittedWhen: 'Serialized path changes enter the adapter write queue.',
     payload: ['deltas', 'pendingPathCount'],
-    formatTrace: (data, raw) => `Queued ${count(Object.keys(raw.deltas).length, 'URL change')}; ${count(data.pendingPathCount, 'path')} ${data.pendingPathCount === 1 ? 'is' : 'are'} now pending.`,
+    formatTrace: (data, raw) => `Queued ${count(Object.keys(raw.deltas).length, 'URL change')}; ${count(data.pendingPathCount, 'path')} ${data.pendingPathCount === 1
+      ? 'is'
+      : 'are'} now pending.`,
   },
   'gtq:coalesce': {
     level: 'debug',
     summary: 'trace-only',
     emittedWhen: 'Another write joins the current queue batch and its options are merged.',
-    payload: ['previous', 'incoming', 'resolved', 'writeCount'],
+    payload: [
+      'previous',
+      'incoming',
+      'resolved',
+      'writeCount',
+    ],
     formatTrace: () => 'Combined another write with the pending URL update.',
   },
   'gtq:schedule': {
@@ -163,7 +190,12 @@ export const DEBUG_EVENT_CATALOG = defineDebugEventCatalog({
     summaryNote: 'Completes one aggregated vuqs write, or reports paths changed outside vuqs.',
     summaryExample: '[vuqs] Updated "color" in the URL.',
     emittedWhen: 'The adapter confirms a managed navigation or the query changes externally.',
-    payload: ['query', 'paths', 'pendingPathCount', 'source'],
+    payload: [
+      'query',
+      'paths',
+      'pendingPathCount',
+      'source',
+    ],
     formatTrace: (data, raw) => data.source === 'write'
       ? `Observed a committed vuqs URL change for ${formatDebugLabelList(data.paths, 3, raw.paths)}.`
       : `Observed an external URL change for ${formatDebugLabelList(data.paths, 3, raw.paths)}.`,
@@ -203,7 +235,9 @@ export const DEBUG_EVENT_CATALOG = defineDebugEventCatalog({
     summary: 'trace-only',
     emittedWhen: 'A module registers one or more query pipeline transforms.',
     payload: ['stages', 'enforce'],
-    formatTrace: data => `Registered a ${data.enforce} transform for the ${data.stages.join(' and ')} ${data.stages.length === 1 ? 'pipeline' : 'pipelines'}.`,
+    formatTrace: data => `Registered a ${data.enforce} transform for the ${data.stages.join(' and ')} ${data.stages.length === 1
+      ? 'pipeline'
+      : 'pipelines'}.`,
   },
   'rd:set': {
     level: 'debug',
@@ -215,7 +249,9 @@ export const DEBUG_EVENT_CATALOG = defineDebugEventCatalog({
     formatTrace: (data, raw) => {
       const rawKeys = Object.keys(raw.defaults)
       const keys = projectedDebugObjectKeys(data.defaults, raw.defaults)
-      return rawKeys.length === 0 ? 'Set an empty runtime-default layer.' : `Set runtime defaults for ${formatDebugLabelList(keys, 3, rawKeys)}.`
+      return rawKeys.length === 0
+        ? 'Set an empty runtime-default layer.'
+        : `Set runtime defaults for ${formatDebugLabelList(keys, 3, rawKeys)}.`
     },
   },
   'rd:clear': {
@@ -241,7 +277,9 @@ export const DEBUG_EVENT_CATALOG = defineDebugEventCatalog({
     summary: 'trace-only',
     emittedWhen: 'The runtime-default layer is registered or disposed.',
     payload: ['state'],
-    formatTrace: data => `${data.state === 'registered' ? 'Registered' : 'Disposed'} the runtime-default layer.`,
+    formatTrace: data => `${data.state === 'registered'
+      ? 'Registered'
+      : 'Disposed'} the runtime-default layer.`,
   },
   'ctx:build': {
     level: 'debug',
@@ -264,14 +302,22 @@ export const DEBUG_EVENT_CATALOG = defineDebugEventCatalog({
     summaryExample: '[vuqs] Changed the query context to "reviews"; "category" is no longer valid.',
     emittedWhen: 'The active query context changes.',
     payload: ['context', 'valid', 'invalid'],
-    formatTrace: (data, raw) => `Changed the query context to ${quoteDebugLabel(data.context)}${data.invalid.length === 0 ? '.' : `; ${formatDebugLabelList(data.invalid, 3, raw.invalid)} ${raw.invalid.length === 1 ? 'is' : 'are'} no longer valid.`}`,
+    formatTrace: (data, raw) => `Changed the query context to ${quoteDebugLabel(data.context)}${data.invalid.length === 0
+      ? '.'
+      : `; ${formatDebugLabelList(data.invalid, 3, raw.invalid)} ${raw.invalid.length === 1
+        ? 'is'
+        : 'are'} no longer valid.`}`,
   },
   'storage:restore-start': {
     level: 'debug',
     summary: 'trace-only',
     emittedWhen: 'The storage module starts its initialization policy.',
     payload: ['key', 'policy'],
-    formatTrace: data => `Started ${data.policy === 'never' ? 'mirroring' : 'restoring'} ${quoteDebugLabel(data.key)} ${data.policy === 'never' ? 'to' : 'from'} storage.`,
+    formatTrace: data => `Started ${data.policy === 'never'
+      ? 'mirroring'
+      : 'restoring'} ${quoteDebugLabel(data.key)} ${data.policy === 'never'
+      ? 'to'
+      : 'from'} storage.`,
   },
   'storage:restore': {
     level: 'debug',
@@ -286,8 +332,17 @@ export const DEBUG_EVENT_CATALOG = defineDebugEventCatalog({
     level: 'debug',
     summary: 'trace-only',
     emittedWhen: 'A storage revision starts saving or removing a snapshot.',
-    payload: ['key', 'revision', 'operation', 'query'],
-    formatTrace: data => `Started ${data.operation === 'save' ? 'saving' : 'removing'} revision ${data.revision} of ${quoteDebugLabel(data.key)} ${data.operation === 'save' ? 'to' : 'from'} storage.`,
+    payload: [
+      'key',
+      'revision',
+      'operation',
+      'query',
+    ],
+    formatTrace: data => `Started ${data.operation === 'save'
+      ? 'saving'
+      : 'removing'} revision ${data.revision} of ${quoteDebugLabel(data.key)} ${data.operation === 'save'
+      ? 'to'
+      : 'from'} storage.`,
   },
   'storage:coalesce': {
     level: 'debug',

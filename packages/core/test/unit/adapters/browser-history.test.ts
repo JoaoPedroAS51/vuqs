@@ -20,14 +20,25 @@ describe('createBrowserHistoryAdapter', () => {
     it('treats inherited names as values and rejects unsafe paths', () => {
       makeBrowser('https://example.com/?toString=a&toString=b&__proto__.polluted=yes&constructor.prototype.polluted=yes&safe=value')
       const adapter = makeAdapter()
-      expect(toValue(adapter.query)).toEqual({ toString: ['a', 'b'], safe: 'value' })
+      expect(toValue(adapter.query)).toEqual({
+        toString: ['a', 'b'],
+        safe: 'value',
+      })
       expect({}).not.toHaveProperty('polluted')
     })
 
     it('omits nullish and empty containers while preserving empty strings', () => {
       const browser = makeBrowser()
       const adapter = makeAdapter()
-      adapter.navigate({ absent: undefined, cleared: null, emptyArray: [], emptyObject: {}, filters: { missing: null }, empty: '', tag: ['a', null, undefined] }, {})
+      adapter.navigate({
+        absent: undefined,
+        cleared: null,
+        emptyArray: [],
+        emptyObject: {},
+        filters: { missing: null },
+        empty: '',
+        tag: ['a', null, undefined],
+      }, {})
       expect(browser.location.search).toBe('?empty=&tag=a')
       expect(toValue(adapter.query)).toEqual({ empty: '', tag: 'a' })
       adapter.navigate({}, {})
@@ -35,7 +46,18 @@ describe('createBrowserHistoryAdapter', () => {
       expect(toValue(adapter.query)).toEqual({})
     })
 
-    it.each([{ tag: [{ name: 'a' }] }, { tag: [['a']] }])('rejects unsupported arrays before changing history: %j', (query) => {
+    it.each([
+      {
+        tag: [
+          { name: 'a' },
+        ],
+      },
+      {
+        tag: [
+          ['a'],
+        ],
+      },
+    ])('rejects unsupported arrays before changing history: %j', (query) => {
       const browser = makeBrowser()
       const adapter = makeAdapter()
       expect(() => adapter.navigate(query, {})).toThrow('arrays must contain scalar values')
@@ -49,7 +71,13 @@ describe('createBrowserHistoryAdapter', () => {
       const browser = makeBrowser()
       const adapter = makeAdapter()
       const state = browser.history.state
-      const result = adapter.navigate({ q: 'café au lait', filters: { sort: 'name' }, tag: ['a', 'b'], page: 0, active: false }, {})
+      const result = adapter.navigate({
+        q: 'café au lait',
+        filters: { sort: 'name' },
+        tag: ['a', 'b'],
+        page: 0,
+        active: false,
+      }, {})
 
       expect(result).toBeUndefined()
       expect(browser.history.replaceState).toHaveBeenCalledOnce()
@@ -59,7 +87,13 @@ describe('createBrowserHistoryAdapter', () => {
       expect(browser.history.state).toBe(state)
       expect(browser.location.searchParams.getAll('tag')).toEqual(['a', 'b'])
       expect(browser.location.searchParams.get('filters.sort')).toBe('name')
-      expect(toValue(adapter.query)).toEqual({ q: 'café au lait', filters: { sort: 'name' }, tag: ['a', 'b'], page: '0', active: 'false' })
+      expect(toValue(adapter.query)).toEqual({
+        q: 'café au lait',
+        filters: { sort: 'name' },
+        tag: ['a', 'b'],
+        page: '0',
+        active: 'false',
+      })
       expect(browser.scrollTo).not.toHaveBeenCalled()
     })
 
@@ -117,7 +151,10 @@ describe('createBrowserHistoryAdapter', () => {
     })
 
     it.each([
-      { name: 'false', options: { scroll: false } },
+      {
+        name: 'false',
+        options: { scroll: false },
+      },
       { name: 'no value', options: {} },
     ])('does not scroll for $name', async ({ options }) => {
       const browser = makeBrowser()
@@ -203,7 +240,9 @@ describe('createBrowserHistoryAdapter', () => {
     it('exposes the configured defaultOptions', () => {
       makeBrowser()
 
-      const adapter = makeAdapter({ defaultOptions: { history: 'push', scroll: true } })
+      const adapter = makeAdapter({
+        defaultOptions: { history: 'push', scroll: true },
+      })
 
       expect(adapter.defaultOptions).toEqual({ history: 'push', scroll: true })
     })

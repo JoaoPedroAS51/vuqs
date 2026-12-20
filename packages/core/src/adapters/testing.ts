@@ -165,7 +165,9 @@ function parseSearchParams(input: TestingAdapterOptions['searchParams']): Parsed
   }
 
   const params = typeof input === 'string'
-    ? new URLSearchParams(input.startsWith('?') ? input.slice(1) : input)
+    ? new URLSearchParams(input.startsWith('?')
+        ? input.slice(1)
+        : input)
     : input
 
   // Repeated keys collapse into an array before nesting, so `tag=a&tag=b` reads
@@ -203,7 +205,10 @@ function nestPaths(flat: Record<string, ParsedQueryRaw[string]>): ParsedQuery {
 
 function snapshotQuery(query: ParsedQuery): ParsedQuery {
   return Object.fromEntries(
-    Object.entries(toRaw(query)).map(([key, value]) => [key, snapshotValue(value)]),
+    Object.entries(toRaw(query)).map(([key, value]) => [
+      key,
+      snapshotValue(value),
+    ]),
   )
 }
 

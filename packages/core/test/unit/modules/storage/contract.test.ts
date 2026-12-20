@@ -14,15 +14,60 @@ describe('withStorage contract', () => {
     [undefined, 'options are required'],
     [null, 'options are required'],
     [{}, '`key` must be a non-empty string'],
-    [{ key: '  ', storage: {} }, '`key` must be a non-empty string'],
-    [{ key: 'query', storage: {}, restore: 'always' }, '`restore` must be "if-empty" or "never"'],
-    [{ key: 'query', storage: {}, version: 1 }, '`version` must be a string'],
-    [{ key: 'query' }, '`storage` must implement load(), save(), and remove()'],
-    [{ key: 'query', storage: null }, '`storage` must implement load(), save(), and remove()'],
-    [{ key: 'query', storage: 'invalid' }, '`storage` must implement load(), save(), and remove()'],
-    [{ key: 'query', storage: { load: true, save: () => undefined, remove: () => undefined } }, '`storage` must implement load(), save(), and remove()'],
-    [{ key: 'query', storage: { load: (): undefined => undefined } }, '`storage` must implement load(), save(), and remove()'],
-    [{ key: 'query', storage: { load: (): undefined => undefined, save: (): undefined => undefined } }, '`storage` must implement load(), save(), and remove()'],
+    [
+      { key: '  ', storage: {} },
+      '`key` must be a non-empty string',
+    ],
+    [
+      { key: 'query', storage: {}, restore: 'always' },
+      '`restore` must be "if-empty" or "never"',
+    ],
+    [
+      { key: 'query', storage: {}, version: 1 },
+      '`version` must be a string',
+    ],
+    [
+      { key: 'query' },
+      '`storage` must implement load(), save(), and remove()',
+    ],
+    [
+      { key: 'query', storage: null },
+      '`storage` must implement load(), save(), and remove()',
+    ],
+    [
+      { key: 'query', storage: 'invalid' },
+      '`storage` must implement load(), save(), and remove()',
+    ],
+    [
+      {
+        key: 'query',
+        storage: {
+          load: true,
+          save: () => undefined,
+          remove: () => undefined,
+        },
+      },
+      '`storage` must implement load(), save(), and remove()',
+    ],
+    [
+      {
+        key: 'query',
+        storage: {
+          load: (): undefined => undefined,
+        },
+      },
+      '`storage` must implement load(), save(), and remove()',
+    ],
+    [
+      {
+        key: 'query',
+        storage: {
+          load: (): undefined => undefined,
+          save: (): undefined => undefined,
+        },
+      },
+      '`storage` must implement load(), save(), and remove()',
+    ],
   ])('throws synchronously for invalid options %#', (options, message) => {
     const { build } = setup()
 

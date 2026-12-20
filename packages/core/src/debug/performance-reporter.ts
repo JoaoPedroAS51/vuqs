@@ -82,7 +82,9 @@ export function createPerformanceReporter(options: PerformanceReporterOptions = 
 }
 
 function finiteLimit(value: number): number {
-  return Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 500
+  return Number.isFinite(value)
+    ? Math.max(0, Math.floor(value))
+    : 500
 }
 
 function canMark(): boolean {

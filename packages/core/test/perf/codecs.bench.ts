@@ -11,7 +11,12 @@ interface Payload extends Record<string, ParsedQueryValue> {
 }
 
 function parseCase<T>(name: string, codec: Codec<T>, inputs: ParsedQueryValue[], expected: T[]) {
-  return { name, operation: codec.parse, inputs, expected }
+  return {
+    name,
+    operation: codec.parse,
+    inputs,
+    expected,
+  }
 }
 
 function serializeCase<T>(name: string, codec: Codec<T>, values: T[], expected: ParsedQueryValue[]) {
@@ -68,7 +73,10 @@ const arrayCases = [10, 100, 1000].flatMap((size) => {
 })
 
 const jsonCases = [10, 100].flatMap((size) => {
-  const values = [payload(size, 0), payload(size, 1)]
+  const values = [
+    payload(size, 0),
+    payload(size, 1),
+  ]
   const text = values.map(value => JSON.stringify(value))
 
   return [
@@ -80,7 +88,11 @@ const jsonCases = [10, 100].flatMap((size) => {
 })
 
 describe('codec parsing', () => {
-  it.for([...scalarCases, ...arrayCases, ...jsonCases])('$name', async ({ operation, inputs, expected }, { bench }) => {
+  it.for([
+    ...scalarCases,
+    ...arrayCases,
+    ...jsonCases,
+  ])('$name', async ({ operation, inputs, expected }, { bench }) => {
     for (const [index, input] of inputs.entries()) {
       expect(operation(input)).toEqual(expected[index])
     }
@@ -92,7 +104,9 @@ describe('codec parsing', () => {
       for (let count = 0; count < OPERATIONS_PER_BATCH; count++) {
         result = operation(inputs[index])
         index = (index + 1) % inputs.length
-        decoded += result === undefined ? 0 : 1
+        decoded += result === undefined
+          ? 0
+          : 1
       }
     }).run()
 
@@ -111,7 +125,10 @@ describe('codec serialization', () => {
       return serializeCase(`integer array ${size}`, integerArray, values, values.map(items => items.map(String)))
     }),
     ...[10, 100].map((size) => {
-      const values = [payload(size, 0), payload(size, 1)]
+      const values = [
+        payload(size, 0),
+        payload(size, 1),
+      ]
       return serializeCase(`JSON ${size}`, json, values, values.map(value => JSON.stringify(value)))
     }),
   ])('$name', async ({ operation, inputs, expected }, { bench }) => {
@@ -126,7 +143,9 @@ describe('codec serialization', () => {
       for (let count = 0; count < OPERATIONS_PER_BATCH; count++) {
         result = operation(inputs[index])
         index = (index + 1) % inputs.length
-        encoded += result === undefined ? 0 : 1
+        encoded += result === undefined
+          ? 0
+          : 1
       }
     }).run()
 

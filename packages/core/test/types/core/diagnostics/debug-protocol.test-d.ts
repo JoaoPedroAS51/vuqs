@@ -39,7 +39,11 @@ describe('debug emission level partition', () => {
   it('accepts a log code on debug and a warn code on warn', () => {
     const channel = createDebugChannel('types')
 
-    channel.debug('gtq:flush', { paths: ['q'], query: {}, options: {} })
+    channel.debug('gtq:flush', {
+      paths: ['q'],
+      query: {},
+      options: {},
+    })
     channel.debug('gtq:reset')
     channel.warn('engine:parse-miss', { path: 'q', raw: '' })
   })

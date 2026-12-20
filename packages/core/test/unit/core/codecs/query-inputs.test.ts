@@ -4,7 +4,13 @@ import { describe, expect, it, vi } from 'vitest'
 import { codecs } from '../../../../src/core/codecs/catalog'
 
 function codecCase<T>(name: string, codec: Codec<T>, raw: ParsedQueryValue, expected: T) {
-  return { name, codec, parse: (raw: ParsedQueryValue) => codec.parse(raw), raw, expected }
+  return {
+    name,
+    codec,
+    parse: (raw: ParsedQueryValue) => codec.parse(raw),
+    raw,
+    expected,
+  }
 }
 
 describe('codec query inputs', () => {
@@ -58,7 +64,9 @@ describe('codec query inputs', () => {
       expect(codecs.boolean.parse([false, true])).toBe(false)
       expect(codecs.hex.parse([10, 20])).toBe(16)
       expect(codecs.integer.parse([null, 2])).toBeUndefined()
-      expect(codecs.integer.parse([['1', '2']])).toBeUndefined()
+      expect(codecs.integer.parse([
+        ['1', '2'],
+      ])).toBeUndefined()
     })
 
     it('rejects incompatible primitive types', () => {
@@ -130,13 +138,27 @@ describe('codec query inputs', () => {
     it('decodes an array of parsed objects', () => {
       const codec = codecs.arrayOf(codecs.json<{ id: number }>())
 
-      expect(codec.parse([{ id: 1 }, { id: 2 }])).toEqual([{ id: 1 }, { id: 2 }])
+      expect(codec.parse([
+        { id: 1 },
+        { id: 2 },
+      ])).toEqual([
+        { id: 1 },
+        { id: 2 },
+      ])
     })
 
     it('decodes an array containing objects and JSON text', () => {
       const codec = codecs.arrayOf(codecs.json<{ id: number }>())
 
-      expect(codec.parse([{ id: 1 }, '{"id":2}', { id: 3 }])).toEqual([{ id: 1 }, { id: 2 }, { id: 3 }])
+      expect(codec.parse([
+        { id: 1 },
+        '{"id":2}',
+        { id: 3 },
+      ])).toEqual([
+        { id: 1 },
+        { id: 2 },
+        { id: 3 },
+      ])
     })
 
     it('drops object array items rejected by their validator', () => {
@@ -148,14 +170,27 @@ describe('codec query inputs', () => {
       })
       const codec = codecs.arrayOf(codecs.json({ validate }))
 
-      expect(codec.parse([{ id: 1 }, { id: 'invalid' }, { id: 2 }])).toEqual([{ id: 1 }, { id: 2 }])
+      expect(codec.parse([
+        { id: 1 },
+        { id: 'invalid' },
+        { id: 2 },
+      ])).toEqual([
+        { id: 1 },
+        { id: 2 },
+      ])
       expect(validate).toHaveBeenCalledTimes(3)
     })
 
     it('preserves nested array structure while decoding each item', () => {
       const codec = codecs.arrayOf(codecs.arrayOf(codecs.integer))
 
-      expect(codec.parse([[1, '2'], ['3', 4]])).toEqual([[1, 2], [3, 4]])
+      expect(codec.parse([
+        [1, '2'],
+        ['3', 4],
+      ])).toEqual([
+        [1, 2],
+        [3, 4],
+      ])
     })
   })
 
@@ -163,23 +198,50 @@ describe('codec query inputs', () => {
     it.each([
       codecCase('JSON object', codecs.json<{ id: number }>(), { id: 1 }, { id: 1 }),
       codecCase('empty JSON object', codecs.json<Record<string, unknown>>(), {}, {}),
-      codecCase('JSON array', codecs.json<Array<{ id: number }>>(), [{ id: 1 }, { id: 2 }], [{ id: 1 }, { id: 2 }]),
+      codecCase('JSON array', codecs.json<Array<{ id: number }>>(), [
+        { id: 1 },
+        { id: 2 },
+      ], [
+        { id: 1 },
+        { id: 2 },
+      ]),
       codecCase('empty JSON array', codecs.json<unknown[]>(), [], []),
       codecCase('JSON number', codecs.json<number>(), 0, 0),
       codecCase('JSON boolean', codecs.json<boolean>(), false, false),
-      codecCase('nested JSON value', codecs.json(), { range: { min: 0, max: 2.5 }, enabled: false, tags: ['a', 'b'], note: null }, { range: { min: 0, max: 2.5 }, enabled: false, tags: ['a', 'b'], note: null }),
+      codecCase('nested JSON value', codecs.json(), {
+        range: { min: 0, max: 2.5 },
+        enabled: false,
+        tags: ['a', 'b'],
+        note: null,
+      }, {
+        range: { min: 0, max: 2.5 },
+        enabled: false,
+        tags: ['a', 'b'],
+        note: null,
+      }),
     ])('decodes $name', ({ parse, raw, expected }) => {
       expect(parse(raw)).toEqual(expected)
     })
 
     it.each([
       { name: 'JSON text', raw: '{"id":1}' },
-      { name: 'parsed object', raw: { id: 1 } },
-      { name: 'parsed array', raw: [{ id: 1 }, { id: 2 }] },
+      {
+        name: 'parsed object',
+        raw: { id: 1 },
+      },
+      {
+        name: 'parsed array',
+        raw: [
+          { id: 1 },
+          { id: 2 },
+        ],
+      },
     ])('passes the complete $name to the validator', ({ raw }) => {
       const validate = vi.fn((value: unknown) => value)
       const codec = codecs.json({ validate })
-      const expected = typeof raw === 'string' ? { id: 1 } : raw
+      const expected = typeof raw === 'string'
+        ? { id: 1 }
+        : raw
       const result = codec.parse(raw)
 
       expect(validate).toHaveBeenCalledExactlyOnceWith(expected)
@@ -197,14 +259,24 @@ describe('codec query inputs', () => {
 
     it.each([
       { name: 'JSON text', raw: '{"id":"invalid"}' },
-      { name: 'parsed object', raw: { id: 'invalid' } },
-      { name: 'parsed array', raw: [{ id: 'invalid' }] },
+      {
+        name: 'parsed object',
+        raw: { id: 'invalid' },
+      },
+      {
+        name: 'parsed array',
+        raw: [
+          { id: 'invalid' },
+        ],
+      },
     ])('treats a validator failure for $name as absent', ({ raw }) => {
       const validate = vi.fn(() => {
         throw new TypeError('invalid id')
       })
       const codec = codecs.json({ validate })
-      const expected = typeof raw === 'string' ? { id: 'invalid' } : raw
+      const expected = typeof raw === 'string'
+        ? { id: 'invalid' }
+        : raw
 
       expect(codec.parse(raw)).toBeUndefined()
       expect(validate).toHaveBeenCalledExactlyOnceWith(expected)
@@ -214,7 +286,10 @@ describe('codec query inputs', () => {
       const raw = ['{"id":1}', '{"id":2}']
 
       expect(codecs.json<string[]>().parse(raw)).toEqual(raw)
-      expect(codecs.arrayOf(codecs.json<{ id: number }>()).parse(raw)).toEqual([{ id: 1 }, { id: 2 }])
+      expect(codecs.arrayOf(codecs.json<{ id: number }>()).parse(raw)).toEqual([
+        { id: 1 },
+        { id: 2 },
+      ])
     })
 
     it('preserves JSON absence and rejects invalid text', () => {
@@ -227,7 +302,13 @@ describe('codec query inputs', () => {
       expect(codec.parse('null')).toBeNull()
     })
 
-    it.each([null, undefined, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])('rejects %s before calling the validator', (raw) => {
+    it.each([
+      null,
+      undefined,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      Number.NEGATIVE_INFINITY,
+    ])('rejects %s before calling the validator', (raw) => {
       const validate = vi.fn(() => ({ id: 1 }))
 
       expect(codecs.json({ validate }).parse(raw)).toBeUndefined()

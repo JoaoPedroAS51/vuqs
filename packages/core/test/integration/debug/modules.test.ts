@@ -22,7 +22,11 @@ describe('module tracing', () => {
     vi.stubGlobal('window', {})
     const events = captureEvents()
     const storage = {
-      load: () => ({ format: 1 as const, savedAt: 1, query: { q: 'stored' } }),
+      load: () => ({
+        format: 1 as const,
+        savedAt: 1,
+        query: { q: 'stored' },
+      }),
       save: vi.fn(),
       remove: vi.fn(),
     }
@@ -34,10 +38,32 @@ describe('module tracing', () => {
 
     await query.storage.ready
 
-    expect(events).toContainEqual(['storage:restore-start', expect.objectContaining({ key: 'filters', policy: 'if-empty' })])
-    expect(events).toContainEqual(['tx:start', expect.objectContaining({ id: 1, mode: 'replace', paths: ['q'], origin: 'vuqs:storage' })])
-    expect(events).toContainEqual(['storage:write', expect.objectContaining({ key: 'filters', revision: 1, operation: 'save', query: { q: 'stored' } })])
-    expect(events).toContainEqual(['storage:restore', expect.objectContaining({ key: 'filters', outcome: 'restored' })])
+    expect(events).toContainEqual([
+      'storage:restore-start',
+      expect.objectContaining({ key: 'filters', policy: 'if-empty' }),
+    ])
+    expect(events).toContainEqual([
+      'tx:start',
+      expect.objectContaining({
+        id: 1,
+        mode: 'replace',
+        paths: ['q'],
+        origin: 'vuqs:storage',
+      }),
+    ])
+    expect(events).toContainEqual([
+      'storage:write',
+      expect.objectContaining({
+        key: 'filters',
+        revision: 1,
+        operation: 'save',
+        query: { q: 'stored' },
+      }),
+    ])
+    expect(events).toContainEqual([
+      'storage:restore',
+      expect.objectContaining({ key: 'filters', outcome: 'restored' }),
+    ])
   })
 
   it('traces an operational storage failure and restore result', async () => {
@@ -56,8 +82,14 @@ describe('module tracing', () => {
 
     await query.storage.ready
 
-    expect(events).toContainEqual(['storage:error', expect.objectContaining({ key: 'filters', operation: 'load', error: failure })])
-    expect(events).toContainEqual(['storage:restore', expect.objectContaining({ key: 'filters', outcome: 'load-error' })])
+    expect(events).toContainEqual([
+      'storage:error',
+      expect.objectContaining({ key: 'filters', operation: 'load', error: failure }),
+    ])
+    expect(events).toContainEqual([
+      'storage:restore',
+      expect.objectContaining({ key: 'filters', outcome: 'load-error' }),
+    ])
   })
 
   it('traces a disposal before mirroring begins as a disposed restore outcome', async () => {
@@ -84,7 +116,12 @@ describe('module tracing', () => {
     await flush()
 
     const outcomes = events.filter(([code]) => code === 'storage:restore')
-    expect(outcomes).toEqual([['storage:restore', { key: 'filters', outcome: 'disposed' }]])
+    expect(outcomes).toEqual([
+      [
+        'storage:restore',
+        { key: 'filters', outcome: 'disposed' },
+      ],
+    ])
   })
 
   it('traces a disposal after mirroring begins with the restore outcome it reached', async () => {
@@ -94,7 +131,11 @@ describe('module tracing', () => {
     const { build, dispose } = withTestQuery({ q: 'url' })
     const query = build(() => useQueryStates({ q: codecs.string }).use(withStorage({
       key: 'filters',
-      storage: { load: () => undefined, save: vi.fn(), remove: vi.fn() },
+      storage: {
+        load: () => undefined,
+        save: vi.fn(),
+        remove: vi.fn(),
+      },
       restore: 'never',
     })))
 
@@ -112,7 +153,12 @@ describe('module tracing', () => {
 
     await flush()
 
-    expect(restoreOutcomes()).toEqual([['storage:restore', { key: 'filters', outcome: 'mirror-only' }]])
+    expect(restoreOutcomes()).toEqual([
+      [
+        'storage:restore',
+        { key: 'filters', outcome: 'mirror-only' },
+      ],
+    ])
   })
 
   it('traces a context change resetting runtime defaults', async () => {
@@ -125,7 +171,13 @@ describe('module tracing', () => {
     const q = build(() =>
       useQueryStates(schema)
         .use(withRuntimeDefaults())
-        .use(withContext({ active: tab, preserve: ['q'], only: { category: ['products'] } })),
+        .use(withContext({
+          active: tab,
+          preserve: ['q'],
+          only: {
+            category: ['products'],
+          },
+        })),
     )
     q.setDefaults({ category: 'phones' })
 
@@ -151,8 +203,14 @@ describe('module tracing', () => {
     )
     scope.stop()
 
-    expect(events).toContainEqual(['rd:register', expect.objectContaining({ state: 'registered' })])
-    expect(events).toContainEqual(['rd:register', expect.objectContaining({ state: 'disposed' })])
+    expect(events).toContainEqual([
+      'rd:register',
+      expect.objectContaining({ state: 'registered' }),
+    ])
+    expect(events).toContainEqual([
+      'rd:register',
+      expect.objectContaining({ state: 'disposed' }),
+    ])
   })
 
   it('attributes an external module log to the binding and runtime of its writes', () => {
@@ -167,7 +225,10 @@ describe('module tracing', () => {
           write: () => {
             log.debug('writing %s', 'a')
             log.warn('careful')
-            core.query.transact({ mode: 'patch', values: { q: 'a' } })
+            core.query.transact({
+              mode: 'patch',
+              values: { q: 'a' },
+            })
           },
         },
       }
@@ -179,7 +240,11 @@ describe('module tracing', () => {
     const write = seen.find(event => event.code === 'binding:set')
 
     expect(logged.map(event => event.code)).toEqual(['module:log', 'module:warn'])
-    expect(logged[0]?.data).toEqual({ namespace: 'my-module', message: 'writing %s', values: ['a'] })
+    expect(logged[0]?.data).toEqual({
+      namespace: 'my-module',
+      message: 'writing %s',
+      values: ['a'],
+    })
     expect(write?.context?.bindingId).toBeDefined()
     expect(write?.context?.runtimeId).toBeDefined()
 
@@ -194,7 +259,9 @@ describe('module tracing', () => {
     trackReporter(addDebugReporter(event => seen.push(event)))
     const { build } = withTestQuery()
     const make = () => build(() => useQueryStates({ q: codecs.string }).use(core => ({
-      api: { log: () => createDebugLogger('my-module', { target: core.debug }).debug('hi') },
+      api: {
+        log: () => createDebugLogger('my-module', { target: core.debug }).debug('hi'),
+      },
     })))
     const first = make()
     const second = make()
@@ -215,7 +282,12 @@ describe('module tracing', () => {
 
     query.setDefaults({ q: 'x' })
 
-    expect(events).toContainEqual(['rd:set', expect.objectContaining({ defaults: { q: 'x' } })])
+    expect(events).toContainEqual([
+      'rd:set',
+      expect.objectContaining({
+        defaults: { q: 'x' },
+      }),
+    ])
   })
 
   it('traces the single-param runtime-default API with binding attribution', () => {
@@ -229,7 +301,9 @@ describe('module tracing', () => {
 
     const events = seen.filter(event => event.code === 'rd:set' || event.code === 'rd:clear')
     expect(events.map(event => event.code)).toEqual(['rd:set', 'rd:clear'])
-    expect(events[0]?.data).toEqual({ defaults: { value: 'x' } })
+    expect(events[0]?.data).toEqual({
+      defaults: { value: 'x' },
+    })
     expect(events.every(event => event.context?.bindingId !== undefined)).toBe(true)
   })
 
@@ -240,12 +314,28 @@ describe('module tracing', () => {
     const { build } = withTestQuery({ q: 'phone', category: 'phones' })
     const query = build(() =>
       useQueryStates({ q: codecs.string, category: codecs.string })
-        .use(withContext({ active: tab, navigate, preserve: ['q'], only: { category: ['products'] } })),
+        .use(withContext({
+          active: tab,
+          navigate,
+          preserve: ['q'],
+          only: {
+            category: ['products'],
+          },
+        })),
     )
 
     query.switchTo('reviews')
 
-    expect(events).toContainEqual(['ctx:switch', expect.objectContaining({ to: 'reviews' })])
-    expect(events).toContainEqual(['ctx:build', expect.objectContaining({ kept: expect.any(Array), dropped: expect.any(Array) })])
+    expect(events).toContainEqual([
+      'ctx:switch',
+      expect.objectContaining({ to: 'reviews' }),
+    ])
+    expect(events).toContainEqual([
+      'ctx:build',
+      expect.objectContaining({
+        kept: expect.any(Array),
+        dropped: expect.any(Array),
+      }),
+    ])
   })
 })

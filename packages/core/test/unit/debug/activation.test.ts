@@ -10,7 +10,9 @@ function fakeStorage(store: Record<string, string> = {}): Storage {
       store[key] = value
     },
     getItem(key: string) {
-      return key in store ? store[key] : null
+      return key in store
+        ? store[key]
+        : null
     },
     removeItem(key: string) {
       delete store[key]
@@ -27,8 +29,17 @@ describe('opt-in entry (@vuqs/core/debug)', () => {
     enableDebug()
     const channel = createDebugChannel('opt')
     const context = { batchId: 1 }
-    channel.debug('gtq:flush', { paths: ['q'], query: { q: 'x' }, options: {} }, context)
-    channel.debug('adapter:commit', { paths: ['q'], query: { q: 'x' }, pendingPathCount: 1, source: 'write' }, context)
+    channel.debug('gtq:flush', {
+      paths: ['q'],
+      query: { q: 'x' },
+      options: {},
+    }, context)
+    channel.debug('adapter:commit', {
+      paths: ['q'],
+      query: { q: 'x' },
+      pendingPathCount: 1,
+      source: 'write',
+    }, context)
 
     expect(log.mock.calls[0]?.[0]).toBe('[vuqs] Updated the URL: "q" = "x".')
   })
@@ -62,8 +73,17 @@ describe('opt-in entry (@vuqs/core/debug)', () => {
     enableDebug()
     const channel = createDebugChannel('opt')
     const context = { batchId: 1 }
-    channel.debug('gtq:flush', { paths: ['q'], query: { q: 'x' }, options: {} }, context)
-    channel.debug('adapter:commit', { paths: ['q'], query: { q: 'x' }, pendingPathCount: 1, source: 'write' }, context)
+    channel.debug('gtq:flush', {
+      paths: ['q'],
+      query: { q: 'x' },
+      options: {},
+    }, context)
+    channel.debug('adapter:commit', {
+      paths: ['q'],
+      query: { q: 'x' },
+      pendingPathCount: 1,
+      source: 'write',
+    }, context)
 
     expect(log).toHaveBeenCalledTimes(1)
   })
@@ -99,8 +119,12 @@ describe('opt-in entry (@vuqs/core/debug)', () => {
         console: {
           enabled: true,
           filter: {
-            include: { scopes: ['gtq'] },
-            exclude: { scopes: ['tx'] },
+            include: {
+              scopes: ['gtq'],
+            },
+            exclude: {
+              scopes: ['tx'],
+            },
           },
         },
       }),
@@ -111,9 +135,24 @@ describe('opt-in entry (@vuqs/core/debug)', () => {
     const channel = bus.createDebugChannel('scoped')
 
     const context = { batchId: 1 }
-    channel.debug('gtq:flush', { paths: ['q'], query: { q: 'x' }, options: {} }, context)
-    channel.debug('adapter:commit', { paths: ['q'], query: { q: 'x' }, pendingPathCount: 1, source: 'write' }, context)
-    channel.debug('tx:start', { id: 1, mode: 'patch', paths: ['q'] }, { transactionIds: [1] })
+    channel.debug('gtq:flush', {
+      paths: ['q'],
+      query: { q: 'x' },
+      options: {},
+    }, context)
+    channel.debug('adapter:commit', {
+      paths: ['q'],
+      query: { q: 'x' },
+      pendingPathCount: 1,
+      source: 'write',
+    }, context)
+    channel.debug('tx:start', {
+      id: 1,
+      mode: 'patch',
+      paths: ['q'],
+    }, {
+      transactionIds: [1],
+    })
 
     expect(log).toHaveBeenCalledOnce()
     expect(log.mock.calls[0]?.[0]).toContain('Updated the URL')
@@ -123,7 +162,10 @@ describe('opt-in entry (@vuqs/core/debug)', () => {
     vi.resetModules()
     vi.stubGlobal('window', {})
     vi.stubGlobal('localStorage', fakeStorage({
-      'vuqs:debug': JSON.stringify({ version: 1, console: { enabled: true } }),
+      'vuqs:debug': JSON.stringify({
+        version: 1,
+        console: { enabled: true },
+      }),
     }))
 
     const bus = await import('../../../src/core/diagnostics/bus')
@@ -132,8 +174,17 @@ describe('opt-in entry (@vuqs/core/debug)', () => {
 
     const channel = bus.createDebugChannel('opt')
     const context = { batchId: 1 }
-    channel.debug('gtq:flush', { paths: ['q'], query: { q: 'x' }, options: {} }, context)
-    channel.debug('adapter:commit', { paths: ['q'], query: { q: 'x' }, pendingPathCount: 1, source: 'write' }, context)
+    channel.debug('gtq:flush', {
+      paths: ['q'],
+      query: { q: 'x' },
+      options: {},
+    }, context)
+    channel.debug('adapter:commit', {
+      paths: ['q'],
+      query: { q: 'x' },
+      pendingPathCount: 1,
+      source: 'write',
+    }, context)
 
     expect(log.mock.calls[0]?.[0]).toBe('[vuqs] Updated the URL: "q" = "x".')
   })
@@ -167,7 +218,10 @@ describe('opt-in entry (@vuqs/core/debug)', () => {
     vi.resetModules()
     vi.stubGlobal('window', {})
     vi.stubGlobal('localStorage', fakeStorage({
-      'vuqs:debug': JSON.stringify({ version: 1, console: { enabled: false, preset: 'trace' } }),
+      'vuqs:debug': JSON.stringify({
+        version: 1,
+        console: { enabled: false, preset: 'trace' },
+      }),
     }))
 
     const bus = await import('../../../src/core/diagnostics/bus')

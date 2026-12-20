@@ -29,7 +29,9 @@ describe('useQueryStates inference', () => {
   })
 
   it('accepts per-write default omission through every setter', () => {
-    const state = useQueryStates({ page: codecs.integer.withDefault(1) })
+    const state = useQueryStates({
+      page: codecs.integer.withDefault(1),
+    })
     const single = useQueryState('page', codecs.integer.withDefault(1))
 
     expectTypeOf(state.patch).parameter(1).toEqualTypeOf<QueryWriteOptions | undefined>()

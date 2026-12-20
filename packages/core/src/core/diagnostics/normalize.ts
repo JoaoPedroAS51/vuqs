@@ -62,7 +62,9 @@ export function deepFreeze<T>(value: T): T {
 }
 
 function truncate(text: string, max: number): string {
-  return text.length > max ? `${text.slice(0, max)}…` : text
+  return text.length > max
+    ? `${text.slice(0, max)}…`
+    : text
 }
 
 function walk(value: unknown, limits: NormalizeLimits, depth: number, seen: WeakSet<object>, budget: Budget): unknown {
@@ -100,12 +102,16 @@ function walk(value: unknown, limits: NormalizeLimits, depth: number, seen: Weak
     return {
       name: raw.name,
       message: truncate(raw.message, limits.maxStringLength),
-      stack: raw.stack === undefined ? undefined : truncate(raw.stack, limits.maxStringLength),
+      stack: raw.stack === undefined
+        ? undefined
+        : truncate(raw.stack, limits.maxStringLength),
     }
   }
 
   if (raw instanceof Date) {
-    return Number.isNaN(raw.valueOf()) ? 'Invalid Date' : raw.toISOString()
+    return Number.isNaN(raw.valueOf())
+      ? 'Invalid Date'
+      : raw.toISOString()
   }
 
   if (raw instanceof RegExp) {
@@ -128,11 +134,15 @@ function walk(value: unknown, limits: NormalizeLimits, depth: number, seen: Weak
     }
 
     if (raw instanceof Map) {
-      return { '[Map]': walkPairs(raw, raw.size, limits, depth, seen, budget) }
+      return {
+        '[Map]': walkPairs(raw, raw.size, limits, depth, seen, budget),
+      }
     }
 
     if (raw instanceof Set) {
-      return { '[Set]': walkList(raw, raw.size, limits, depth, seen, budget) }
+      return {
+        '[Set]': walkList(raw, raw.size, limits, depth, seen, budget),
+      }
     }
 
     return walkObject(raw as Record<string, unknown>, limits, depth, seen, budget)
@@ -172,7 +182,10 @@ function walkPairs(entries: Iterable<[unknown, unknown]>, total: number, limits:
       break
     }
 
-    out.push([walk(key, limits, depth + 1, seen, budget), walk(val, limits, depth + 1, seen, budget)])
+    out.push([
+      walk(key, limits, depth + 1, seen, budget),
+      walk(val, limits, depth + 1, seen, budget),
+    ])
     index++
   }
 
@@ -221,7 +234,12 @@ function walkObject(source: Record<string, unknown>, limits: NormalizeLimits, de
     if (normalized !== undefined) {
       // Define the property rather than assign: a `__proto__` own key must remain data
       // instead of changing the output prototype.
-      Object.defineProperty(out, key, { value: normalized, enumerable: true, configurable: true, writable: true })
+      Object.defineProperty(out, key, {
+        value: normalized,
+        enumerable: true,
+        configurable: true,
+        writable: true,
+      })
       kept++
     }
   }

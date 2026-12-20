@@ -34,7 +34,9 @@ const filtered = computed(() => {
   const term = values.q.trim().toLowerCase()
   const matched = PRODUCTS.filter(p => p.name.toLowerCase().includes(term))
 
-  return matched.sort((a, b) => (values.sort === 'asc' ? a.price - b.price : b.price - a.price))
+  return matched.sort((a, b) => (values.sort === 'asc'
+    ? a.price - b.price
+    : b.price - a.price))
 })
 
 const pageCount = computed(() => Math.max(1, Math.ceil(filtered.value.length / PAGE_SIZE)))

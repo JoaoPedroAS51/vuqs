@@ -21,7 +21,11 @@ describe('withContext inference', () => {
   it('adds single context APIs to useQueryState', () => {
     const tab = ref<'products' | 'orders'>('products')
     const category = useQueryState('category').use(
-      withContext({ active: tab, preserve: true, only: ['products'] }),
+      withContext({
+        active: tab,
+        preserve: true,
+        only: ['products'],
+      }),
     )
 
     expectTypeOf(category.value).toEqualTypeOf<string | undefined>()
@@ -45,7 +49,10 @@ describe('withContext inference', () => {
     expectTypeOf(stored.switchTo).parameter(0).toEqualTypeOf<'products' | 'orders'>()
     expectTypeOf(annotated.activeContext.value).toEqualTypeOf<'products' | 'orders'>()
     // @ts-expect-error a navigate callback for a different context union
-    useQueryStates(schema).use(withContext({ active: tab, navigate: (_target: 'other') => {} }))
+    useQueryStates(schema).use(withContext({
+      active: tab,
+      navigate: (_target: 'other') => {},
+    }))
   })
 
   it('adds active-only context APIs to both facades', () => {
@@ -60,14 +67,28 @@ describe('withContext key-safety (schema form)', () => {
   const tab = ref<'products' | 'orders'>('products')
 
   it('accepts valid field keys in preserve and only', () => {
-    withContext(schema, { active: tab, preserve: ['q', 'category'], only: { category: ['products'] } })
+    withContext(schema, {
+      active: tab,
+      preserve: ['q', 'category'],
+      only: {
+        category: ['products'],
+      },
+    })
   })
 
   it('rejects unknown keys', () => {
     // @ts-expect-error 'nope' is not a field of the schema
-    withContext(schema, { active: tab, preserve: ['nope'] })
+    withContext(schema, {
+      active: tab,
+      preserve: ['nope'],
+    })
     // @ts-expect-error 'nope' is not a field of the schema
-    withContext(schema, { active: tab, only: { nope: ['products'] } })
+    withContext(schema, {
+      active: tab,
+      only: {
+        nope: ['products'],
+      },
+    })
   })
 })
 
@@ -76,22 +97,39 @@ describe('withContext key-safety (checked by use)', () => {
 
   it('accepts valid field keys inferred from the composable schema', () => {
     useQueryStates(schema).use(
-      withContext({ active: tab, preserve: ['q', 'category'], only: { category: ['products'] } }),
+      withContext({
+        active: tab,
+        preserve: ['q', 'category'],
+        only: {
+          category: ['products'],
+        },
+      }),
     )
   })
 
   it('rejects unknown keys inferred from the composable schema', () => {
     // @ts-expect-error 'nope' is not a field of the schema
-    useQueryStates(schema).use(withContext({ active: tab, preserve: ['nope'] }))
+    useQueryStates(schema).use(withContext({
+      active: tab,
+      preserve: ['nope'],
+    }))
     // @ts-expect-error 'nope' is not a field of the schema
-    useQueryStates(schema).use(withContext({ active: tab, only: { nope: ['products'] } }))
+    useQueryStates(schema).use(withContext({
+      active: tab,
+      only: {
+        nope: ['products'],
+      },
+    }))
   })
 
   it('rejects single context options on useQueryStates', () => {
     // @ts-expect-error single preserve is not a grouped module
     useQueryStates(schema).use(withContext({ active: tab, preserve: true }))
     // @ts-expect-error single only is not a grouped module
-    useQueryStates(schema).use(withContext({ active: tab, only: ['products'] }))
+    useQueryStates(schema).use(withContext({
+      active: tab,
+      only: ['products'],
+    }))
   })
 })
 
@@ -100,9 +138,17 @@ describe('withContext key-safety (useQueryState)', () => {
 
   it('rejects grouped context options on useQueryState', () => {
     // @ts-expect-error grouped preserve is not a single-param module
-    useQueryState('q').use(withContext({ active: tab, preserve: ['q'] }))
+    useQueryState('q').use(withContext({
+      active: tab,
+      preserve: ['q'],
+    }))
     // @ts-expect-error grouped only is not a single-param module
-    useQueryState('q').use(withContext({ active: tab, only: { q: ['products'] } }))
+    useQueryState('q').use(withContext({
+      active: tab,
+      only: {
+        q: ['products'],
+      },
+    }))
   })
 })
 
@@ -116,19 +162,32 @@ describe('withContext standalone forms', () => {
 
   it('builds a grouped module from an explicit schema', () => {
     const grouped = useQueryStates(schema).use(
-      withContext(schema, { active: tab, preserve: ['q'], only: { category: ['products'] } }),
+      withContext(schema, {
+        active: tab,
+        preserve: ['q'],
+        only: {
+          category: ['products'],
+        },
+      }),
     )
 
     expectTypeOf(grouped.activeContext.value).toEqualTypeOf<'products' | 'orders'>()
     // @ts-expect-error unknown key in the explicit schema form
-    withContext(schema, { active: tab, preserve: ['nope'] })
+    withContext(schema, {
+      active: tab,
+      preserve: ['nope'],
+    })
     // @ts-expect-error a grouped module is not usable on useQueryState
     useQueryState('q').use(withContext(schema, { active: tab }))
   })
 
   it('builds a single module from a param definition', () => {
     const category = queryParam('category', codecs.literal(['cpu', 'gpu'] as const))
-    const single = useQueryState(category).use(withContext(category, { active: tab, preserve: true, only: ['products'] }))
+    const single = useQueryState(category).use(withContext(category, {
+      active: tab,
+      preserve: true,
+      only: ['products'],
+    }))
 
     expectTypeOf(single.activeContext.value).toEqualTypeOf<'products' | 'orders'>()
     // @ts-expect-error a single module is not usable on useQueryStates
@@ -238,7 +297,9 @@ describe('withContext navigation callback inference', () => {
     }))
     const chained = useQueryStates(schema).use(withActiveParams()).use(withContext({
       active: tab,
-      only: { category: ['products'] },
+      only: {
+        category: ['products'],
+      },
       navigate: (target) => {
         expectTypeOf(target).toEqualTypeOf<Tab>()
       },
@@ -254,7 +315,10 @@ describe('withContext navigation callback inference', () => {
 
   it('rejects an incompatible callback', () => {
     // @ts-expect-error the callback accepts a different context union
-    useQueryStates(schema).use(withContext({ active: tab, navigate: (_target: 'other') => {} }))
+    useQueryStates(schema).use(withContext({
+      active: tab,
+      navigate: (_target: 'other') => {},
+    }))
     // @ts-expect-error the callback is not a function
     useQueryStates(schema).use(withContext({ active: tab, navigate: 'products' }))
   })
@@ -270,8 +334,17 @@ describe('withContext declared effects', () => {
   type SingleResult<TModule> = QueryModuleStateResult<'vuqs:context', { value: AnyDefinedQueryParam }, OptionsOf<TModule>, InferenceOf<TModule>>
 
   it('declares the restricted params as optional presence paths', () => {
-    const restricted = withContext({ active: tab, only: { page: ['products'], size: ['orders'] } })
-    const preserved = withContext({ active: tab, preserve: ['page'] })
+    const restricted = withContext({
+      active: tab,
+      only: {
+        page: ['products'],
+        size: ['orders'],
+      },
+    })
+    const preserved = withContext({
+      active: tab,
+      preserve: ['page'],
+    })
 
     expectTypeOf(restricted).not.toBeAny()
     expectTypeOf(preserved).not.toBeAny()
@@ -280,7 +353,10 @@ describe('withContext declared effects', () => {
   })
 
   it('declares the bound value only when the single param is restricted', () => {
-    const restricted = withContext('page', { active: tab, only: ['products'] })
+    const restricted = withContext('page', {
+      active: tab,
+      only: ['products'],
+    })
     const preserved = withContext('page', { active: tab, preserve: true })
 
     expectTypeOf(restricted).not.toBeAny()
@@ -292,7 +368,9 @@ describe('withContext declared effects', () => {
   it('keeps callback inference and concrete effect paths apart when stored', () => {
     const stored = withContext({
       active: tab,
-      only: { page: ['products'] },
+      only: {
+        page: ['products'],
+      },
       navigate: (target) => {
         expectTypeOf(target).toEqualTypeOf<Tab>()
       },
@@ -309,10 +387,22 @@ describe('withContext captured read types', () => {
   const tab = ref<'products' | 'orders'>('products')
 
   it('keeps a restricted defaulted param optional despite preserve', () => {
-    const grouped = useQueryStates({ page: queryParam('page', codecs.integer.withDefault(1)) })
-      .use(withContext({ active: tab, preserve: ['page'], only: { page: ['products'] } }))
+    const grouped = useQueryStates({
+      page: queryParam('page', codecs.integer.withDefault(1)),
+    })
+      .use(withContext({
+        active: tab,
+        preserve: ['page'],
+        only: {
+          page: ['products'],
+        },
+      }))
     const single = useQueryState('page', codecs.integer.withDefault(1))
-      .use(withContext({ active: tab, preserve: true, only: ['products'] }))
+      .use(withContext({
+        active: tab,
+        preserve: true,
+        only: ['products'],
+      }))
 
     expectTypeOf(grouped.values.page).toEqualTypeOf<number | undefined>()
     expectTypeOf(single.value).toEqualTypeOf<number | undefined>()
@@ -322,7 +412,10 @@ describe('withContext captured read types', () => {
     const grouped = useQueryStates({
       reset: queryParam('reset', codecs.string.withDefault('fallback')),
       kept: queryParam('kept', codecs.string.withDefault('')),
-    }).use(withContext({ active: tab, preserve: ['kept'] }))
+    }).use(withContext({
+      active: tab,
+      preserve: ['kept'],
+    }))
     const reset = useQueryState('reset', codecs.string.withDefault('fallback')).use(withContext({ active: tab, preserve: false }))
     const kept = useQueryState('kept', codecs.string.withDefault('')).use(withContext({ active: tab, preserve: true }))
 
@@ -333,8 +426,13 @@ describe('withContext captured read types', () => {
   })
 
   it('does not narrow a non-defaulted param through preserve alone', () => {
-    const grouped = useQueryStates({ label: queryParam('label', codecs.string) })
-      .use(withContext({ active: tab, preserve: ['label'] }))
+    const grouped = useQueryStates({
+      label: queryParam('label', codecs.string),
+    })
+      .use(withContext({
+        active: tab,
+        preserve: ['label'],
+      }))
     const single = useQueryState('label', codecs.string).use(withContext({ active: tab, preserve: true }))
 
     expectTypeOf(grouped.values.label).toEqualTypeOf<string | undefined>()
@@ -345,7 +443,12 @@ describe('withContext captured read types', () => {
     const grouped = useQueryStates({
       page: queryParam('page', codecs.integer.withDefault(1)),
       size: queryParam('size', codecs.integer.withDefault(20)),
-    }).use(withContext({ active: tab, only: { page: ['products'] } }))
+    }).use(withContext({
+      active: tab,
+      only: {
+        page: ['products'],
+      },
+    }))
 
     expectTypeOf(grouped.values.page).toEqualTypeOf<number | undefined>()
     expectTypeOf(grouped.values.size).toEqualTypeOf<number>()

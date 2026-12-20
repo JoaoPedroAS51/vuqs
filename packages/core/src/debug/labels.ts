@@ -24,7 +24,9 @@ export function formatDebugLabelList(
   const markerChanged = labels.length !== rawValues.length
     || labels.at(-1) !== rawValues[labels.length - 1]
   const isNormalizerMarker = markerChanged && marker !== null && marker !== undefined
-  const normalizedOmitted = isNormalizerMarker ? Number(marker[1]) : Math.max(0, rawValues.length - labels.length)
+  const normalizedOmitted = isNormalizerMarker
+    ? Number(marker[1])
+    : Math.max(0, rawValues.length - labels.length)
   if (isNormalizerMarker) {
     labels.pop()
   }
@@ -32,10 +34,16 @@ export function formatDebugLabelList(
   const visible = labels.slice(0, limit).map(quoteDebugLabel)
   const omitted = normalizedOmitted + labels.length - visible.length
   if (visible.length === 0) {
-    return omitted === 0 ? 'no parameters' : `${omitted} ${omitted === 1 ? 'parameter' : 'parameters'}`
+    return omitted === 0
+      ? 'no parameters'
+      : `${omitted} ${omitted === 1
+        ? 'parameter'
+        : 'parameters'}`
   }
   if (omitted > 0) {
-    return `${visible.join(', ')}, and ${omitted} more ${omitted === 1 ? 'parameter' : 'parameters'}`
+    return `${visible.join(', ')}, and ${omitted} more ${omitted === 1
+      ? 'parameter'
+      : 'parameters'}`
   }
   if (visible.length === 1) {
     return visible[0]!
@@ -59,5 +67,7 @@ export function projectedDebugObjectKeys(
 ): string[] {
   const keys = Object.keys(projected)
   const hasSyntheticMarker = projected['…'] === '[truncated]' && !Object.hasOwn(raw, '…')
-  return hasSyntheticMarker ? keys.filter(key => key !== '…') : keys
+  return hasSyntheticMarker
+    ? keys.filter(key => key !== '…')
+    : keys
 }

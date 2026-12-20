@@ -18,11 +18,15 @@ export const hexCodec = createCodec<number>({
     }
 
     const parsed = Number.parseInt(text, 16)
-    return Number.isFinite(parsed) ? parsed : undefined
+    return Number.isFinite(parsed)
+      ? parsed
+      : undefined
   }),
   serialize: (value) => {
     const hex = value.toString(16)
 
-    return hex.length % 2 === 0 ? hex : `0${hex}`
+    return hex.length % 2 === 0
+      ? hex
+      : `0${hex}`
   },
 })

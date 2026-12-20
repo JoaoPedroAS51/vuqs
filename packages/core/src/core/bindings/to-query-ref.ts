@@ -47,7 +47,14 @@ export function toQueryRef<TSchema extends QueryStateSchema, TRead extends Query
   const replace = (next: QueryStateValues<TSchema>, options?: QueryWriteOptions): void => {
     const { clearOnDefault, ...navigation } = options ?? {}
 
-    binding.transact({ mode: 'replace', values: next, navigation: options === undefined ? undefined : navigation, clearOnDefault })
+    binding.transact({
+      mode: 'replace',
+      values: next,
+      navigation: options === undefined
+        ? undefined
+        : navigation,
+      clearOnDefault,
+    })
   }
 
   // Keep equivalent snapshots stable to avoid feedback through v-model.

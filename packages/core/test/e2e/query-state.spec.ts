@@ -8,7 +8,10 @@ for (const adapter of ['vue-router', 'browser-history']) {
       await page.goto(`${path}?q=caf%C3%A9+%26+tea&page=2&tags=red&tags=blue`)
 
       await expect(page.getByRole('searchbox', { name: 'Search' })).toHaveValue('café & tea')
-      await expect(page.getByTestId('filters')).toHaveText(JSON.stringify({ page: 2, tags: ['red', 'blue'] }))
+      await expect(page.getByTestId('filters')).toHaveText(JSON.stringify({
+        page: 2,
+        tags: ['red', 'blue'],
+      }))
       await expect(page.getByRole('checkbox', { name: 'Red', exact: true })).toBeChecked()
       await expect(page.getByRole('checkbox', { name: 'Blue', exact: true })).toBeChecked()
 
@@ -21,7 +24,10 @@ for (const adapter of ['vue-router', 'browser-history']) {
 
       await expect(page.getByRole('searchbox', { name: 'Search' })).toHaveValue('a+b / café')
       await expect(page.getByRole('spinbutton', { name: 'Page' })).toHaveValue('4')
-      await expect(page.getByTestId('filters')).toHaveText(JSON.stringify({ page: 4, tags: ['blue'] }))
+      await expect(page.getByTestId('filters')).toHaveText(JSON.stringify({
+        page: 4,
+        tags: ['blue'],
+      }))
       await expect(page.getByRole('checkbox', { name: 'Red', exact: true })).not.toBeChecked()
       await expect(page.getByRole('checkbox', { name: 'Blue', exact: true })).toBeChecked()
     })

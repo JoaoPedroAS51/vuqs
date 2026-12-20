@@ -25,7 +25,10 @@ const q = useQueryStates(schema)
   .use(withContext({
     active: tab,
     preserve: ['q'],
-    only: { category: ['products'], status: ['orders'] },
+    only: {
+      category: ['products'],
+      status: ['orders'],
+    },
     navigate: (next, query, options) => {
       tab.value = next
       void Promise.resolve(adapter.navigate(query, { history: 'replace', ...options })).catch(error => console.error(error))

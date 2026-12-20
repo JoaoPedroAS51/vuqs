@@ -5,8 +5,18 @@ import { createNuxtMinimalRouterAdapter } from '../../src/runtime/adapters/nuxt-
 type MinimalRouter = Parameters<typeof createNuxtMinimalRouterAdapter>[0]['router']
 
 function makeRouter() {
-  const currentRoute = { value: { path: '/catalog', hash: '#section', query: { q: 'initial' } } }
-  return { currentRoute, replace: vi.fn(), push: vi.fn() }
+  const currentRoute = {
+    value: {
+      path: '/catalog',
+      hash: '#section',
+      query: { q: 'initial' },
+    },
+  }
+  return {
+    currentRoute,
+    replace: vi.fn(),
+    push: vi.fn(),
+  }
 }
 
 function makeAdapter(router: ReturnType<typeof makeRouter>, defaultOptions?: QueryAdapterDefaultOptions) {
@@ -57,12 +67,18 @@ describe('createNuxtMinimalRouterAdapter', () => {
       const router = makeRouter()
       const adapter = makeAdapter(router)
 
-      await adapter.navigate({ q: 'next', tags: ['red', 'blue'] }, { history })
+      await adapter.navigate({
+        q: 'next',
+        tags: ['red', 'blue'],
+      }, { history })
 
       expect(router[history]).toHaveBeenCalledExactlyOnceWith({
         path: '/catalog',
         hash: '#section',
-        query: { q: 'next', tags: ['red', 'blue'] },
+        query: {
+          q: 'next',
+          tags: ['red', 'blue'],
+        },
       })
     })
   })
@@ -103,7 +119,10 @@ describe('createNuxtMinimalRouterAdapter', () => {
     })
 
     it.each([
-      { name: 'false', options: { scroll: false } },
+      {
+        name: 'false',
+        options: { scroll: false },
+      },
       { name: 'no value', options: {} },
     ])('does not scroll for $name', async ({ options }) => {
       const scrollTo = stubWindow()

@@ -56,5 +56,11 @@ export function withTestQuery(initial: ParsedQuery = {}, defaultOptions?: QueryA
 
   onTestFinished(dispose)
 
-  return { query: adapter.query, navigate, run, build: run, dispose }
+  return {
+    query: adapter.query,
+    navigate,
+    run,
+    build: run,
+    dispose,
+  }
 }

@@ -19,7 +19,9 @@ function hasModifiers(value: AnyDefinedQueryParam): value is AnyDefinedQueryPara
 
 /** @internal */
 export function joinPath(prefix: string, path: string): string {
-  return path ? `${prefix}.${path}` : prefix
+  return path
+    ? `${prefix}.${path}`
+    : prefix
 }
 
 /**
@@ -106,7 +108,9 @@ export function createPrefixedQueryParam(prefix: string, param: AnyDefinedQueryP
     withEquality: (eq: (a: unknown, b: unknown) => boolean) => createPrefixedQueryParam(prefix, param.withEquality(eq)),
     keepOnDefault: () => createPrefixedQueryParam(prefix, param.keepOnDefault()),
     ...(typeof param.withDefaultsWhenPresent === 'function'
-      ? { withDefaultsWhenPresent: () => createPrefixedQueryParam(prefix, param.withDefaultsWhenPresent!()) }
+      ? {
+          withDefaultsWhenPresent: () => createPrefixedQueryParam(prefix, param.withDefaultsWhenPresent!()),
+        }
       : {}),
   }
 

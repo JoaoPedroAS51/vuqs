@@ -27,7 +27,9 @@ export type SnapshotResult
  */
 export function validateSnapshot(value: unknown, version: string | undefined): SnapshotResult {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return { error: new Error('[vuqs] withStorage: stored snapshot is invalid') }
+    return {
+      error: new Error('[vuqs] withStorage: stored snapshot is invalid'),
+    }
   }
 
   const snapshot = value as Partial<StoredQuerySnapshot>
@@ -41,11 +43,15 @@ export function validateSnapshot(value: unknown, version: string | undefined): S
     || Array.isArray(snapshot.query)
     || (snapshot.version !== undefined && typeof snapshot.version !== 'string')
   ) {
-    return { error: new Error('[vuqs] withStorage: stored snapshot is invalid') }
+    return {
+      error: new Error('[vuqs] withStorage: stored snapshot is invalid'),
+    }
   }
 
   if (version !== undefined && snapshot.version !== version) {
-    return { error: new Error('[vuqs] withStorage: stored snapshot version is incompatible') }
+    return {
+      error: new Error('[vuqs] withStorage: stored snapshot version is incompatible'),
+    }
   }
 
   return { snapshot: snapshot as StoredQuerySnapshot }

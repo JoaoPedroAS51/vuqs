@@ -13,8 +13,12 @@ const tags = useQueryState('tags', codecs.arrayOf(codecs.string).withDefault([])
 const date = useQueryState('date', codecs.isoDate)
 
 const dateInput = computed({
-  get: () => (date.value ? date.value.toISOString().slice(0, 10) : ''),
-  set: (value: string) => (value ? date.set(new Date(value)) : date.clear()),
+  get: () => (date.value
+    ? date.value.toISOString().slice(0, 10)
+    : ''),
+  set: (value: string) => (value
+    ? date.set(new Date(value))
+    : date.clear()),
 })
 
 // Keep raw text separate so parsing does not erase a trailing comma while it is typed.

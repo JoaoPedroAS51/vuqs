@@ -36,12 +36,16 @@ export const withStorage = /* @__PURE__ */ defineQueryModule({
   states: <TSchema extends QueryStateSchema>(
     core: QueryCore<TSchema>,
     options: StorageOptions,
-  ): { api: StorageApi } => ({ api: createStorageApi(core, options) }),
+  ): { api: StorageApi } => ({
+    api: createStorageApi(core, options),
+  }),
   state: <TSchema extends QueryStateSchema>(
     core: QueryCore<TSchema>,
     _key: keyof TSchema & string,
     options: StorageOptions,
-  ): { api: StorageApi } => ({ api: createStorageApi(core, options) }),
+  ): { api: StorageApi } => ({
+    api: createStorageApi(core, options),
+  }),
 })
 
 type StorageFailureOperation = 'load' | 'snapshot' | 'restore' | 'serialize' | 'save' | 'remove'

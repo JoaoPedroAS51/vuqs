@@ -29,7 +29,9 @@ describe('defined query param write guard', () => {
     const field = createDefinedQueryParam<string>({
       paths: ['from'],
       read: () => undefined,
-      write: () => (mode === 'empty' ? {} : { from: 'x', leaked: 'y' }),
+      write: () => (mode === 'empty'
+        ? {}
+        : { from: 'x', leaked: 'y' }),
     })
 
     expect(() => field.write('a')).not.toThrow()
@@ -45,7 +47,9 @@ describe('parse diagnostics', () => {
     const invalid: Array<[string, unknown]> = []
     const count = queryParam('count', codecs.integer)
     count.read({ count: 'abc' })
-    count.read({ count: 'def' }, { onInvalid: (path, raw) => invalid.push([path, raw]) })
+    count.read({ count: 'def' }, {
+      onInvalid: (path, raw) => invalid.push([path, raw]),
+    })
 
     expect(invalid).toEqual([
       ['count', 'def'],

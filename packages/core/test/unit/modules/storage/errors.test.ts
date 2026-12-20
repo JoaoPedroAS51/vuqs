@@ -31,13 +31,39 @@ describe('withStorage operational errors', () => {
   it.each([
     [null, 'stored snapshot is invalid'],
     [[], 'stored snapshot is invalid'],
-    [{ format: 2, savedAt: 1, query: {} }, 'stored snapshot is invalid'],
-    [{ format: 1, savedAt: 'now', query: {} }, 'stored snapshot is invalid'],
-    [{ format: 1, savedAt: Number.POSITIVE_INFINITY, query: {} }, 'stored snapshot is invalid'],
-    [{ format: 1, savedAt: 1, query: null }, 'stored snapshot is invalid'],
-    [{ format: 1, savedAt: 1, query: [] }, 'stored snapshot is invalid'],
-    [{ format: 1, savedAt: 1, query: {}, version: 2 }, 'stored snapshot is invalid'],
-    [snapshot({}, 'old'), 'stored snapshot version is incompatible'],
+    [
+      { format: 2, savedAt: 1, query: {} },
+      'stored snapshot is invalid',
+    ],
+    [
+      { format: 1, savedAt: 'now', query: {} },
+      'stored snapshot is invalid',
+    ],
+    [
+      { format: 1, savedAt: Number.POSITIVE_INFINITY, query: {} },
+      'stored snapshot is invalid',
+    ],
+    [
+      { format: 1, savedAt: 1, query: null },
+      'stored snapshot is invalid',
+    ],
+    [
+      { format: 1, savedAt: 1, query: [] },
+      'stored snapshot is invalid',
+    ],
+    [
+      {
+        format: 1,
+        savedAt: 1,
+        query: {},
+        version: 2,
+      },
+      'stored snapshot is invalid',
+    ],
+    [
+      snapshot({}, 'old'),
+      'stored snapshot version is incompatible',
+    ],
   ])('settles an invalid or incompatible snapshot as an operational error %#', async (stored, message) => {
     const memory = createMemoryStorage(stored)
     const { build } = setup()
@@ -104,7 +130,9 @@ describe('withStorage operational errors', () => {
   it('captures serialization and write-pipeline failures without rejecting', async () => {
     const brokenSchema = {
       q: queryParam('q', createCodec<string>({
-        parse: value => typeof value === 'string' ? value : undefined,
+        parse: value => typeof value === 'string'
+          ? value
+          : undefined,
         serialize: () => {
           throw new Error('serialize failed')
         },

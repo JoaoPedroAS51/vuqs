@@ -32,9 +32,13 @@ export function literalCodec(values: readonly string[] | readonly number[]): Cod
     parse: valueType === 'number'
       ? fromQueryScalar((value) => {
           const parsed = parseNumber(value)
-          return parsed !== undefined && allowed.has(parsed) ? parsed : undefined
+          return parsed !== undefined && allowed.has(parsed)
+            ? parsed
+            : undefined
         })
-      : fromQueryString(text => allowed.has(text) ? text : undefined),
+      : fromQueryString(text => allowed.has(text)
+          ? text
+          : undefined),
     serialize: value => String(value),
   })
 }

@@ -110,8 +110,12 @@ export function createCodec<T>(input: CodecInput<T>): Codec<T> {
     nullable() {
       return createCodec<T | null>({
         parse: codec.parse,
-        serialize: value => value === null ? undefined : codec.serialize(value),
-        eq: (a, b) => a === null || b === null ? a === b : codec.eq(a, b),
+        serialize: value => value === null
+          ? undefined
+          : codec.serialize(value),
+        eq: (a, b) => a === null || b === null
+          ? a === b
+          : codec.eq(a, b),
       })
     },
   }

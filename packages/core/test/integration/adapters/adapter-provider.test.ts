@@ -35,7 +35,10 @@ describe('provideQueryAdapter', () => {
     })
 
     await mount(() => {
-      provideQueryAdapter({ query: () => query.value, navigate })
+      provideQueryAdapter({
+        query: () => query.value,
+        navigate,
+      })
       return () => h(Child)
     })
 
@@ -62,7 +65,11 @@ describe('provideQueryAdapter', () => {
     })
 
     await mount(() => {
-      provideQueryAdapter({ query: () => query.value, navigate, defaultOptions: { history: 'push' } })
+      provideQueryAdapter({
+        query: () => query.value,
+        navigate,
+        defaultOptions: { history: 'push' },
+      })
       return () => h(Child)
     })
 
@@ -98,7 +105,10 @@ describe('provideQueryAdapter', () => {
     })
 
     await mount(() => {
-      provideQueryAdapter({ query: () => query.value, navigate: () => {} })
+      provideQueryAdapter({
+        query: () => query.value,
+        navigate: () => {},
+      })
       return () => h(Child)
     })
 
@@ -117,7 +127,10 @@ describe('provideQueryAdapter', () => {
     })
 
     await mount(() => {
-      provideQueryAdapter({ query: () => query.value, navigate: () => {} })
+      provideQueryAdapter({
+        query: () => query.value,
+        navigate: () => {},
+      })
       return () => h(Child)
     })
 
@@ -139,7 +152,10 @@ describe('provideQueryAdapter', () => {
     })
 
     const app = createSSRApp(Child)
-    installQueryAdapter(app, { query: () => query.value, navigate })
+    installQueryAdapter(app, {
+      query: () => query.value,
+      navigate,
+    })
     await renderToString(app)
 
     expect(states!.values.q).toBe('phone')
@@ -151,7 +167,9 @@ describe('provideQueryAdapter', () => {
   })
 
   it('passes adapter defaultOptions (clearOnDefault) through to the engine', async () => {
-    const pageSchema = { page: queryParam('page', codecs.integer.withDefault(1)) }
+    const pageSchema = {
+      page: queryParam('page', codecs.integer.withDefault(1)),
+    }
     const query = ref<ParsedQuery>({})
     const navigate = vi.fn((next: ParsedQueryRaw) => {
       query.value = next
@@ -166,7 +184,11 @@ describe('provideQueryAdapter', () => {
     })
 
     await mount(() => {
-      provideQueryAdapter({ query: () => query.value, navigate, defaultOptions: { clearOnDefault: false } })
+      provideQueryAdapter({
+        query: () => query.value,
+        navigate,
+        defaultOptions: { clearOnDefault: false },
+      })
       return () => h(Child)
     })
 

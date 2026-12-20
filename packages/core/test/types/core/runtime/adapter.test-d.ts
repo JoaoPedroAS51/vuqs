@@ -26,8 +26,10 @@ describe('scroll option', () => {
   it('rejects strings and element targets', () => {
     expectTypeOf<'top'>().not.toExtend<NavigateOptions['scroll']>()
 
-    // @ts-expect-error `el` is not a `ScrollToOptions` member
-    const elementTarget: NavigateOptions = { scroll: { el: '#results' } }
+    const elementTarget: NavigateOptions = {
+      // @ts-expect-error `el` is not a `ScrollToOptions` member
+      scroll: { el: '#results' },
+    }
     expectTypeOf(elementTarget).toEqualTypeOf<NavigateOptions>()
   })
 })

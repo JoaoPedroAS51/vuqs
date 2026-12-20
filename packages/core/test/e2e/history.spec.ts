@@ -32,7 +32,10 @@ for (const adapter of ['vue-router', 'browser-history']) {
       await page.getByRole('button', { name: 'Apply preset' }).click()
       await expectUrl(page, `${path}?q=sale&page=3&tags=red&tags=blue`)
       await expect(page.getByRole('searchbox', { name: 'Search' })).toHaveValue('sale')
-      await expect(page.getByTestId('filters')).toHaveText(JSON.stringify({ page: 3, tags: ['red', 'blue'] }))
+      await expect(page.getByTestId('filters')).toHaveText(JSON.stringify({
+        page: 3,
+        tags: ['red', 'blue'],
+      }))
 
       await page.goBack()
 
@@ -44,7 +47,10 @@ for (const adapter of ['vue-router', 'browser-history']) {
 
       await expectUrl(page, `${path}?q=sale&page=3&tags=red&tags=blue`)
       await expect(page.getByRole('searchbox', { name: 'Search' })).toHaveValue('sale')
-      await expect(page.getByTestId('filters')).toHaveText(JSON.stringify({ page: 3, tags: ['red', 'blue'] }))
+      await expect(page.getByTestId('filters')).toHaveText(JSON.stringify({
+        page: 3,
+        tags: ['red', 'blue'],
+      }))
     })
   })
 }

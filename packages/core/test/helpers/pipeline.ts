@@ -44,10 +44,12 @@ export function installRead(target: Target, callback: Callback, options: Options
  */
 export function installWrite(target: Target, callback: Callback, options: Options = {}): () => void {
   return installContributions(target, {
-    pipeline: [target.pipeline.define('write', callback as never, {
-      presence: { optional: options.optional ?? [] },
-      enforce: options.enforce,
-    } as never)],
+    pipeline: [
+      target.pipeline.define('write', callback as never, {
+        presence: { optional: options.optional ?? [] },
+        enforce: options.enforce,
+      } as never),
+    ],
   }).remove
 }
 
@@ -79,11 +81,20 @@ export function installContributions(target: InstallationTarget, contributions: 
   target.installations.publish({
     id,
     name: contributions.name,
-    defaults: (contributions.defaults ?? []).map(source => ({ source, owner: owner() })),
-    pipeline: (contributions.pipeline ?? []).map(descriptor => ({ descriptor, owner: owner() })),
+    defaults: (contributions.defaults ?? []).map(source => ({
+      source,
+      owner: owner(),
+    })),
+    pipeline: (contributions.pipeline ?? []).map(descriptor => ({
+      descriptor,
+      owner: owner(),
+    })),
   })
 
-  return { id, remove: () => target.installations.remove(id) }
+  return {
+    id,
+    remove: () => target.installations.remove(id),
+  }
 }
 
 /**
@@ -95,5 +106,8 @@ export function createPipelineFixture<TSchema extends QueryStateSchema>(schema: 
 } {
   const installations = createInstallationRegistry()
 
-  return { pipeline: createQueryPipeline(schema, installations.snapshot), installations }
+  return {
+    pipeline: createQueryPipeline(schema, installations.snapshot),
+    installations,
+  }
 }

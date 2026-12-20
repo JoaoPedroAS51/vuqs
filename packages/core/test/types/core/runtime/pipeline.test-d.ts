@@ -31,7 +31,10 @@ const schema = defineQuerySchema({
   'payload': codecs.json<{ items: number[] }>(),
   'list': codecs.arrayOf(codecs.integer),
   'when': codecs.isoDate,
-  'instance': createCodec<Map<string, number>>({ parse: () => undefined, serialize: () => undefined }),
+  'instance': createCodec<Map<string, number>>({
+    parse: () => undefined,
+    serialize: () => undefined,
+  }),
   'shaped': queryParam('shaped', codecs.integer).transform<{ a: number, b: number }>({
     read: value => ({ a: value, b: value }),
     write: value => value.a,
@@ -72,11 +75,33 @@ describe('pipeline presence paths', () => {
 
   it('rejects invalid declarations at definition', () => {
     // @ts-expect-error - payload is atomic: its internals are not addressable
-    pipeline.define('read', values => values, { projection: 'resolved', presence: { optional: [['payload', 'items']] } })
+    pipeline.define('read', values => values, {
+      projection: 'resolved',
+      presence: {
+        optional: [
+          ['payload', 'items'],
+        ],
+      },
+    })
     // @ts-expect-error - unknown child
-    pipeline.define('read', values => values, { projection: 'resolved', presence: { optional: [['record', 'zzz']] } })
+    pipeline.define('read', values => values, {
+      projection: 'resolved',
+      presence: {
+        optional: [
+          ['record', 'zzz'],
+        ],
+      },
+    })
     // The literal key and the child path are distinct and both valid.
-    pipeline.define('read', values => values, { projection: 'resolved', presence: { optional: [['record.a'], ['record', 'a']] } })
+    pipeline.define('read', values => values, {
+      projection: 'resolved',
+      presence: {
+        optional: [
+          ['record.a'],
+          ['record', 'a'],
+        ],
+      },
+    })
   })
 })
 
@@ -207,18 +232,38 @@ describe('pipeline callback outputs', () => {
 
   it('rejects an identity return that cannot satisfy a required path', () => {
     // @ts-expect-error - the input can be absent, the declaration promises presence
-    pipeline.define('read', values => values, { projection: 'resolved', presence: { required: [['value']] } })
+    pipeline.define('read', values => values, {
+      projection: 'resolved',
+      presence: {
+        required: [
+          ['value'],
+        ],
+      },
+    })
     pipeline.define('read', values => ({ ...values, value: values.value ?? 1 }), {
       projection: 'resolved',
-      presence: { required: [['value']] },
+      presence: {
+        required: [
+          ['value'],
+        ],
+      },
     })
   })
 
   it('requires nested children only while their parent is defined', () => {
     pipeline.define('read', values => ({
       ...values,
-      record: values.record === undefined ? undefined : { ...values.record, a: values.record.a ?? 0 },
-    }), { projection: 'resolved', presence: { required: [['record', 'a']] } })
+      record: values.record === undefined
+        ? undefined
+        : { ...values.record, a: values.record.a ?? 0 },
+    }), {
+      projection: 'resolved',
+      presence: {
+        required: [
+          ['record', 'a'],
+        ],
+      },
+    })
   })
 
   it('does not remove supported null with a required effect', () => {
@@ -228,7 +273,14 @@ describe('pipeline callback outputs', () => {
       expectTypeOf(next.nullable).toEqualTypeOf<number | null>()
 
       return next
-    }, { projection: 'resolved', presence: { required: [['nullable']] } })
+    }, {
+      projection: 'resolved',
+      presence: {
+        required: [
+          ['nullable'],
+        ],
+      },
+    })
   })
 })
 
@@ -239,12 +291,23 @@ describe('descriptors in typed positions', () => {
     accept([
       pipeline.define('read', values => ({ ...values, value: values.value ?? 1 }), {
         projection: 'resolved',
-        presence: { required: [['value']] },
+        presence: {
+          required: [
+            ['value'],
+          ],
+        },
       }),
     ])
     accept([
       // @ts-expect-error - the declaration promises presence the identity cannot give
-      pipeline.define('read', values => values, { projection: 'resolved', presence: { required: [['value']] } }),
+      pipeline.define('read', values => values, {
+        projection: 'resolved',
+        presence: {
+          required: [
+            ['value'],
+          ],
+        },
+      }),
     ])
   })
 })
@@ -252,22 +315,38 @@ describe('descriptors in typed positions', () => {
 describe('pipeline descriptor ordering', () => {
   const omit = pipeline.define('read', values => ({ ...values, value: undefined }), {
     projection: 'resolved',
-    presence: { optional: [['value']] },
+    presence: {
+      optional: [
+        ['value'],
+      ],
+    },
   })
   const fill = pipeline.define('read', values => values, { projection: 'resolved' })
   const guarantee = pipeline.define('read', values => ({ ...values, value: values.value ?? 1 }), {
     projection: 'resolved',
-    presence: { required: [['value']] },
+    presence: {
+      required: [
+        ['value'],
+      ],
+    },
   })
   const late = pipeline.define('read', values => ({ ...values, value: undefined }), {
     projection: 'resolved',
     enforce: 'post',
-    presence: { optional: [['value']] },
+    presence: {
+      optional: [
+        ['value'],
+      ],
+    },
   })
   const early = pipeline.define('read', values => ({ ...values, value: values.value ?? 1 }), {
     projection: 'resolved',
     enforce: 'pre',
-    presence: { required: [['value']] },
+    presence: {
+      required: [
+        ['value'],
+      ],
+    },
   })
 
   interface Base { value: number | undefined, text: string | undefined }
@@ -303,7 +382,11 @@ describe('pipeline descriptor ordering', () => {
   it('ignores descriptors of other projections for the resolved read', () => {
     const explicitOnly = pipeline.define('read', values => values, {
       projection: 'explicit',
-      presence: { optional: [['value']] },
+      presence: {
+        optional: [
+          ['value'],
+        ],
+      },
     })
 
     expectTypeOf(explicitOnly).not.toBeAny()
@@ -476,7 +559,10 @@ describe('pipeline execution context', () => {
       stage: 'write',
       schema,
       query: {},
-      request: { mode: 'patch', values: { value: 1 } },
+      request: {
+        mode: 'patch',
+        values: { value: 1 },
+      },
     }
 
     expectTypeOf(runtime.run('read', {}, readContext)).toEqualTypeOf<QueryValues>()

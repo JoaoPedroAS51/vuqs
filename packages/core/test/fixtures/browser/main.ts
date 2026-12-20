@@ -17,12 +17,16 @@ declare module 'vue-router' {
 }
 
 if (window.location.pathname.startsWith('/browser-history/')) {
-  const app = createApp(window.location.pathname === '/browser-history/scroll' ? ScrollPage : CatalogPage)
+  const app = createApp(window.location.pathname === '/browser-history/scroll'
+    ? ScrollPage
+    : CatalogPage)
   installQueryAdapter(app, createBrowserHistoryAdapter())
   app.mount('#app')
 }
 else if (window.location.pathname.startsWith('/vue-router-bare/')) {
-  mountRouterApp([{ path: '/vue-router-bare/scroll', component: RouterScrollPage }])
+  mountRouterApp([
+    { path: '/vue-router-bare/scroll', component: RouterScrollPage },
+  ])
 }
 else {
   mountRouterApp(
@@ -34,16 +38,28 @@ else {
       {
         path: '/vue-router/scroll/top',
         component: RouterScrollPage,
-        meta: { scrollBehavior: (_to, _from, savedPosition) => savedPosition ?? { top: 0 } },
+        meta: {
+          scrollBehavior: (_to, _from, savedPosition) => savedPosition ?? { top: 0 },
+        },
       },
-      { path: '/vue-router/scroll/keep', component: RouterScrollPage, meta: { scrollBehavior: () => false } },
+      {
+        path: '/vue-router/scroll/keep',
+        component: RouterScrollPage,
+        meta: {
+          scrollBehavior: () => false,
+        },
+      },
     ],
     (to, from, savedPosition) => to.meta.scrollBehavior?.(to, from, savedPosition),
   )
 }
 
 function mountRouterApp(routes: RouteRecordRaw[], scrollBehavior?: RouterScrollBehavior): void {
-  const router = createRouter({ history: createWebHistory(), routes, scrollBehavior })
+  const router = createRouter({
+    history: createWebHistory(),
+    routes,
+    scrollBehavior,
+  })
   const app = createApp(RouterView)
   app.use(router)
   router.isReady().then(() => {

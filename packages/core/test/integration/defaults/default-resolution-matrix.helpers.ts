@@ -73,8 +73,12 @@ export function flatCases(): FlatCase[] {
 }
 
 export function runFlat(c: FlatCase): Outcome {
-  const a = queryParam('a', c.statics[0] ? codecs.integer.withDefault(FLAT_STATIC.a) : codecs.integer)
-  const b = queryParam('b', c.statics[1] ? codecs.integer.withDefault(FLAT_STATIC.b) : codecs.integer)
+  const a = queryParam('a', c.statics[0]
+    ? codecs.integer.withDefault(FLAT_STATIC.a)
+    : codecs.integer)
+  const b = queryParam('b', c.statics[1]
+    ? codecs.integer.withDefault(FLAT_STATIC.b)
+    : codecs.integer)
   let record: any = queryParam.object('record', { a, b })
 
   if (c.own === 'partial') {
@@ -87,10 +91,14 @@ export function runFlat(c: FlatCase): Outcome {
   const query: ParsedQuery = {}
   const urlLeaves: Plain = {}
   if (c.urls[0] !== 'absent') {
-    urlLeaves.a = c.urls[0] === 'valid' ? String(URL_VALUES.a) : 'bad'
+    urlLeaves.a = c.urls[0] === 'valid'
+      ? String(URL_VALUES.a)
+      : 'bad'
   }
   if (c.urls[1] !== 'absent') {
-    urlLeaves.b = c.urls[1] === 'valid' ? String(URL_VALUES.b) : 'bad'
+    urlLeaves.b = c.urls[1] === 'valid'
+      ? String(URL_VALUES.b)
+      : 'bad'
   }
   if (Object.keys(urlLeaves).length > 0) {
     query.record = urlLeaves as ParsedQuery[string]
@@ -115,8 +123,13 @@ export function expectFlat(c: FlatCase): Outcome {
   }
 
   const runtime = FLAT_RUNTIME[c.runtime]
-  const own = c.own === 'partial' ? FLAT_OWN : undefined
-  const statics = [c.statics[0] ? FLAT_STATIC.a : undefined, c.statics[1] ? FLAT_STATIC.b : undefined]
+  const own = c.own === 'partial'
+    ? FLAT_OWN
+    : undefined
+  const statics = [
+    c.statics[0] ? FLAT_STATIC.a : undefined,
+    c.statics[1] ? FLAT_STATIC.b : undefined,
+  ]
   const resolved: Plain = {}
 
   for (const [index, key] of (['a', 'b'] as const).entries()) {
@@ -129,7 +142,10 @@ export function expectFlat(c: FlatCase): Outcome {
   const direct = own !== undefined || runtime !== undefined
   const defined = present || direct || Object.keys(resolved).length > 0
 
-  return { explicit, resolved: defined ? resolved : undefined }
+  return {
+    explicit,
+    resolved: defined ? resolved : undefined,
+  }
 }
 
 // Nested family
@@ -146,13 +162,22 @@ export interface NestedCase {
 }
 
 const NESTED_STATIC = { x: 1, y: 2, z: 3 }
-const NESTED_ROOT_OWN = { x: 100, inner: { y: 101 } }
+const NESTED_ROOT_OWN = {
+  x: 100,
+  inner: { y: 101 },
+}
 const NESTED_INNER_OWN = { y: 110, z: 111 }
 const NESTED_RUNTIME: Record<Supply, Plain | undefined> = {
   none: undefined,
   // Omits the defaultable grandchild `z`.
-  partial: { x: 200, inner: { y: 201 } },
-  full: { x: 200, inner: { y: 201, z: 202 } },
+  partial: {
+    x: 200,
+    inner: { y: 201 },
+  },
+  full: {
+    x: 200,
+    inner: { y: 201, z: 202 },
+  },
 }
 
 export function nestedCases(): NestedCase[] {
@@ -197,9 +222,15 @@ export function nestedCases(): NestedCase[] {
 }
 
 export function runNested(c: NestedCase): Outcome {
-  const x = queryParam('x', c.statics[0] ? codecs.integer.withDefault(NESTED_STATIC.x) : codecs.integer)
-  const y = queryParam('y', c.statics[1] ? codecs.integer.withDefault(NESTED_STATIC.y) : codecs.integer)
-  const z = queryParam('z', c.statics[2] ? codecs.integer.withDefault(NESTED_STATIC.z) : codecs.integer)
+  const x = queryParam('x', c.statics[0]
+    ? codecs.integer.withDefault(NESTED_STATIC.x)
+    : codecs.integer)
+  const y = queryParam('y', c.statics[1]
+    ? codecs.integer.withDefault(NESTED_STATIC.y)
+    : codecs.integer)
+  const z = queryParam('z', c.statics[2]
+    ? codecs.integer.withDefault(NESTED_STATIC.z)
+    : codecs.integer)
   let inner: any = queryParam.object('inner', { y, z })
 
   if (c.innerOwn) {
@@ -232,7 +263,9 @@ export function runNested(c: NestedCase): Outcome {
   if (Object.keys(innerUrl).length > 0) {
     rootUrl.inner = innerUrl
   }
-  const query: ParsedQuery = Object.keys(rootUrl).length > 0 ? { root: rootUrl as ParsedQuery[string] } : {}
+  const query: ParsedQuery = Object.keys(rootUrl).length > 0
+    ? { root: rootUrl as ParsedQuery[string] }
+    : {}
 
   return run({ root }, 'root', query, NESTED_RUNTIME[c.runtime])
 }
@@ -307,7 +340,10 @@ export function expectNested(c: NestedCase): Outcome {
     }
   }
 
-  return { explicit: rootPresent ? explicitRoot : undefined, resolved: resolvedRoot }
+  return {
+    explicit: rootPresent ? explicitRoot : undefined,
+    resolved: resolvedRoot,
+  }
 }
 
 // Identity-transform family
@@ -348,8 +384,12 @@ export function identityCases(): IdentityCase[] {
 }
 
 export function runIdentity(c: IdentityCase): Outcome {
-  const a = queryParam('a', c.statics[0] ? codecs.integer.withDefault(IDENTITY_STATIC.a) : codecs.integer)
-  const b = queryParam('b', c.statics[1] ? codecs.integer.withDefault(IDENTITY_STATIC.b) : codecs.integer)
+  const a = queryParam('a', c.statics[0]
+    ? codecs.integer.withDefault(IDENTITY_STATIC.a)
+    : codecs.integer)
+  const b = queryParam('b', c.statics[1]
+    ? codecs.integer.withDefault(IDENTITY_STATIC.b)
+    : codecs.integer)
   const record: any = queryParam.object('record', { a, b }).transform({
     read: (value: any) => value,
     write: (value: any) => value,
@@ -357,14 +397,22 @@ export function runIdentity(c: IdentityCase): Outcome {
 
   const leaves: Plain = {}
   if (c.urls[0] !== 'absent') {
-    leaves.a = c.urls[0] === 'valid' ? String(URL_VALUES.a) : 'bad'
+    leaves.a = c.urls[0] === 'valid'
+      ? String(URL_VALUES.a)
+      : 'bad'
   }
   if (c.urls[1] !== 'absent') {
-    leaves.b = c.urls[1] === 'valid' ? String(URL_VALUES.b) : 'bad'
+    leaves.b = c.urls[1] === 'valid'
+      ? String(URL_VALUES.b)
+      : 'bad'
   }
-  const query: ParsedQuery = Object.keys(leaves).length > 0 ? { record: leaves as ParsedQuery[string] } : {}
+  const query: ParsedQuery = Object.keys(leaves).length > 0
+    ? { record: leaves as ParsedQuery[string] }
+    : {}
 
-  return run({ record }, 'record', query, c.runtime === 'full' ? IDENTITY_RUNTIME : undefined)
+  return run({ record }, 'record', query, c.runtime === 'full'
+    ? IDENTITY_RUNTIME
+    : undefined)
 }
 
 export function expectIdentity(c: IdentityCase): Outcome {
@@ -400,7 +448,12 @@ export function expectIdentity(c: IdentityCase): Outcome {
     derived.b = staticB
   }
 
-  return { explicit: undefined, resolved: Object.keys(derived).length > 0 ? derived : undefined }
+  return {
+    explicit: undefined,
+    resolved: Object.keys(derived).length > 0
+      ? derived
+      : undefined,
+  }
 }
 
 // Shared

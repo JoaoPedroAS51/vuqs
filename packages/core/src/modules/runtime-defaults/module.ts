@@ -85,7 +85,9 @@ function createRuntimeDefaultsStatesSetup<TSchema extends QueryStateSchema>(core
       defaults: toReadonlyState(core.defaults.candidates),
       setDefaults: (values) => {
         if (isDebugArmed(core.debug)) {
-          emitDebug(core.debug, 'rd:set', { defaults: { ...values } })
+          emitDebug(core.debug, 'rd:set', {
+            defaults: { ...values },
+          })
         }
         provided.value = { ...values }
       },
@@ -113,7 +115,9 @@ function createRuntimeDefaultsStateSetup<TSchema extends QueryStateSchema>(
       defaultValue: computed(() => core.defaults.candidates.value[key] as QueryStateContributionAt<TSchema, 'value'> | undefined),
       setDefault: (value) => {
         if (isDebugArmed(core.debug)) {
-          emitDebug(core.debug, 'rd:set', { defaults: { [key]: value } })
+          emitDebug(core.debug, 'rd:set', {
+            defaults: { [key]: value },
+          })
         }
         const defaults: QueryStateContributions<TSchema> = {}
         defaults[key] = value

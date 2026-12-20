@@ -169,7 +169,9 @@ describe('withStorage restoration', () => {
       load: () => undefined,
       save: (_key, next) => {
         saves.push(next)
-        return saves.length === 1 ? firstWrite.promise : latestWrite.promise
+        return saves.length === 1
+          ? firstWrite.promise
+          : latestWrite.promise
       },
       remove: () => undefined,
     }
@@ -177,13 +179,18 @@ describe('withStorage restoration', () => {
     const state = build(() => useQueryStates(schema).use(withStorage({ key: 'filters', storage })))
 
     await flushMicrotasks()
-    expect(saves.map(item => item.query)).toEqual([{ q: 'initial' }])
+    expect(saves.map(item => item.query)).toEqual([
+      { q: 'initial' },
+    ])
 
     state.patch({ q: 'latest' })
     await flushMicrotasks()
     firstWrite.resolve()
     await vi.waitFor(() => {
-      expect(saves.map(item => item.query)).toEqual([{ q: 'initial' }, { q: 'latest' }])
+      expect(saves.map(item => item.query)).toEqual([
+        { q: 'initial' },
+        { q: 'latest' },
+      ])
     })
 
     let ready = false
@@ -217,7 +224,10 @@ describe('withStorage restoration', () => {
 
   it('round-trips post-read state through the write pipeline', async () => {
     const pipelineModule = (core: QueryCore<typeof schema>) => {
-      const upper = (values: { readonly q?: string }): { q?: string } => ({ ...values, q: values.q?.toUpperCase() })
+      const upper = (values: { readonly q?: string }): { q?: string } => ({
+        ...values,
+        q: values.q?.toUpperCase(),
+      })
 
       return {
         api: {},
@@ -225,7 +235,10 @@ describe('withStorage restoration', () => {
           core.pipeline.define('read', upper, { projection: 'explicit' }),
           core.pipeline.define('read', upper, { projection: 'defaults' }),
           core.pipeline.define('read', upper, { projection: 'resolved' }),
-          core.pipeline.define('write', values => ({ ...values, q: values.q?.toLowerCase() })),
+          core.pipeline.define('write', values => ({
+            ...values,
+            q: values.q?.toLowerCase(),
+          })),
         ] as const,
       }
     }
@@ -261,7 +274,9 @@ describe('withStorage restoration', () => {
         b: queryParam('b', codecs.integer),
       }),
     }
-    const memory = createMemoryStorage(snapshot({ record: { b: '10' } }))
+    const memory = createMemoryStorage(snapshot({
+      record: { b: '10' },
+    }))
     const { query, build } = setup()
     const state = build(() => useQueryStates(nested).use(withStorage({
       key: 'filters',
@@ -271,12 +286,16 @@ describe('withStorage restoration', () => {
     await state.storage.ready
     await flushMicrotasks()
 
-    expect(query.value).toEqual({ record: { b: '10' } })
+    expect(query.value).toEqual({
+      record: { b: '10' },
+    })
     expect(state.values.record).toEqual({ a: 0, b: 10 })
     expect(memory.save).toHaveBeenLastCalledWith('filters', {
       format: 1,
       savedAt: 100,
-      query: { record: { b: '10' } },
+      query: {
+        record: { b: '10' },
+      },
     })
   })
 })

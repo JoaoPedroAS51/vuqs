@@ -6,15 +6,30 @@ import { resolveParamValue } from '../../../../../src/core/schema/resolution'
 
 describe('queryParam.object', () => {
   it.each([
-    { name: 'string values', input: { range: { min: '0', max: '2.5' }, flags: ['true', 'false'] } },
-    { name: 'mixed values', input: { range: { min: 0, max: 2.5 }, flags: [true, false] } },
+    {
+      name: 'string values',
+      input: {
+        range: { min: '0', max: '2.5' },
+        flags: ['true', 'false'],
+      },
+    },
+    {
+      name: 'mixed values',
+      input: {
+        range: { min: 0, max: 2.5 },
+        flags: [true, false],
+      },
+    },
   ])('reads nested objects and arrays with $name', ({ input }) => {
     const filters = queryParam.object('filters', {
       range: queryParam.object('range', { min: codecs.float, max: codecs.float }),
       flags: codecs.arrayOf(codecs.boolean),
     })
 
-    expect(filters.read({ filters: input })).toEqual({ range: { min: 0, max: 2.5 }, flags: [true, false] })
+    expect(filters.read({ filters: input })).toEqual({
+      range: { min: 0, max: 2.5 },
+      flags: [true, false],
+    })
   })
 
   it('reads a parsed JSON child alongside other child params', () => {
@@ -23,9 +38,18 @@ describe('queryParam.object', () => {
       payload: codecs.json<{ labels: string[] }>(),
     })
 
-    expect(filters.read({ filters: { q: 'search', payload: { labels: ['a', 'b'] } } })).toEqual({
+    expect(filters.read({
+      filters: {
+        q: 'search',
+        payload: {
+          labels: ['a', 'b'],
+        },
+      },
+    })).toEqual({
       q: 'search',
-      payload: { labels: ['a', 'b'] },
+      payload: {
+        labels: ['a', 'b'],
+      },
     })
   })
 
@@ -37,8 +61,12 @@ describe('queryParam.object', () => {
 
     expect(bounds.paths).toEqual(['bounds.n', 'bounds.e'])
     expect(bounds.read({})).toBeUndefined()
-    expect(bounds.read({ bounds: { e: '20' } })).toEqual({ east: 20 }) // explicit values; the default fills in `values`
-    expect(bounds.write({ north: 2, east: 20 })).toEqual({ bounds: { n: '2', e: '20' } })
+    expect(bounds.read({
+      bounds: { e: '20' },
+    })).toEqual({ east: 20 }) // explicit values; the default fills in `values`
+    expect(bounds.write({ north: 2, east: 20 })).toEqual({
+      bounds: { n: '2', e: '20' },
+    })
   })
 
   it('reads a withDefaultsWhenPresent object as explicit values', () => {
@@ -48,7 +76,9 @@ describe('queryParam.object', () => {
     }).withDefaultsWhenPresent()
 
     expect(bounds.read({})).toBeUndefined()
-    expect(bounds.read({ bounds: { e: '20' } })).toEqual({ east: 20 })
+    expect(bounds.read({
+      bounds: { e: '20' },
+    })).toEqual({ east: 20 })
   })
 
   it('reports its composed default (object-level default over child defaults)', () => {
@@ -59,7 +89,9 @@ describe('queryParam.object', () => {
     }).withDefault({ north: 0, east: 20 })
 
     expect(bounds.defaultValue).toEqual({ north: 0, east: 20 })
-    expect(bounds.read({ bounds: { s: '5' } })).toEqual({ south: 5 }) // explicit values
+    expect(bounds.read({
+      bounds: { s: '5' },
+    })).toEqual({ south: 5 }) // explicit values
   })
 
   it('prefixes an existing object definition', () => {
@@ -70,8 +102,12 @@ describe('queryParam.object', () => {
     const northEast = queryParam.object('ne', point)
 
     expect(northEast.paths).toEqual(['ne.lat', 'ne.lng'])
-    expect(northEast.read({ ne: { lat: '10', lng: '20' } })).toEqual({ lat: 10, lng: 20 })
-    expect(northEast.write({ lat: 10, lng: 20 })).toEqual({ ne: { lat: '10', lng: '20' } })
+    expect(northEast.read({
+      ne: { lat: '10', lng: '20' },
+    })).toEqual({ lat: 10, lng: 20 })
+    expect(northEast.write({ lat: 10, lng: 20 })).toEqual({
+      ne: { lat: '10', lng: '20' },
+    })
   })
 
   it('derives the transformed default from the input', () => {
@@ -80,15 +116,23 @@ describe('queryParam.object', () => {
       lng: queryParam('lng', codecs.float).withDefault(0),
     }).transform({
       read(value) {
-        return { point: { lat: value.lat, lng: value.lng } }
+        return {
+          point: { lat: value.lat, lng: value.lng },
+        }
       },
       write(value) {
         return { lat: value.point.lat, lng: value.point.lng }
       },
     })
 
-    expect(center.defaultValue).toEqual({ point: { lat: 0, lng: 0 } })
-    expect(center.read({ map: { lat: '10' } })).toEqual({ point: { lat: 10, lng: 0 } })
+    expect(center.defaultValue).toEqual({
+      point: { lat: 0, lng: 0 },
+    })
+    expect(center.read({
+      map: { lat: '10' },
+    })).toEqual({
+      point: { lat: 10, lng: 0 },
+    })
   })
 
   it('derives transformed equality from the input equality', () => {
@@ -112,7 +156,9 @@ describe('queryParam.object', () => {
 
     expect(northEast.defaultValue).toEqual({ lat: 5 })
     expect(northEast.read({})).toBeUndefined()
-    expect(northEast.read({ ne: { lng: '20' } })).toEqual({ lng: 20 }) // explicit values
+    expect(northEast.read({
+      ne: { lng: '20' },
+    })).toEqual({ lng: 20 }) // explicit values
   })
 
   it('transforms a child object into a public value', () => {
@@ -141,11 +187,16 @@ describe('queryParam.object', () => {
     })
 
     expect(center.paths).toEqual(['map.lat', 'map.lng', 'map.z'])
-    expect(center.read({ map: { lat: '10', lng: '20' } })).toEqual({
+    expect(center.read({
+      map: { lat: '10', lng: '20' },
+    })).toEqual({
       point: { lat: 10, lng: 20 },
       zoom: 10,
     })
-    expect(center.write({ point: { lat: 10, lng: 20 }, zoom: 12 })).toEqual({
+    expect(center.write({
+      point: { lat: 10, lng: 20 },
+      zoom: 12,
+    })).toEqual({
       map: { lat: '10', lng: '20', z: '12' },
     })
   })
@@ -160,7 +211,9 @@ describe('queryParam.object', () => {
 
   it('treats a bare codec and its verbose form as equivalent', () => {
     const bare = queryParam.object({ q: codecs.string })
-    const verbose = queryParam.object({ q: queryParam('q', codecs.string) })
+    const verbose = queryParam.object({
+      q: queryParam('q', codecs.string),
+    })
 
     expect(bare.paths).toEqual(verbose.paths)
     expect(bare.read({ q: 'x' })).toEqual(verbose.read({ q: 'x' }))
@@ -179,7 +232,9 @@ describe('queryParam.object', () => {
   })
 
   it('reads a defaulted codec child as an explicit value, absent object omitted', () => {
-    const filter = queryParam.object({ page: codecs.integer.withDefault(1) })
+    const filter = queryParam.object({
+      page: codecs.integer.withDefault(1),
+    })
 
     expect(filter.read({})).toBeUndefined()
     expect(filter.read({ page: '5' })).toEqual({ page: 5 })
@@ -192,8 +247,12 @@ describe('queryParam.object', () => {
     })
 
     expect(bounds.paths).toEqual(['bounds.north', 'bounds.east'])
-    expect(bounds.read({ bounds: { north: '10', east: '20' } })).toEqual({ north: 10, east: 20 })
-    expect(bounds.write({ north: 10, east: 20 })).toEqual({ bounds: { north: '10', east: '20' } })
+    expect(bounds.read({
+      bounds: { north: '10', east: '20' },
+    })).toEqual({ north: 10, east: 20 })
+    expect(bounds.write({ north: 10, east: 20 })).toEqual({
+      bounds: { north: '10', east: '20' },
+    })
   })
 
   it('overrides equality on an object param', () => {
@@ -290,7 +349,9 @@ describe('queryParam.object', () => {
     expect(northEast.presenceGated).toBe(true)
 
     expect(northEast.read({})).toBeUndefined()
-    expect(northEast.read({ ne: { lat: '1' } })).toEqual({ lat: 1 })
+    expect(northEast.read({
+      ne: { lat: '1' },
+    })).toEqual({ lat: 1 })
   })
 })
 
@@ -374,10 +435,16 @@ describe('queryParam.object static default composition', () => {
         a: queryParam('a', codecs.integer),
         b: queryParam('b', codecs.integer),
       }).withDefault({ a: 1 })
-      const outer = queryParam.object({ inner }).withDefault({ inner: { a: 0, b: 2 } })
+      const outer = queryParam.object({ inner }).withDefault({
+        inner: { a: 0, b: 2 },
+      })
 
-      expect(outer.defaultValue).toEqual({ inner: { a: 0, b: 2 } })
-      expect(queryParam.object('p', outer).defaultValue).toEqual({ inner: { a: 0, b: 2 } })
+      expect(outer.defaultValue).toEqual({
+        inner: { a: 0, b: 2 },
+      })
+      expect(queryParam.object('p', outer).defaultValue).toEqual({
+        inner: { a: 0, b: 2 },
+      })
     })
 
     it('combines independent static contributions', () => {
@@ -386,7 +453,9 @@ describe('queryParam.object static default composition', () => {
         b: queryParam('b', codecs.integer),
       }).withDefault({ a: 1 })
 
-      expect(queryParam.object({ inner }).withDefault({ inner: { b: 2 } }).defaultValue).toEqual({
+      expect(queryParam.object({ inner }).withDefault({
+        inner: { b: 2 },
+      }).defaultValue).toEqual({
         inner: { a: 1, b: 2 },
       })
     })
@@ -396,9 +465,13 @@ describe('queryParam.object static default composition', () => {
         a: queryParam('a', codecs.integer.withDefault(0)),
         b: queryParam('b', codecs.integer.withDefault(100)),
       })
-      const outer = queryParam.object({ nested }).withDefault({ nested: { a: 10 } })
+      const outer = queryParam.object({ nested }).withDefault({
+        nested: { a: 10 },
+      })
 
-      expect(outer.defaultValue).toEqual({ nested: { a: 10, b: 100 } })
+      expect(outer.defaultValue).toEqual({
+        nested: { a: 10, b: 100 },
+      })
     })
 
     it('does not mutate a reused child object', () => {
@@ -406,11 +479,19 @@ describe('queryParam.object static default composition', () => {
         a: queryParam('a', codecs.integer.withDefault(0)),
         b: queryParam('b', codecs.integer.withDefault(100)),
       })
-      const first = queryParam.object({ nested }).withDefault({ nested: { a: 10 } })
-      const second = queryParam.object({ nested }).withDefault({ nested: { a: 20 } })
+      const first = queryParam.object({ nested }).withDefault({
+        nested: { a: 10 },
+      })
+      const second = queryParam.object({ nested }).withDefault({
+        nested: { a: 20 },
+      })
 
-      expect(first.defaultValue).toEqual({ nested: { a: 10, b: 100 } })
-      expect(second.defaultValue).toEqual({ nested: { a: 20, b: 100 } })
+      expect(first.defaultValue).toEqual({
+        nested: { a: 10, b: 100 },
+      })
+      expect(second.defaultValue).toEqual({
+        nested: { a: 20, b: 100 },
+      })
       expect(nested.defaultValue).toEqual({ a: 0, b: 100 })
     })
 
@@ -419,16 +500,26 @@ describe('queryParam.object static default composition', () => {
         a: queryParam('a', codecs.integer.withDefault(20)),
         b: queryParam('b', codecs.integer),
       }).withDefault({ a: 10 })
-      const outer = queryParam.object({ nested }).withDefault({ nested: { a: 0, b: 100 } })
+      const outer = queryParam.object({ nested }).withDefault({
+        nested: { a: 0, b: 100 },
+      })
 
-      expect(outer.defaultValue).toEqual({ nested: { a: 0, b: 100 } })
+      expect(outer.defaultValue).toEqual({
+        nested: { a: 0, b: 100 },
+      })
     })
   })
 
   describe('presence gate', () => {
     it.each([
-      ['own default before the gate', () => queryParam.object(pair()).withDefault({ b: 2 }).withDefaultsWhenPresent()],
-      ['gate before the own default', () => queryParam.object(pair()).withDefaultsWhenPresent().withDefault({ b: 2 })],
+      [
+        'own default before the gate',
+        () => queryParam.object(pair()).withDefault({ b: 2 }).withDefaultsWhenPresent(),
+      ],
+      [
+        'gate before the own default',
+        () => queryParam.object(pair()).withDefaultsWhenPresent().withDefault({ b: 2 }),
+      ],
     ])('keeps the gate and the own candidate with %s', (_name, build) => {
       const object = build()
 
@@ -448,21 +539,35 @@ describe('queryParam.object static default composition', () => {
 
     it('keeps an enclosing contribution to a gated child as a candidate', () => {
       const record = queryParam.object(pair()).withDefaultsWhenPresent()
-      const container = queryParam.object({ record }).withDefault({ record: { a: 9 } })
+      const container = queryParam.object({ record }).withDefault({
+        record: { a: 9 },
+      })
 
       expect(container.presenceGated).toBe(false)
-      expect(container.defaultValue).toEqual({ record: { a: 9 } })
+      expect(container.defaultValue).toEqual({
+        record: { a: 9 },
+      })
     })
 
     it.each([
-      ['unprefixed', (param: ReturnType<typeof queryParam.object>) => param],
-      ['prefixed', (param: ReturnType<typeof queryParam.object>) => queryParam.object('p', param)],
+      [
+        'unprefixed',
+        (param: ReturnType<typeof queryParam.object>) => param,
+      ],
+      [
+        'prefixed',
+        (param: ReturnType<typeof queryParam.object>) => queryParam.object('p', param),
+      ],
     ])('carries gated child candidates through a %s ungated container', (_name, wrap) => {
-      const record = queryParam.object({ a: queryParam('a', codecs.integer.withDefault(1)) }).withDefaultsWhenPresent()
+      const record = queryParam.object({
+        a: queryParam('a', codecs.integer.withDefault(1)),
+      }).withDefaultsWhenPresent()
       const container = wrap(queryParam.object({ record }))
 
       expect(container.presenceGated).toBe(false)
-      expect(container.defaultValue).toEqual({ record: { a: 1 } })
+      expect(container.defaultValue).toEqual({
+        record: { a: 1 },
+      })
     })
   })
 })
@@ -485,8 +590,14 @@ describe('transformed param defaults', () => {
   })
 
   it.each([
-    ['own default before the gate', () => range().withDefault({ a: 0, b: 100 }).withDefaultsWhenPresent()],
-    ['gate before the own default', () => range().withDefaultsWhenPresent().withDefault({ a: 0, b: 100 })],
+    [
+      'own default before the gate',
+      () => range().withDefault({ a: 0, b: 100 }).withDefaultsWhenPresent(),
+    ],
+    [
+      'gate before the own default',
+      () => range().withDefaultsWhenPresent().withDefault({ a: 0, b: 100 }),
+    ],
   ])('derives no output default from a gated input with %s', (_name, build) => {
     expect(build().transform(text).defaultValue).toBeUndefined()
   })

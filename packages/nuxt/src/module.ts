@@ -110,7 +110,12 @@ const COMPOSABLE_IMPORTS = [
 
 const CODEC_IMPORTS = ['codecs', 'createCodec'] as const
 
-const MODULE_IMPORTS = ['withRuntimeDefaults', 'withContext', 'withActiveParams', 'withStorage'] as const
+const MODULE_IMPORTS = [
+  'withRuntimeDefaults',
+  'withContext',
+  'withActiveParams',
+  'withStorage',
+] as const
 
 export default defineNuxtModule<ModuleOptions>({
   meta: {
@@ -152,7 +157,9 @@ export default defineNuxtModule<ModuleOptions>({
     })
 
     if (options.adapter !== false) {
-      const adapter = options.adapter === true || options.adapter === undefined ? {} : options.adapter
+      const adapter = options.adapter === true || options.adapter === undefined
+        ? {}
+        : options.adapter
 
       const defaults: PublicRuntimeConfig['vuqs'] = {
         adapter: { defaultOptions: adapter.defaultOptions },
@@ -170,10 +177,16 @@ export default defineNuxtModule<ModuleOptions>({
     // Resolve entirely at build time so console prose never enters a disabled target.
     const debug = resolveDebugTargets(options.debug)
     if (targetEnabled(debug.client, nuxt.options.dev)) {
-      addPlugin({ src: resolve('./runtime/debug.client'), mode: 'client' })
+      addPlugin({
+        src: resolve('./runtime/debug.client'),
+        mode: 'client',
+      })
     }
     if (targetEnabled(debug.server, nuxt.options.dev)) {
-      addPlugin({ src: resolve('./runtime/debug.server'), mode: 'server' })
+      addPlugin({
+        src: resolve('./runtime/debug.server'),
+        mode: 'server',
+      })
     }
   },
 })
@@ -187,7 +200,12 @@ function resolveAutoImports(option: ModuleOptions['autoImports']): Required<Auto
     return { composables: true, codecs: true, modules: true }
   }
 
-  return { composables: true, codecs: true, modules: true, ...option }
+  return {
+    composables: true,
+    codecs: true,
+    modules: true,
+    ...option,
+  }
 }
 
 function resolveDebugTargets(option: ModuleOptions['debug']): Required<DebugOptions> {

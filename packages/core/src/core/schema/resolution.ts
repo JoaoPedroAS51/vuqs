@@ -111,12 +111,16 @@ export function composeStaticObjectDefaults(
   }
 
   const base: DefaultCandidate = {
-    value: Object.keys(value).length > 0 ? value : undefined,
+    value: Object.keys(value).length > 0
+      ? value
+      : undefined,
     direct: false,
     children: inherited,
   }
 
-  return own === undefined ? base : composeObjectDefaults(children, base, own)
+  return own === undefined
+    ? base
+    : composeObjectDefaults(children, base, own)
 }
 
 /**
@@ -146,7 +150,9 @@ export function resolveParamValue(
       return param.resolve(explicit, candidate?.value)
     }
 
-    return explicit !== undefined ? explicit : structuralClone(candidate?.value)
+    return explicit !== undefined
+      ? explicit
+      : structuralClone(candidate?.value)
   }
 
   const present = explicit !== undefined
@@ -155,7 +161,9 @@ export function resolveParamValue(
     return undefined
   }
 
-  const explicitChildren = isRecord(explicit) ? explicit : undefined
+  const explicitChildren = isRecord(explicit)
+    ? explicit
+    : undefined
   const value: PlainRecord = {}
 
   for (const key of Object.keys(children)) {
@@ -166,7 +174,9 @@ export function resolveParamValue(
     }
   }
 
-  return present || candidate?.direct === true || Object.keys(value).length > 0 ? value : undefined
+  return present || candidate?.direct === true || Object.keys(value).length > 0
+    ? value
+    : undefined
 }
 
 /**
@@ -190,7 +200,9 @@ export function classifyDefault(
     return 'no-default'
   }
 
-  return param.eq(explicit, candidate) ? 'equal' : 'different'
+  return param.eq(explicit, candidate)
+    ? 'equal'
+    : 'different'
 }
 
 /**

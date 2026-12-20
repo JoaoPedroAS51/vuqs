@@ -13,7 +13,11 @@ export interface OrderCase {
 export const orderCases: readonly OrderCase[] = [
   {
     name: 'registration order within the default band',
-    registrations: [{ label: 'F' }, { label: 'C' }, { label: 'G' }],
+    registrations: [
+      { label: 'F' },
+      { label: 'C' },
+      { label: 'G' },
+    ],
     expected: ['F', 'C', 'G'],
   },
   {
@@ -35,11 +39,21 @@ export const orderCases: readonly OrderCase[] = [
       { label: 'pre2', enforce: 'pre' },
       { label: 'post2', enforce: 'post' },
     ],
-    expected: ['pre1', 'pre2', 'd1', 'd2', 'post1', 'post2'],
+    expected: [
+      'pre1',
+      'pre2',
+      'd1',
+      'd2',
+      'post1',
+      'post2',
+    ],
   },
   {
     name: 'a post registration installed first still runs last',
-    registrations: [{ label: 'omit', enforce: 'post' }, { label: 'guarantee' }],
+    registrations: [
+      { label: 'omit', enforce: 'post' },
+      { label: 'guarantee' },
+    ],
     expected: ['guarantee', 'omit'],
   },
 ]

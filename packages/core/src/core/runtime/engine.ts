@@ -194,7 +194,9 @@ export function createQueryStateEngine<TSchema extends QueryStateSchema>(
     if (previous !== undefined) {
       const unchanged = managedPaths.every((path) => {
         const effective = Object.hasOwn(current, path)
-          ? current[path] === null ? undefined : current[path]
+          ? current[path] === null
+            ? undefined
+            : current[path]
           : getPath(query, path)
 
         return structuralEq(getPath(previous, path), effective)
@@ -293,7 +295,15 @@ export function createQueryStateEngine<TSchema extends QueryStateSchema>(
         emitDebug(
           debug,
           'binding:set',
-          { id, keys, managedPaths, touched: touchedKeys, touchedPaths, values: input, options: resolvedOptions },
+          {
+            id,
+            keys,
+            managedPaths,
+            touched: touchedKeys,
+            touchedPaths,
+            values: input,
+            options: resolvedOptions,
+          },
           debugContext,
         )
       }
@@ -328,7 +338,11 @@ export function createQueryStateEngine<TSchema extends QueryStateSchema>(
   return {
     state: { explicitValues, values },
     defaults: { candidates: resolvedDefaults },
-    query: { current: () => toValue(adapter.query), transact, transactions },
+    query: {
+      current: () => toValue(adapter.query),
+      transact,
+      transactions,
+    },
     options: resolvedOptions,
     pipeline,
     debug,
@@ -336,7 +350,10 @@ export function createQueryStateEngine<TSchema extends QueryStateSchema>(
       snapshot: installations.snapshot,
       publish: (installation) => {
         for (const { descriptor } of installation.pipeline) {
-          emitDebug(debug, 'pipeline:tap', { stages: [descriptor.stage], enforce: descriptor.enforce })
+          emitDebug(debug, 'pipeline:tap', {
+            stages: [descriptor.stage],
+            enforce: descriptor.enforce,
+          })
         }
         installations.publish(installation)
       },

@@ -15,8 +15,26 @@ describe('createDebugLogger', () => {
     log.debug('resolved %O', { a: 1 })
     log.warn('bad input %s', 'x')
 
-    expect(captured).toContainEqual({ code: 'module:log', level: 'debug', data: { namespace: 'my-module', message: 'resolved %O', values: [{ a: 1 }] } })
-    expect(captured).toContainEqual({ code: 'module:warn', level: 'warn', data: { namespace: 'my-module', message: 'bad input %s', values: ['x'] } })
+    expect(captured).toContainEqual({
+      code: 'module:log',
+      level: 'debug',
+      data: {
+        namespace: 'my-module',
+        message: 'resolved %O',
+        values: [
+          { a: 1 },
+        ],
+      },
+    })
+    expect(captured).toContainEqual({
+      code: 'module:warn',
+      level: 'warn',
+      data: {
+        namespace: 'my-module',
+        message: 'bad input %s',
+        values: ['x'],
+      },
+    })
   })
 
   it('is a no-op when nothing is armed', () => {
@@ -50,7 +68,9 @@ describe('createDebugLogger', () => {
   })
 
   it('is a no-op when its target has nothing armed', () => {
-    const log = createDebugLogger('my-module', { target: createDebugChannel('runtime-b') })
+    const log = createDebugLogger('my-module', {
+      target: createDebugChannel('runtime-b'),
+    })
 
     expect(() => log.debug('x')).not.toThrow()
     expect(() => log.warn('y')).not.toThrow()

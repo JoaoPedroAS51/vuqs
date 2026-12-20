@@ -5,13 +5,21 @@ import { codecs } from '../../../../src/core/codecs/catalog'
 import { createCodec } from '../../../../src/core/codecs/codec'
 
 function codecCase<T>(name: string, codec: Codec<T>, raw: ParsedQueryValue, expected: T) {
-  return { name, codec, parse: (raw: ParsedQueryValue) => codec.parse(raw), raw, expected }
+  return {
+    name,
+    codec,
+    parse: (raw: ParsedQueryValue) => codec.parse(raw),
+    raw,
+    expected,
+  }
 }
 
 describe('createCodec', () => {
   it('defaults eq to structural equality', () => {
     const codec = createCodec<{ id: string }>({
-      parse: raw => (typeof raw === 'string' ? { id: raw } : undefined),
+      parse: raw => (typeof raw === 'string'
+        ? { id: raw }
+        : undefined),
       serialize: value => value.id,
     })
 
@@ -94,7 +102,12 @@ describe('createCodec', () => {
       const second = codecs.integer.nullable().withDefault(0)
       const replaced = first.withDefault(null)
 
-      for (const codec of [first, second, replaced, replaced.nullable()]) {
+      for (const codec of [
+        first,
+        second,
+        replaced,
+        replaced.nullable(),
+      ]) {
         expect(codec.serialize(null)).toBeUndefined()
         expect(codec.serialize(2)).toBe('2')
         expect(codec.parse(undefined)).toBeUndefined()

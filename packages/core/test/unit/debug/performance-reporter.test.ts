@@ -16,7 +16,10 @@ describe('performance reporter', () => {
 
     expect(mark).toHaveBeenCalledTimes(2)
     expect(mark.mock.calls[0]?.[0]).toMatch(/^vuqs:r[0-9a-z]+:gtq:reset$/)
-    expect(mark.mock.calls[0]?.[1]?.detail).toMatchObject({ scope: 'gtq', context: { runtimeId: 'rt-performance' } })
+    expect(mark.mock.calls[0]?.[1]?.detail).toMatchObject({
+      scope: 'gtq',
+      context: { runtimeId: 'rt-performance' },
+    })
     expect(clearMarks).toHaveBeenCalledWith(mark.mock.calls[0]?.[0])
 
     reporter.clear()

@@ -10,10 +10,16 @@ describe('defineQueryModule targeted call form', () => {
   it('uses an array of paths to distinguish a target from module options', () => {
     const { build } = setup()
     const factory = defineQueryModule({
-      states: (_core, options: unknown) => ({ api: { received: options } }),
-      state: (_core, _key, options: unknown) => ({ api: { received: options } }),
+      states: (_core, options: unknown) => ({
+        api: { received: options },
+      }),
+      state: (_core, _key, options: unknown) => ({
+        api: { received: options },
+      }),
     })
-    const target = factory({ paths: ['q'] })
+    const target = factory({
+      paths: ['q'],
+    })
     const options = { paths: 'q' }
     const adaptive = factory(options)
 
@@ -26,8 +32,12 @@ describe('defineQueryModule targeted call form', () => {
   it('accepts a key as the first argument, stripping the grouped projection', () => {
     const { build } = setup()
     const module = defineQueryModule({
-      states: () => ({ api: { grouped: true } }),
-      state: (_core, _key, options: { label: string }) => ({ api: { label: options.label } }),
+      states: () => ({
+        api: { grouped: true },
+      }),
+      state: (_core, _key, options: { label: string }) => ({
+        api: { label: options.label },
+      }),
     })
 
     const targeted = module('q', { label: 'targeted' })
@@ -43,7 +53,9 @@ describe('defineQueryModule targeted call form', () => {
     const { build } = setup()
     const param = queryParam('q', codecs.string)
     const module = defineQueryModule({
-      state: (_core, _key, options: { label: string }) => ({ api: { label: options.label } }),
+      state: (_core, _key, options: { label: string }) => ({
+        api: { label: options.label },
+      }),
     })
 
     const single = build(() => useQueryState(param).use(module(param, { label: 'targeted' })))
@@ -56,7 +68,9 @@ describe('defineQueryModule targeted call form', () => {
   it('rejects useQueryState when a grouped-only module is targeted', () => {
     const { build } = setup()
     const groupedOnly = defineQueryModule({
-      states: () => ({ api: { grouped: true } }),
+      states: () => ({
+        api: { grouped: true },
+      }),
     })
 
     const targeted = (groupedOnly as unknown as (key: string, options: object) => object)('q', {})
@@ -69,7 +83,9 @@ describe('defineQueryModule targeted call form', () => {
   it('rejects useQueryState when a single-only module receives a schema', () => {
     const { build } = setup()
     const singleOnly = defineQueryModule({
-      state: (_core, key) => ({ api: { boundKey: key } }),
+      state: (_core, key) => ({
+        api: { boundKey: key },
+      }),
     })
 
     const result = (singleOnly as unknown as (schema: object, options: object) => object)({ q: 'schema' }, {})
@@ -84,8 +100,12 @@ describe('defineQueryModule targeted call form', () => {
 describe('defineQueryModule configuration', () => {
   it('defers setup until installation and runs only the selected facade', () => {
     const { build } = setup()
-    const states = vi.fn((_core: unknown, _options: { label: string }) => ({ api: { grouped: true } }))
-    const state = vi.fn((_core: unknown, _key: unknown, _options: { label: string }) => ({ api: { single: true } }))
+    const states = vi.fn((_core: unknown, _options: { label: string }) => ({
+      api: { grouped: true },
+    }))
+    const state = vi.fn((_core: unknown, _key: unknown, _options: { label: string }) => ({
+      api: { single: true },
+    }))
     const module = defineQueryModule({ states, state })
 
     const configured = module({ label: 'x' })
@@ -112,8 +132,16 @@ describe('defineQueryModule configuration', () => {
 
   it('supports a module with one facade and an API-only result', () => {
     const { build } = setup()
-    const single = defineQueryModule({ state: (_core, key) => ({ api: { boundKey: key } }) })
-    const grouped = defineQueryModule({ states: () => ({ api: { grouped: true } }) })
+    const single = defineQueryModule({
+      state: (_core, key) => ({
+        api: { boundKey: key },
+      }),
+    })
+    const grouped = defineQueryModule({
+      states: () => ({
+        api: { grouped: true },
+      }),
+    })
 
     expect(build(() => useQueryState('q').use(single())).boundKey).toBe('value')
     expect(build(() => useQueryStates({ q: codecs.string }).use(grouped())).grouped).toBe(true)

@@ -28,7 +28,9 @@ const withAttributed = defineQueryModule({
   name: 'test:attributed',
   states: <TSchema extends QueryStateSchema>(core: QueryCore<TSchema>) => ({
     api: {},
-    pipeline: [core.pipeline.define('read', () => ({}) as never, { projection: 'resolved' })] as const,
+    pipeline: [
+      core.pipeline.define('read', () => ({}) as never, { projection: 'resolved' }),
+    ] as const,
   }),
 })
 
@@ -44,9 +46,15 @@ describe('registration identity and ownership', () => {
     first.use(() => {
       firstScope = getCurrentScope()!
 
-      return { api: {}, defaults: [shared, shared] }
+      return {
+        api: {},
+        defaults: [shared, shared],
+      }
     })
-    second.use(() => ({ api: {}, defaults: [shared] }))
+    second.use(() => ({
+      api: {},
+      defaults: [shared],
+    }))
 
     shared.value = { q: 'updated' }
 
@@ -70,8 +78,14 @@ describe('registration identity and ownership', () => {
     const a = ref<{ q?: string }>({ q: 'a' })
     const b = ref<{ q?: string }>({ q: 'b' })
     const q = build(() => useQueryStates(schema)
-      .use(() => ({ api: {}, defaults: [a] }))
-      .use(() => ({ api: {}, defaults: [b] })))
+      .use(() => ({
+        api: {},
+        defaults: [a],
+      }))
+      .use(() => ({
+        api: {},
+        defaults: [b],
+      })))
 
     expect(q.values.q).toBe('b')
 
@@ -102,7 +116,9 @@ describe('registration identity and ownership', () => {
     const { build } = setup()
     const make = () => build(() => useQueryStates(schema).use(core => ({
       api: {},
-      pipeline: [core.pipeline.define('read', ({ page: _page, ...rest }) => rest, { projection: 'resolved' })],
+      pipeline: [
+        core.pipeline.define('read', ({ page: _page, ...rest }) => rest, { projection: 'resolved' }),
+      ],
     })))
     const first = make()
     const second = make()
@@ -125,7 +141,9 @@ describe('registration identity and ownership', () => {
     const named = build(() => useQueryStates(schema).use(withAttributed()))
     const unnamed = build(() => useQueryStates(schema).use(core => ({
       api: {},
-      pipeline: [core.pipeline.define('read', ({ page: _page, ...rest }) => rest, { projection: 'resolved' })],
+      pipeline: [
+        core.pipeline.define('read', ({ page: _page, ...rest }) => rest, { projection: 'resolved' }),
+      ],
     })))
 
     expect(() => named.values.page).toThrow(/pipeline read\/resolved descriptor #1 \(module "test:attributed", installation #1, registration #2\).*\["page"\]/)
@@ -158,7 +176,11 @@ describe('registration identity and ownership', () => {
       core.hooks.on('context:change', handler)
       stopEarly = core.hooks.on('context:change', early)
 
-      return { api: { emit: () => core.hooks.emit('context:change', 'a') } }
+      return {
+        api: {
+          emit: () => core.hooks.emit('context:change', 'a'),
+        },
+      }
     }))
 
     q.emit()
@@ -181,7 +203,9 @@ describe('registration identity and ownership', () => {
     const { build, dispose } = setup()
     const handler = vi.fn()
     const q = build(() => useQueryStates(schema).use(core => ({
-      api: { emit: () => core.hooks.emit('context:change', 'a') },
+      api: {
+        emit: () => core.hooks.emit('context:change', 'a'),
+      },
     })))
 
     q.use((core) => {
@@ -208,7 +232,11 @@ describe('registration identity and ownership', () => {
           throw new Error('boom')
         })
 
-        return { api: { emit: () => core.hooks.emit('context:change', 'a') } }
+        return {
+          api: {
+            emit: () => core.hooks.emit('context:change', 'a'),
+          },
+        }
       })
       .use((core) => {
         core.hooks.on('context:change', after)
@@ -231,7 +259,11 @@ describe('registration identity and ownership', () => {
     expect(() => q.use((core) => {
       core.query.transactions.observe({ start: started })
 
-      return { api: { clear: () => {} } }
+      return {
+        api: {
+          clear: () => {},
+        },
+      }
     })).toThrow(/module key "clear"/)
 
     q.use((core) => {
@@ -253,7 +285,11 @@ describe('registration identity and ownership', () => {
         core.hooks.on('context:change', handler)
       }
 
-      return { api: { emit: () => core.hooks.emit('context:change', 'a') } }
+      return {
+        api: {
+          emit: () => core.hooks.emit('context:change', 'a'),
+        },
+      }
     }))
     const outside = run(() => useQueryState('q', codecs.string))
 

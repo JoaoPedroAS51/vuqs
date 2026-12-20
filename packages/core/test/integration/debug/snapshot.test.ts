@@ -15,7 +15,10 @@ afterEach(resetDebugState)
 
 describe('state snapshot', () => {
   it('describes an adapter\'s engine and queue with resolved, detached values', () => {
-    const adapter = createTestingAdapter({ searchParams: { q: 'phone' }, hasMemory: true })
+    const adapter = createTestingAdapter({
+      searchParams: { q: 'phone' },
+      hasMemory: true,
+    })
     const app = createApp({})
     installQueryAdapter(app, adapter)
     app.runWithContext(() => useQueryStates({ q: codecs.string }))
@@ -24,7 +27,11 @@ describe('state snapshot', () => {
     const snapshot = getDebugSnapshot(channel)
 
     expect(snapshot.engines).toHaveLength(1)
-    expect(snapshot.engines[0]).toMatchObject({ runtimeId: channel.runtimeId, keys: ['q'], values: { q: 'phone' } })
+    expect(snapshot.engines[0]).toMatchObject({
+      runtimeId: channel.runtimeId,
+      keys: ['q'],
+      values: { q: 'phone' },
+    })
     expect(snapshot.queues).toHaveLength(1)
     expect(snapshot.queues[0]).toMatchObject({ runtimeId: channel.runtimeId, overlayKeys: [] })
 
@@ -34,8 +41,14 @@ describe('state snapshot', () => {
   })
 
   it('tags engine and storage entries with their runtime in the global aggregate', () => {
-    const adapterA = createTestingAdapter({ searchParams: { q: 'aa' }, hasMemory: true })
-    const adapterB = createTestingAdapter({ searchParams: { q: 'bb' }, hasMemory: true })
+    const adapterA = createTestingAdapter({
+      searchParams: { q: 'aa' },
+      hasMemory: true,
+    })
+    const adapterB = createTestingAdapter({
+      searchParams: { q: 'bb' },
+      hasMemory: true,
+    })
     const appA = createApp({})
     installQueryAdapter(appA, adapterA)
     const appB = createApp({})
@@ -64,13 +77,23 @@ describe('state snapshot', () => {
 
     const query = app.runWithContext(() => scope.run(() => useQueryStates({ q: codecs.string }).use(withStorage({
       key: 'ssr-only',
-      storage: { load: () => undefined, save: vi.fn(), remove: vi.fn() },
+      storage: {
+        load: () => undefined,
+        save: vi.fn(),
+        remove: vi.fn(),
+      },
     }))))!
 
     await query.storage.ready
     const channel = getDebugChannel(adapter)
     expect(getDebugSnapshot(channel).storage).toEqual([
-      { runtimeId: channel.runtimeId, bindingId: expect.any(String), key: 'ssr-only', status: expect.any(String), revision: expect.any(Number) },
+      {
+        runtimeId: channel.runtimeId,
+        bindingId: expect.any(String),
+        key: 'ssr-only',
+        status: expect.any(String),
+        revision: expect.any(Number),
+      },
     ])
 
     scope.stop()
@@ -96,7 +119,10 @@ describe('state snapshot', () => {
   })
 
   it('uses committed and effective query contexts for the corresponding explicit snapshots', () => {
-    const adapter = createTestingAdapter({ searchParams: { q: 'initial', flag: 'committed' }, hasMemory: true })
+    const adapter = createTestingAdapter({
+      searchParams: { q: 'initial', flag: 'committed' },
+      hasMemory: true,
+    })
     const app = createApp({})
     installQueryAdapter(app, adapter)
 
@@ -109,7 +135,12 @@ describe('state snapshot', () => {
 
     const state = app.runWithContext(() => scope.run(() => useQueryStates({ q: codecs.string }).use(core => ({
       api: { explicit: core.state.explicitValues },
-      pipeline: [core.pipeline.define('read', (values, context) => ({ ...values, q: String(context.query.flag) }), { projection: 'explicit' })],
+      pipeline: [
+        core.pipeline.define('read', (values, context) => ({
+          ...values,
+          q: String(context.query.flag),
+        }), { projection: 'explicit' }),
+      ],
     }))))!
     const sibling = app.runWithContext(() => scope.run(() => useQueryStates({ flag: codecs.string })))!
 
@@ -152,7 +183,11 @@ describe('state snapshot', () => {
 
   it.each([
     { clearOnDefault: true, observer: 9, explicit: {} },
-    { clearOnDefault: false, observer: 5, explicit: { value: 5 } },
+    {
+      clearOnDefault: false,
+      observer: 5,
+      explicit: { value: 5 },
+    },
   ])('keeps observer snapshots truthful when a default-equal write is omitted: $clearOnDefault', async ({ clearOnDefault, observer, explicit }) => {
     const adapter = createTestingAdapter({ hasMemory: true })
     const app = createApp({})
@@ -186,12 +221,22 @@ describe('state snapshot', () => {
     })
     const query = app.runWithContext(() => useQueryStates({ record }).use(withRuntimeDefaults()))
 
-    query.setDefaults({ record: { a: 5 } })
+    query.setDefaults({
+      record: { a: 5 },
+    })
     const before = getDebugSnapshot(getDebugChannel(adapter)).engines[0]!
-    query.setDefaults({ record: { a: 9 } })
+    query.setDefaults({
+      record: { a: 9 },
+    })
 
-    expect(before.defaults).toEqual({ record: { a: 5 } })
-    expect(before.values).toEqual({ record: { a: 5 } })
-    expect(getDebugSnapshot(getDebugChannel(adapter)).engines[0]!.defaults).toEqual({ record: { a: 9 } })
+    expect(before.defaults).toEqual({
+      record: { a: 5 },
+    })
+    expect(before.values).toEqual({
+      record: { a: 5 },
+    })
+    expect(getDebugSnapshot(getDebugChannel(adapter)).engines[0]!.defaults).toEqual({
+      record: { a: 9 },
+    })
   })
 })

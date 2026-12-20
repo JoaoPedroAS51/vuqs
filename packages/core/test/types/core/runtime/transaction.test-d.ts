@@ -20,9 +20,19 @@ describe('query transaction types', () => {
         },
       })
 
-      core.query.transact({ mode: 'patch', values: { q: 'sale', category: undefined } })
-      core.query.transact({ mode: 'replace', values: { category: 'cpu' } })
-      core.query.transact({ mode: 'patch', values: { q: 'sale' }, clearOnDefault: false })
+      core.query.transact({
+        mode: 'patch',
+        values: { q: 'sale', category: undefined },
+      })
+      core.query.transact({
+        mode: 'replace',
+        values: { category: 'cpu' },
+      })
+      core.query.transact({
+        mode: 'patch',
+        values: { q: 'sale' },
+        clearOnDefault: false,
+      })
       core.query.transact({
         mode: 'replace',
         values: { q: 'sale' },
@@ -35,7 +45,9 @@ describe('query transaction types', () => {
       expectTypeOf<{ mode: 'patch', values: { category: 'memory' } }>().not.toExtend<Transaction>()
       expectTypeOf<'preserve'>().not.toExtend<NonNullable<Transaction['defaultPolicy']>>()
 
-      return { api: { stop } }
+      return {
+        api: { stop },
+      }
     }
 
     const query = useQueryStates(schema).use(withTransactions)

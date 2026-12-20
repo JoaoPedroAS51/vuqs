@@ -11,8 +11,20 @@ describe('debug bus: snapshot', () => {
     track(registerSnapshotSource(channel, 'storage', () => ({ key: 'filters', status: 'ready', revision: 1 })))
 
     const snapshot = getDebugSnapshot(channel)
-    expect(snapshot.engines).toEqual([{ ...engineSnapshot('e1', ['q'], { q: 'x' }), runtimeId: 'rt-snap' }])
-    expect(snapshot.storage).toEqual([{ runtimeId: 'rt-snap', key: 'filters', status: 'ready', revision: 1 }])
+    expect(snapshot.engines).toEqual([
+      {
+        ...engineSnapshot('e1', ['q'], { q: 'x' }),
+        runtimeId: 'rt-snap',
+      },
+    ])
+    expect(snapshot.storage).toEqual([
+      {
+        runtimeId: 'rt-snap',
+        key: 'filters',
+        status: 'ready',
+        revision: 1,
+      },
+    ])
     expect(snapshot.queues).toEqual([])
   })
 
@@ -41,7 +53,12 @@ describe('debug bus: snapshot', () => {
     track(registerSnapshotSource(channel, 'engine', () => engineSnapshot('ok')))
 
     const snapshot = getDebugSnapshot(channel)
-    expect(snapshot.engines).toEqual([{ ...engineSnapshot('ok'), runtimeId: 'rt-hostile' }])
+    expect(snapshot.engines).toEqual([
+      {
+        ...engineSnapshot('ok'),
+        runtimeId: 'rt-hostile',
+      },
+    ])
   })
 
   it('restricts a snapshot to a target\'s own channel, never every runtime', () => {
@@ -53,7 +70,12 @@ describe('debug bus: snapshot', () => {
     // A target is a handle, not a DebugChannel: it must resolve to the channel it wraps,
     // not fall through to aggregating B (and every other live runtime).
     const snapshot = getDebugSnapshot(bindDebugTarget(channelA, { bindingId: 'b' }))
-    expect(snapshot.engines).toEqual([{ ...engineSnapshot('ea'), runtimeId: 'rt-target-a' }])
+    expect(snapshot.engines).toEqual([
+      {
+        ...engineSnapshot('ea'),
+        runtimeId: 'rt-target-a',
+      },
+    ])
   })
 
   it('returns an empty snapshot for a foreign handle, never the global aggregate', () => {
@@ -70,9 +92,21 @@ describe('debug bus: snapshot', () => {
 describe('debug bus: snapshot queue bucket', () => {
   it('buckets a queue source', () => {
     const channel = createDebugChannel('rt-queue')
-    track(registerSnapshotSource(channel, 'queue', () => ({ runtimeId: 'rt-queue', overlay: { q: 'x' }, overlayKeys: ['q'], scheduled: true })))
+    track(registerSnapshotSource(channel, 'queue', () => ({
+      runtimeId: 'rt-queue',
+      overlay: { q: 'x' },
+      overlayKeys: ['q'],
+      scheduled: true,
+    })))
 
-    expect(getDebugSnapshot(channel).queues).toEqual([{ runtimeId: 'rt-queue', overlay: { q: 'x' }, overlayKeys: ['q'], scheduled: true }])
+    expect(getDebugSnapshot(channel).queues).toEqual([
+      {
+        runtimeId: 'rt-queue',
+        overlay: { q: 'x' },
+        overlayKeys: ['q'],
+        scheduled: true,
+      },
+    ])
   })
 
   it('aggregates across every live channel by default', () => {

@@ -53,13 +53,34 @@ describe('codecs.literal', () => {
   })
 
   it.each([
-    { name: 'strings followed by numbers', values: ['1', 2] },
-    { name: 'numbers followed by strings', values: [2, '1'] },
-    { name: 'booleans', values: [true, false] },
-    { name: 'objects', values: [{}] },
-    { name: 'null', values: [null] },
-    { name: 'undefined', values: [undefined] },
-    { name: 'unsupported values after strings', values: ['asc', false] },
+    {
+      name: 'strings followed by numbers',
+      values: ['1', 2],
+    },
+    {
+      name: 'numbers followed by strings',
+      values: [2, '1'],
+    },
+    {
+      name: 'booleans',
+      values: [true, false],
+    },
+    {
+      name: 'objects',
+      values: [{}],
+    },
+    {
+      name: 'null',
+      values: [null],
+    },
+    {
+      name: 'undefined',
+      values: [undefined],
+    },
+    {
+      name: 'unsupported values after strings',
+      values: ['asc', false],
+    },
   ])('throws when created with $name', ({ values }) => {
     // @ts-expect-error Invalid lists exercise runtime validation for untyped callers.
     expect(() => codecs.literal(values)).toThrow(TypeError)

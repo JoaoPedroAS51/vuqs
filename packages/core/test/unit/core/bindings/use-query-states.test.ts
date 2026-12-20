@@ -17,8 +17,24 @@ const schema = {
 
 describe('useQueryStates', () => {
   it.each([
-    { name: 'string values', input: { page: '2', enabled: 'false', filters: { limit: '0' }, ids: ['1', '2'] } },
-    { name: 'mixed values', input: { page: 2, enabled: false, filters: { limit: 0 }, ids: [1, 2] } },
+    {
+      name: 'string values',
+      input: {
+        page: '2',
+        enabled: 'false',
+        filters: { limit: '0' },
+        ids: ['1', '2'],
+      },
+    },
+    {
+      name: 'mixed values',
+      input: {
+        page: 2,
+        enabled: false,
+        filters: { limit: 0 },
+        ids: [1, 2],
+      },
+    },
   ])('reads $name without replacing values with defaults', ({ input }) => {
     const { run } = setup(input)
     const { values } = run(() => useQueryStates({
@@ -28,12 +44,35 @@ describe('useQueryStates', () => {
       ids: codecs.arrayOf(codecs.integer),
     }))
 
-    expect({ ...values }).toEqual({ page: 2, enabled: false, limit: 0, ids: [1, 2] })
+    expect({ ...values }).toEqual({
+      page: 2,
+      enabled: false,
+      limit: 0,
+      ids: [1, 2],
+    })
   })
 
   it.each([
-    { name: 'JSON text', input: { payload: '{"range":{"min":0},"enabled":false}', rows: ['{"id":1}', '{"id":2}'] } },
-    { name: 'parsed structures', input: { payload: { range: { min: 0 }, enabled: false }, rows: [{ id: 1 }, { id: 2 }] } },
+    {
+      name: 'JSON text',
+      input: {
+        payload: '{"range":{"min":0},"enabled":false}',
+        rows: ['{"id":1}', '{"id":2}'],
+      },
+    },
+    {
+      name: 'parsed structures',
+      input: {
+        payload: {
+          range: { min: 0 },
+          enabled: false,
+        },
+        rows: [
+          { id: 1 },
+          { id: 2 },
+        ],
+      },
+    },
   ])('exposes structured values from $name', ({ input }) => {
     const { run } = setup(input)
     const { values } = run(() => useQueryStates({
@@ -42,14 +81,34 @@ describe('useQueryStates', () => {
     }))
 
     expect({ ...values }).toEqual({
-      payload: { range: { min: 0 }, enabled: false },
-      rows: [{ id: 1 }, { id: 2 }],
+      payload: {
+        range: { min: 0 },
+        enabled: false,
+      },
+      rows: [
+        { id: 1 },
+        { id: 2 },
+      ],
     })
   })
 
   it.each([
-    { name: 'string values', external: { page: '4', enabled: 'false', ids: ['3', '4'] } },
-    { name: 'mixed values', external: { page: 4, enabled: false, ids: [3, 4] } },
+    {
+      name: 'string values',
+      external: {
+        page: '4',
+        enabled: 'false',
+        ids: ['3', '4'],
+      },
+    },
+    {
+      name: 'mixed values',
+      external: {
+        page: 4,
+        enabled: false,
+        ids: [3, 4],
+      },
+    },
   ])('adopts external $name after a successful write', async ({ external }) => {
     const { query, navigate, run } = setup({ other: 'keep' })
     const { values, patch } = run(() => useQueryStates({
@@ -58,19 +117,39 @@ describe('useQueryStates', () => {
       ids: codecs.arrayOf(codecs.integer),
     }))
 
-    patch({ page: 3, enabled: true, ids: [1, 2] })
+    patch({
+      page: 3,
+      enabled: true,
+      ids: [1, 2],
+    })
     await flush()
 
-    expect(navigate).toHaveBeenCalledExactlyOnceWith({ other: 'keep', page: '3', enabled: 'true', ids: ['1', '2'] }, { scroll: false })
-    expect({ ...values }).toEqual({ page: 3, enabled: true, ids: [1, 2] })
+    expect(navigate).toHaveBeenCalledExactlyOnceWith({
+      other: 'keep',
+      page: '3',
+      enabled: 'true',
+      ids: ['1', '2'],
+    }, { scroll: false })
+    expect({ ...values }).toEqual({
+      page: 3,
+      enabled: true,
+      ids: [1, 2],
+    })
 
     query.value = { other: 'keep', ...external }
 
-    expect({ ...values }).toEqual({ page: 4, enabled: false, ids: [3, 4] })
+    expect({ ...values }).toEqual({
+      page: 4,
+      enabled: false,
+      ids: [3, 4],
+    })
   })
 
   it('reads field values from the query', () => {
-    const { run } = setup({ q: 'phone', filters: { sort: 'name' } })
+    const { run } = setup({
+      q: 'phone',
+      filters: { sort: 'name' },
+    })
     const { values } = run(() => useQueryStates(schema))
 
     expect(values.q).toBe('phone')
@@ -124,7 +203,10 @@ describe('useQueryStates', () => {
     await flush()
 
     expect(navigate).toHaveBeenCalledTimes(1)
-    expect(query.value).toEqual({ q: 'sale', filters: { sort: 'name' } })
+    expect(query.value).toEqual({
+      q: 'sale',
+      filters: { sort: 'name' },
+    })
   })
 
   it('clears a nullable field by assigning undefined', async () => {
@@ -139,7 +221,14 @@ describe('useQueryStates', () => {
   })
 
   it('clears nullable params through patch and refs without serializing defaults', async () => {
-    const { query, run } = setup({ search: { q: 'first', tags: ['a', 'b'], page: '2' }, other: 'keep' })
+    const { query, run } = setup({
+      search: {
+        q: 'first',
+        tags: ['a', 'b'],
+        page: '2',
+      },
+      other: 'keep',
+    })
     const state = run(() => useQueryStates({
       q: queryParam('search.q', codecs.string.nullable()).withDefault(null),
       tags: queryParam('search.tags', codecs.arrayOf(codecs.string).nullable()).withDefault(null),
@@ -156,17 +245,26 @@ describe('useQueryStates', () => {
 
     await flush()
 
-    expect(query.value).toEqual({ search: { page: '2' }, other: 'keep' })
+    expect(query.value).toEqual({
+      search: { page: '2' },
+      other: 'keep',
+    })
 
     refs.q.set('second')
     await flush()
     expect(state.values.q).toBe('second')
-    expect(query.value).toEqual({ search: { page: '2', q: 'second' }, other: 'keep' })
+    expect(query.value).toEqual({
+      search: { page: '2', q: 'second' },
+      other: 'keep',
+    })
 
     refs.q.clear()
     await flush()
     expect(state.values.q).toBeNull()
-    expect(query.value).toEqual({ search: { page: '2' }, other: 'keep' })
+    expect(query.value).toEqual({
+      search: { page: '2' },
+      other: 'keep',
+    })
   })
 
   it('preserves a date default when clearing a nullable codec with null', async () => {
@@ -244,17 +342,25 @@ describe('useQueryStates', () => {
       await flush()
 
       expect(navigate).toHaveBeenCalledTimes(1)
-      expect(query.value).toEqual({ q: 'sale', filters: { sort: 'name' } })
+      expect(query.value).toEqual({
+        q: 'sale',
+        filters: { sort: 'name' },
+      })
     })
 
     it('clears an explicit undefined param and preserves omitted params', async () => {
-      const { query, run } = setup({ q: 'phone', filters: { sort: 'name' } })
+      const { query, run } = setup({
+        q: 'phone',
+        filters: { sort: 'name' },
+      })
       const { patch } = run(() => useQueryStates(schema))
 
       patch({ q: undefined })
       await flush()
 
-      expect(query.value).toEqual({ filters: { sort: 'name' } })
+      expect(query.value).toEqual({
+        filters: { sort: 'name' },
+      })
     })
 
     it('returns to the default after clearing and preserves falsy values', async () => {
@@ -357,29 +463,41 @@ describe('useQueryStates', () => {
       const { navigate, run } = setup()
       const { patch } = run(() => useQueryStates(schema))
 
-      patch({ q: 'sale' }, { scroll: { top: 400, behavior: 'smooth' } })
+      patch({ q: 'sale' }, {
+        scroll: { top: 400, behavior: 'smooth' },
+      })
       await flush()
 
-      expect(navigate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ scroll: { top: 400, behavior: 'smooth' } }))
+      expect(navigate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+        scroll: { top: 400, behavior: 'smooth' },
+      }))
     })
 
     it('forwards a ScrollToOptions object from adapter defaults', async () => {
-      const { navigate, run } = setup({}, { scroll: { top: 0 } })
+      const { navigate, run } = setup({}, {
+        scroll: { top: 0 },
+      })
       const { patch } = run(() => useQueryStates(schema))
 
       patch({ q: 'sale' })
       await flush()
 
-      expect(navigate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ scroll: { top: 0 } }))
+      expect(navigate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+        scroll: { top: 0 },
+      }))
     })
 
     it('resolves scroll per call, then composable, then adapter defaults', async () => {
       const { navigate, run } = setup({}, { scroll: true })
-      const { patch } = run(() => useQueryStates(schema, { scroll: { top: 100 } }))
+      const { patch } = run(() => useQueryStates(schema, {
+        scroll: { top: 100 },
+      }))
 
       patch({ q: 'composable' })
       await flush()
-      expect(navigate).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ scroll: { top: 100 } }))
+      expect(navigate).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({
+        scroll: { top: 100 },
+      }))
 
       patch({ q: 'call' }, { scroll: false })
       await flush()
@@ -389,7 +507,10 @@ describe('useQueryStates', () => {
 
   describe('replace', () => {
     it('sets given params and clears the rest in one navigation', async () => {
-      const { query, navigate, run } = setup({ q: 'phone', filters: { sort: 'name' } })
+      const { query, navigate, run } = setup({
+        q: 'phone',
+        filters: { sort: 'name' },
+      })
       const { replace } = run(() => useQueryStates(schema))
 
       replace({ q: 'sale' })
@@ -406,13 +527,20 @@ describe('useQueryStates', () => {
       replace({ sort: 'name' }, { history: 'push' })
       await flush()
 
-      expect(query.value).toEqual({ filters: { sort: 'name' }, keep: 'me' })
+      expect(query.value).toEqual({
+        filters: { sort: 'name' },
+        keep: 'me',
+      })
       expect(navigate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ history: 'push' }))
     })
   })
 
   it('clears every field', async () => {
-    const { query, run } = setup({ q: 'phone', filters: { sort: 'name' }, keep: 'me' })
+    const { query, run } = setup({
+      q: 'phone',
+      filters: { sort: 'name' },
+      keep: 'me',
+    })
     const { clear } = run(() => useQueryStates(schema))
 
     clear()
@@ -460,7 +588,9 @@ describe('useQueryStates', () => {
   })
 
   describe('clearOnDefault', () => {
-    const withDefault = { page: queryParam('page', codecs.integer.withDefault(1)) }
+    const withDefault = {
+      page: queryParam('page', codecs.integer.withDefault(1)),
+    }
 
     it('drops a value equal to the default from the URL', async () => {
       const { query, run } = setup({ page: '3' })
@@ -517,7 +647,9 @@ describe('useQueryStates', () => {
         enabled: codecs.boolean.withDefault(true),
         label: codecs.string.withDefault('all'),
       })
-      const { run } = setup({ filters: { limit: 0, enabled: false } })
+      const { run } = setup({
+        filters: { limit: 0, enabled: false },
+      })
       const { values } = run(() => useQueryStates({ filters }))
 
       expect(values.filters).toEqual({ limit: 0, enabled: false, label: 'all' })
@@ -539,7 +671,9 @@ describe('useQueryStates', () => {
         north: queryParam('n', codecs.float).withDefault(1),
         east: queryParam('e', codecs.float),
       })
-      const { run } = setup({ bounds: { e: '20' } })
+      const { run } = setup({
+        bounds: { e: '20' },
+      })
       const { values } = run(() => useQueryStates({ bounds }))
 
       expect(values.bounds).toEqual({ north: 1, east: 20 })
@@ -582,23 +716,41 @@ describe('useQueryStates explicit partial composed writes', () => {
   })
 
   it('replaces the supplied object representation instead of deep-patching it', async () => {
-    const { query, build } = setup({ record: { a: '7', b: '20' }, other: 'keep' })
+    const { query, build } = setup({
+      record: { a: '7', b: '20' },
+      other: 'keep',
+    })
     const q = build(() => useQueryStates({ record }, { clearOnDefault: false }))
 
-    q.patch({ record: { b: 10 } })
+    q.patch({
+      record: { b: 10 },
+    })
     await flush()
 
-    expect(query.value).toEqual({ record: { b: '10' }, other: 'keep' })
+    expect(query.value).toEqual({
+      record: { b: '10' },
+      other: 'keep',
+    })
     expect(q.values.record).toEqual({ a: 0, b: 10 })
   })
 
   it('preserves an omitted composed param on patch and clears it on replace', async () => {
-    const { query, build } = setup({ record: { a: '7' }, other: 'keep' })
-    const q = build(() => useQueryStates({ record, text: queryParam('text', codecs.string) }))
+    const { query, build } = setup({
+      record: { a: '7' },
+      other: 'keep',
+    })
+    const q = build(() => useQueryStates({
+      record,
+      text: queryParam('text', codecs.string),
+    }))
 
     q.patch({ text: 'x' })
     await flush()
-    expect(query.value).toEqual({ record: { a: '7' }, other: 'keep', text: 'x' })
+    expect(query.value).toEqual({
+      record: { a: '7' },
+      other: 'keep',
+      text: 'x',
+    })
 
     q.replace({ text: 'y' })
     await flush()
@@ -606,7 +758,9 @@ describe('useQueryStates explicit partial composed writes', () => {
   })
 
   it('clears a composed param patched with an explicit undefined', async () => {
-    const { query, build } = setup({ record: { a: '7' } })
+    const { query, build } = setup({
+      record: { a: '7' },
+    })
     const q = build(() => useQueryStates({ record }))
 
     q.patch({ record: undefined })
@@ -625,21 +779,43 @@ describe('write policy through every bound writer', () => {
     const calls: Array<Record<string, unknown>> = []
     const query = build(() => useQueryStates(schema).use(core => ({
       api: {},
-      pipeline: [core.pipeline.define('write', (values) => {
-        calls.push({ ...values })
-        return values
-      })],
+      pipeline: [
+        core.pipeline.define('write', (values) => {
+          calls.push({ ...values })
+          return values
+        }),
+      ],
     })))
 
     return { query, calls }
   }
 
   it.each<{ name: string, write: (query: Query['query']) => void, expected: Record<string, unknown> }>([
-    { name: 'patch', write: query => query.patch({ q: 'a', sort: 'b' }), expected: { q: 'a', sort: 'b' } },
-    { name: 'replace', write: query => query.replace({ q: 'a', sort: 'b' }), expected: { q: 'a', sort: 'b' } },
-    { name: 'a values map assignment', write: (query) => { query.values.q = 'a' }, expected: { q: 'a' } },
-    { name: 'toQueryRefs', write: (query) => { toQueryRefs(query).q.value = 'a' }, expected: { q: 'a' } },
-    { name: 'toQueryRef', write: (query) => { toQueryRef(query).value = { q: 'a', sort: 'b' } }, expected: { q: 'a', sort: 'b' } },
+    {
+      name: 'patch',
+      write: query => query.patch({ q: 'a', sort: 'b' }),
+      expected: { q: 'a', sort: 'b' },
+    },
+    {
+      name: 'replace',
+      write: query => query.replace({ q: 'a', sort: 'b' }),
+      expected: { q: 'a', sort: 'b' },
+    },
+    {
+      name: 'a values map assignment',
+      write: (query) => { query.values.q = 'a' },
+      expected: { q: 'a' },
+    },
+    {
+      name: 'toQueryRefs',
+      write: (query) => { toQueryRefs(query).q.value = 'a' },
+      expected: { q: 'a' },
+    },
+    {
+      name: 'toQueryRef',
+      write: (query) => { toQueryRef(query).value = { q: 'a', sort: 'b' } },
+      expected: { q: 'a', sort: 'b' },
+    },
   ])('applies the write callbacks once with the complete request for $name', async ({ write, expected }) => {
     const { query, calls } = composed()
 
@@ -656,24 +832,44 @@ describe('write policy through every bound writer', () => {
     const withWrite = defineQueryModule({
       state: core => ({
         api: {},
-        pipeline: [core.pipeline.define('write', (values) => {
-          calls.push({ ...values })
-          return values
-        })],
+        pipeline: [
+          core.pipeline.define('write', (values) => {
+            calls.push({ ...values })
+            return values
+          }),
+        ],
       }),
     })
     const q = build(() => useQueryState('q').use(withWrite()))
 
     q.set('a')
 
-    expect(calls).toEqual([{ value: 'a' }])
+    expect(calls).toEqual([
+      { value: 'a' },
+    ])
     await flush()
   })
 
-  const writers = ['patch', 'replace', 'single', 'param ref', 'whole ref'] as const
+  const writers = [
+    'patch',
+    'replace',
+    'single',
+    'param ref',
+    'whole ref',
+  ] as const
   const policies = [
-    { override: true, keep: true, expected: { other: 'keep' }, subsequent: { other: 'keep', page: '1' } },
-    { override: false, keep: false, expected: { other: 'keep', page: '1' }, subsequent: { other: 'keep' } },
+    {
+      override: true,
+      keep: true,
+      expected: { other: 'keep' },
+      subsequent: { other: 'keep', page: '1' },
+    },
+    {
+      override: false,
+      keep: false,
+      expected: { other: 'keep', page: '1' },
+      subsequent: { other: 'keep' },
+    },
   ]
 
   it.each(writers.flatMap(writer => policies.map(policy => ({ writer, ...policy }))))(
@@ -681,7 +877,9 @@ describe('write policy through every bound writer', () => {
     async ({ writer, override, keep, expected, subsequent }) => {
       const { query, navigate, run } = setup({ other: 'keep', page: '2' })
       const page = queryParam('page', codecs.integer.withDefault(1))
-      const definition = keep ? page.keepOnDefault() : page
+      const definition = keep
+        ? page.keepOnDefault()
+        : page
       const state = run(() => useQueryStates({ page: definition }))
       const options = { clearOnDefault: override, history: 'push' as const }
 

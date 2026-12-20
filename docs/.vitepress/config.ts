@@ -17,10 +17,22 @@ export default defineConfig({
   cleanUrls: true,
 
   head: [
-    ['meta', { name: 'theme-color', content: '#42b883' }],
-    ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:title', content: 'vuqs' }],
-    ['meta', { property: 'og:description', content: 'Type-safe query state for Vue.' }],
+    [
+      'meta',
+      { name: 'theme-color', content: '#42b883' },
+    ],
+    [
+      'meta',
+      { property: 'og:type', content: 'website' },
+    ],
+    [
+      'meta',
+      { property: 'og:title', content: 'vuqs' },
+    ],
+    [
+      'meta',
+      { property: 'og:description', content: 'Type-safe query state for Vue.' },
+    ],
   ],
 
   themeConfig: {

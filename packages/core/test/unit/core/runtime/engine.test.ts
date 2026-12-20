@@ -40,12 +40,17 @@ function setup(schema: Parameters<typeof createQueryStateEngine>[0]['schema'], e
 
 describe('createQueryStateEngine', () => {
   describe('clearOnDefault precedence', () => {
-    const schema = { page: queryParam('page', codecs.integer.withDefault(1)) }
+    const schema = {
+      page: queryParam('page', codecs.integer.withDefault(1)),
+    }
 
     it('falls back to the adapter-level default when nothing more specific is set', async () => {
       const { adapter, engine, scope } = setup(schema, { adapterClearOnDefault: false })
 
-      engine.query.transact({ mode: 'patch', values: { page: 1 } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { page: 1 },
+      })
       await flush()
 
       expect(adapter.query.value).toEqual({ page: '1' })
@@ -55,7 +60,10 @@ describe('createQueryStateEngine', () => {
     it('falls back to true when neither the instance nor the adapter set it', async () => {
       const { adapter, engine, scope } = setup(schema)
 
-      engine.query.transact({ mode: 'patch', values: { page: 1 } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { page: 1 },
+      })
       await flush()
 
       expect(adapter.query.value).toEqual({})
@@ -65,7 +73,10 @@ describe('createQueryStateEngine', () => {
     it('the instance-level option overrides the adapter default', async () => {
       const { adapter, engine, scope } = setup(schema, { clearOnDefault: true, adapterClearOnDefault: false })
 
-      engine.query.transact({ mode: 'patch', values: { page: 1 } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { page: 1 },
+      })
       await flush()
 
       expect(adapter.query.value).toEqual({})
@@ -73,18 +84,27 @@ describe('createQueryStateEngine', () => {
     })
 
     it('compares writes with the resolved default after the read pipeline', async () => {
-      const transformedSchema = { q: queryParam('q', codecs.string.withDefault('default')) }
+      const transformedSchema = {
+        q: queryParam('q', codecs.string.withDefault('default')),
+      }
       const { adapter, engine, scope } = setup(transformedSchema)
       installRead(engine, values => ({
         ...values,
-        q: typeof values.q === 'string' ? values.q.toUpperCase() : values.q,
+        q: typeof values.q === 'string'
+          ? values.q.toUpperCase()
+          : values.q,
       }))
       installWrite(engine, values => ({
         ...values,
-        q: typeof values.q === 'string' ? values.q.toLowerCase() : values.q,
+        q: typeof values.q === 'string'
+          ? values.q.toLowerCase()
+          : values.q,
       }))
 
-      engine.query.transact({ mode: 'patch', values: { q: 'DEFAULT' } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { q: 'DEFAULT' },
+      })
       await flush()
 
       expect(adapter.query.value).toEqual({})
@@ -94,9 +114,14 @@ describe('createQueryStateEngine', () => {
 
   describe('param-level clearOnDefault precedence', () => {
     it('lets a keep-on-default param override the binding option', async () => {
-      const { adapter, engine, scope } = setup({ page: queryParam('page', codecs.integer.withDefault(1)).keepOnDefault() }, { clearOnDefault: true })
+      const { adapter, engine, scope } = setup({
+        page: queryParam('page', codecs.integer.withDefault(1)).keepOnDefault(),
+      }, { clearOnDefault: true })
 
-      engine.query.transact({ mode: 'patch', values: { page: 1 } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { page: 1 },
+      })
       await flush()
 
       expect(adapter.query.value).toEqual({ page: '1' })
@@ -105,11 +130,16 @@ describe('createQueryStateEngine', () => {
 
     it('lets the param policy override the adapter baseline', async () => {
       const { adapter, engine, scope } = setup(
-        { page: queryParam('page', codecs.integer.withDefault(1)).keepOnDefault() },
+        {
+          page: queryParam('page', codecs.integer.withDefault(1)).keepOnDefault(),
+        },
         { adapterClearOnDefault: true },
       )
 
-      engine.query.transact({ mode: 'patch', values: { page: 1 } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { page: 1 },
+      })
       await flush()
 
       expect(adapter.query.value).toEqual({ page: '1' })
@@ -117,19 +147,48 @@ describe('createQueryStateEngine', () => {
     })
 
     it.each([
-      { keep: true, baseline: true, override: true, expected: {}, subsequent: { page: '1' } },
-      { keep: false, baseline: true, override: false, expected: { page: '1' }, subsequent: {} },
-      { keep: false, baseline: false, override: true, expected: {}, subsequent: { page: '1' } },
+      {
+        keep: true,
+        baseline: true,
+        override: true,
+        expected: {},
+        subsequent: { page: '1' },
+      },
+      {
+        keep: false,
+        baseline: true,
+        override: false,
+        expected: { page: '1' },
+        subsequent: {},
+      },
+      {
+        keep: false,
+        baseline: false,
+        override: true,
+        expected: {},
+        subsequent: { page: '1' },
+      },
     ])('keeps an override local to its transaction (keep=$keep, baseline=$baseline, override=$override)', async ({ keep, baseline, override, expected, subsequent }) => {
       const page = queryParam('page', codecs.integer.withDefault(1))
-      const { adapter, engine } = setup({ page: keep ? page.keepOnDefault() : page }, { clearOnDefault: baseline })
+      const { adapter, engine } = setup({
+        page: keep
+          ? page.keepOnDefault()
+          : page,
+      }, { clearOnDefault: baseline })
 
-      engine.query.transact({ mode: 'patch', values: { page: 1 }, clearOnDefault: override })
+      engine.query.transact({
+        mode: 'patch',
+        values: { page: 1 },
+        clearOnDefault: override,
+      })
       await flush()
 
       expect(adapter.query.value).toEqual(expected)
 
-      engine.query.transact({ mode: 'patch', values: { page: 1 } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { page: 1 },
+      })
       await flush()
 
       expect(adapter.query.value).toEqual(subsequent)
@@ -137,10 +196,16 @@ describe('createQueryStateEngine', () => {
 
     it('keeps explicit clears and codec omission when automatic omission is disabled', async () => {
       const nullable = queryParam('n', codecs.integer.withDefault(2).nullable())
-      const { adapter, engine, scope } = setup({ page: queryParam('page', codecs.integer.withDefault(1)), n: nullable }, { clearOnDefault: false })
+      const { adapter, engine, scope } = setup({
+        page: queryParam('page', codecs.integer.withDefault(1)),
+        n: nullable,
+      }, { clearOnDefault: false })
       adapter.query.value = { page: '3', n: '7' }
 
-      engine.query.transact({ mode: 'patch', values: { page: undefined, n: null } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { page: undefined, n: null },
+      })
       await flush()
 
       expect(adapter.query.value).toEqual({})
@@ -148,12 +213,19 @@ describe('createQueryStateEngine', () => {
     })
 
     it('does not read the complete state when the transaction preserves explicit values', async () => {
-      const { adapter, engine, scope } = setup({ page: queryParam('page', codecs.integer.withDefault(1)) })
+      const { adapter, engine, scope } = setup({
+        page: queryParam('page', codecs.integer.withDefault(1)),
+      })
       const read = vi.fn((values: Record<string, unknown>) => values)
       installRead(engine, read)
       read.mockClear()
 
-      engine.query.transact({ mode: 'patch', values: { page: 1 }, defaultPolicy: 'preserve-explicit', clearOnDefault: true })
+      engine.query.transact({
+        mode: 'patch',
+        values: { page: 1 },
+        defaultPolicy: 'preserve-explicit',
+        clearOnDefault: true,
+      })
       await flush()
 
       expect(read).not.toHaveBeenCalled()
@@ -164,7 +236,9 @@ describe('createQueryStateEngine', () => {
 
   describe('value resolution', () => {
     it('retains the keys and static defaults captured at creation', () => {
-      const schema: QueryStateSchema = { page: queryParam('page', codecs.integer.withDefault(1)) }
+      const schema: QueryStateSchema = {
+        page: queryParam('page', codecs.integer.withDefault(1)),
+      }
       const { adapter, engine, scope } = setup(schema)
 
       try {
@@ -183,7 +257,9 @@ describe('createQueryStateEngine', () => {
     })
 
     it('runs the read pipeline after resolving values and defaults', () => {
-      const { adapter, engine, scope } = setup({ page: queryParam('page', codecs.integer.withDefault(1)) })
+      const { adapter, engine, scope } = setup({
+        page: queryParam('page', codecs.integer.withDefault(1)),
+      })
       installRead(engine, values => ({ ...values, page: Number(values.page) + 10 }))
 
       try {
@@ -200,11 +276,16 @@ describe('createQueryStateEngine', () => {
 
   describe('optimistic overlay', () => {
     it('reflects a pending clear before the URL catches up', () => {
-      const schema = { q: queryParam('q', codecs.string) }
+      const schema = {
+        q: queryParam('q', codecs.string),
+      }
       const { adapter, engine, scope } = setup(schema)
       adapter.query.value = { q: 'phone' }
 
-      engine.query.transact({ mode: 'patch', values: { q: undefined } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { q: undefined },
+      })
 
       expect(engine.state.explicitValues.value.q).toBeUndefined()
       scope.stop()
@@ -223,14 +304,19 @@ describe('createQueryStateEngine', () => {
   })
 
   describe('default omission evaluation', () => {
-    const schema = { page: queryParam('page', codecs.integer.withDefault(1)) }
+    const schema = {
+      page: queryParam('page', codecs.integer.withDefault(1)),
+    }
 
     it('runs the write pipeline once per param while evaluating the omission alternative', async () => {
       const { adapter, engine, scope } = setup(schema)
       const write = vi.fn((values: Record<string, unknown>) => values)
       installWrite(engine, write)
 
-      engine.query.transact({ mode: 'patch', values: { page: 1 } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { page: 1 },
+      })
       await flush()
 
       expect(write).toHaveBeenCalledTimes(1)
@@ -239,19 +325,37 @@ describe('createQueryStateEngine', () => {
     })
 
     it('judges safety against the complete read of each evaluated representation', async () => {
-      const gated = () => queryParam.object('g', { n: queryParam('n', codecs.integer.withDefault(1)) }).withDefaultsWhenPresent()
-      const { adapter, engine, scope } = setup({ a: gated(), b: queryParam.object('h', { n: queryParam('n', codecs.integer.withDefault(1)) }).withDefaultsWhenPresent() })
+      const gated = () => queryParam.object('g', {
+        n: queryParam('n', codecs.integer.withDefault(1)),
+      }).withDefaultsWhenPresent()
+      const { adapter, engine, scope } = setup({
+        a: gated(),
+        b: queryParam.object('h', {
+          n: queryParam('n', codecs.integer.withDefault(1)),
+        }).withDefaultsWhenPresent(),
+      })
       // Either gated object fills the other while at least one exists.
       installRead(engine, (values) => {
         const filler = values.a ?? values.b
 
-        return filler === undefined ? values : { a: filler, b: filler }
+        return filler === undefined
+          ? values
+          : { a: filler, b: filler }
       })
 
-      engine.query.transact({ mode: 'patch', values: { a: { n: 1 }, b: { n: 1 } } })
+      engine.query.transact({
+        mode: 'patch',
+        values: {
+          a: { n: 1 },
+          b: { n: 1 },
+        },
+      })
       await flush()
 
-      expect(adapter.query.value).toEqual({ g: { n: '1' }, h: { n: '1' } })
+      expect(adapter.query.value).toEqual({
+        g: { n: '1' },
+        h: { n: '1' },
+      })
       scope.stop()
     })
 
@@ -271,7 +375,10 @@ describe('createQueryStateEngine', () => {
         return values
       })
 
-      engine.query.transact({ mode: 'patch', values: { page: 1 } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { page: 1 },
+      })
       await flush()
 
       expect(adapter.query.value).toEqual({ page: '1' })
@@ -284,7 +391,10 @@ describe('createQueryStateEngine', () => {
         throw new Error('write failed')
       })
 
-      expect(() => engine.query.transact({ mode: 'patch', values: { page: 1 } })).toThrow('write failed')
+      expect(() => engine.query.transact({
+        mode: 'patch',
+        values: { page: 1 },
+      })).toThrow('write failed')
       await flush()
 
       expect(adapter.query.value).toEqual({})
@@ -296,13 +406,20 @@ describe('createQueryStateEngine', () => {
       adapter.query.value = { page: '3' }
       // Removes `page` without permission, but only while the evaluated query lacks it.
       installContributions(engine, {
-        pipeline: [engine.pipeline.define('read', ((values: Record<string, unknown>, context: { query: Record<string, unknown> }) =>
-          context.query.page === undefined ? { ...values, page: undefined } : values) as never, {
-          projection: 'resolved',
-        } as never)],
+        pipeline: [
+          engine.pipeline.define('read', ((values: Record<string, unknown>, context: { query: Record<string, unknown> }) =>
+            context.query.page === undefined
+              ? { ...values, page: undefined }
+              : values) as never, {
+            projection: 'resolved',
+          } as never),
+        ],
       })
 
-      engine.query.transact({ mode: 'patch', values: { page: 1 } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { page: 1 },
+      })
       await flush()
 
       expect(adapter.query.value).toEqual({ page: '1' })
@@ -315,7 +432,10 @@ describe('createQueryStateEngine', () => {
       const { adapter, engine, scope } = setup(schema)
       adapter.query.value = { page: 'bad' }
 
-      engine.query.transact({ mode: 'patch', values: { page: 1 } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { page: 1 },
+      })
       await flush()
 
       expect(codes.filter(code => code === 'binding:set')).toHaveLength(1)
@@ -329,7 +449,10 @@ describe('createQueryStateEngine', () => {
       onTestFinished(addDebugReporter(event => codes.push(event.code)))
       const { adapter, engine, scope } = setup(schema)
 
-      engine.query.transact({ mode: 'patch', values: { page: 5 } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { page: 5 },
+      })
       await flush()
 
       expect(codes).toContain('binding:set')
@@ -344,7 +467,10 @@ describe('createQueryStateEngine', () => {
       installRead(engine, read)
       read.mockClear()
 
-      engine.query.transact({ mode: 'patch', values: { page: 1 } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { page: 1 },
+      })
       await flush()
 
       expect(read).not.toHaveBeenCalled()
@@ -355,20 +481,30 @@ describe('createQueryStateEngine', () => {
     it.each(['binding', 'param', 'request'] as const)('does not evaluate default sources when omission is disabled by the %s', async (policy) => {
       const page = queryParam('page', codecs.integer.withDefault(1))
       const { adapter, engine } = setup(
-        { page: policy === 'param' ? page.keepOnDefault() : page },
-        policy === 'binding' ? { clearOnDefault: false } : {},
+        {
+          page: policy === 'param'
+            ? page.keepOnDefault()
+            : page,
+        },
+        policy === 'binding'
+          ? { clearOnDefault: false }
+          : {},
       )
       const source = vi.fn(() => {
         throw new Error('default source must stay lazy')
       })
       const read = vi.fn((values: Record<string, unknown>) => values)
-      installContributions(engine, { defaults: [source] })
+      installContributions(engine, {
+        defaults: [source],
+      })
       installRead(engine, read)
 
       engine.query.transact({
         mode: 'patch',
         values: { page: 1 },
-        ...(policy === 'request' ? { defaultPolicy: 'preserve-explicit' as const } : {}),
+        ...(policy === 'request'
+          ? { defaultPolicy: 'preserve-explicit' as const }
+          : {}),
       })
       await flush()
 
@@ -383,7 +519,9 @@ describe('createQueryStateEngine', () => {
       const read = vi.fn((values: Record<string, unknown>) => values)
       const write = vi.fn((values: Record<string, unknown>) => values)
       const start = vi.fn()
-      installContributions(engine, { defaults: [source] })
+      installContributions(engine, {
+        defaults: [source],
+      })
       installRead(engine, read)
       installWrite(engine, write)
       engine.query.transactions.observe({ start })
@@ -404,9 +542,14 @@ describe('createQueryStateEngine', () => {
       const source = vi.fn(() => {
         throw failure
       })
-      installContributions(engine, { defaults: [source] })
+      installContributions(engine, {
+        defaults: [source],
+      })
 
-      expect(() => engine.query.transact({ mode: 'patch', values: { page: 1 } })).not.toThrow()
+      expect(() => engine.query.transact({
+        mode: 'patch',
+        values: { page: 1 },
+      })).not.toThrow()
       await flush()
 
       expect(source).toHaveBeenCalled()
@@ -415,18 +558,31 @@ describe('createQueryStateEngine', () => {
     })
 
     it('uses the complete normal query for explicit omission classification', async () => {
-      const { adapter, engine } = setup({ page: queryParam('page', codecs.integer.withDefault(1)) })
+      const { adapter, engine } = setup({
+        page: queryParam('page', codecs.integer.withDefault(1)),
+      })
       adapter.query.value = { flag: 'show' }
       expect(engine.state.values.value.page).toBe(1)
-      installContributions(engine, { pipeline: [
-        engine.pipeline.define('read', (values, context) => context.query.flag === 'hide' ? {} : values, {
-          projection: 'explicit',
-          presence: { optional: [['page']] },
-        }),
-      ] })
+      installContributions(engine, {
+        pipeline: [
+          engine.pipeline.define('read', (values, context) => context.query.flag === 'hide'
+            ? {}
+            : values, {
+            projection: 'explicit',
+            presence: {
+              optional: [
+                ['page'],
+              ],
+            },
+          }),
+        ],
+      })
 
       adapter.query.value = { flag: 'hide' }
-      engine.query.transact({ mode: 'patch', values: { page: 1 } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { page: 1 },
+      })
       await flush()
 
       expect(adapter.query.value).toEqual({ flag: 'hide', page: '1' })
@@ -440,15 +596,21 @@ describe('createQueryStateEngine', () => {
       adapter.query.value = { mode: 'old' }
       const defaults = vi.fn((values: Record<string, unknown>, context: { query: ParsedQuery }) => ({
         ...values,
-        page: context.query.mode === 'mirror' ? 2 : 1,
+        page: context.query.mode === 'mirror'
+          ? 2
+          : 1,
       }))
-      installContributions(engine, { pipeline: [
-        engine.pipeline.define('read', defaults, { projection: 'defaults' }),
-        engine.pipeline.define('read', (values, context) => ({
-          ...values,
-          page: context.query.mode === 'mirror' ? 2 : values.page,
-        }), { projection: 'resolved' }),
-      ] })
+      installContributions(engine, {
+        pipeline: [
+          engine.pipeline.define('read', defaults, { projection: 'defaults' }),
+          engine.pipeline.define('read', (values, context) => ({
+            ...values,
+            page: context.query.mode === 'mirror'
+              ? 2
+              : values.page,
+          }), { projection: 'resolved' }),
+        ],
+      })
       expect(engine.defaults.candidates.value.page).toBe(1)
       defaults.mockClear()
       const decisions: unknown[] = []
@@ -458,10 +620,15 @@ describe('createQueryStateEngine', () => {
         }
       }))
 
-      engine.query.transact({ mode: 'patch', values: { page: 2, mode: 'mirror' } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { page: 2, mode: 'mirror' },
+      })
 
       expect(defaults).toHaveBeenCalledOnce()
-      expect(decisions).toEqual([expect.objectContaining({ key: 'page', defaultValue: 2 })])
+      expect(decisions).toEqual([
+        expect.objectContaining({ key: 'page', defaultValue: 2 }),
+      ])
 
       await flush()
 
@@ -471,15 +638,27 @@ describe('createQueryStateEngine', () => {
 
     it('preserves the same read with and without omission when a sibling write supplies query context', async () => {
       const create = (clearOnDefault: boolean) => {
-        const adapter = createTestingAdapter({ hasMemory: true, searchParams: { flag: 'off' } })
-        const record = queryParam.object('record', { n: queryParam('n', codecs.integer.withDefault(1)) }).withDefaultsWhenPresent()
+        const adapter = createTestingAdapter({
+          hasMemory: true,
+          searchParams: { flag: 'off' },
+        })
+        const record = queryParam.object('record', {
+          n: queryParam('n', codecs.integer.withDefault(1)),
+        }).withDefaultsWhenPresent()
         const { engine } = setup({ record }, { clearOnDefault }, adapter)
-        const { engine: sibling } = setup({ flag: queryParam('flag', codecs.string) }, {}, adapter)
-        installContributions(engine, { pipeline: [
-          engine.pipeline.define('read', (values, context) => context.query.flag === 'on' && values.record === undefined
-            ? { ...values, record: { n: 1 } }
-            : values, { projection: 'resolved' }),
-        ] })
+        const { engine: sibling } = setup({
+          flag: queryParam('flag', codecs.string),
+        }, {}, adapter)
+        installContributions(engine, {
+          pipeline: [
+            engine.pipeline.define('read', (values, context) => context.query.flag === 'on' && values.record === undefined
+              ? {
+                  ...values,
+                  record: { n: 1 },
+                }
+              : values, { projection: 'resolved' }),
+          ],
+        })
         return { adapter, engine, sibling }
       }
       const omitted = create(true)
@@ -487,64 +666,114 @@ describe('createQueryStateEngine', () => {
 
       for (const binding of [omitted, retained]) {
         expect(binding.engine.state.values.value.record).toBeUndefined()
-        binding.sibling.query.transact({ mode: 'patch', values: { flag: 'on' } })
-        binding.engine.query.transact({ mode: 'patch', values: { record: { n: 1 } } })
+        binding.sibling.query.transact({
+          mode: 'patch',
+          values: { flag: 'on' },
+        })
+        binding.engine.query.transact({
+          mode: 'patch',
+          values: {
+            record: { n: 1 },
+          },
+        })
         expect(binding.engine.state.values.value.record).toEqual({ n: 1 })
       }
 
       await flush()
 
       expect(omitted.adapter.query.value).toEqual({ flag: 'on' })
-      expect(retained.adapter.query.value).toEqual({ flag: 'on', record: { n: '1' } })
+      expect(retained.adapter.query.value).toEqual({
+        flag: 'on',
+        record: { n: '1' },
+      })
       expect(omitted.engine.state.values.value).toEqual(retained.engine.state.values.value)
     })
 
     it('reads the complete sibling context changed by the same request', async () => {
       const { adapter, engine, scope } = setup({
-        record: queryParam.object('record', { a: queryParam('a', codecs.integer.withDefault(1)) }).withDefaultsWhenPresent(),
+        record: queryParam.object('record', {
+          a: queryParam('a', codecs.integer.withDefault(1)),
+        }).withDefaultsWhenPresent(),
         flag: queryParam('flag', codecs.boolean),
       })
       // The projection supplies a missing record only while the flag is true.
       installRead(engine, values => (values.flag === true && values.record === undefined
-        ? { ...values, record: { a: 1 } }
+        ? {
+            ...values,
+            record: { a: 1 },
+          }
         : values))
 
-      engine.query.transact({ mode: 'patch', values: { record: { a: 1 }, flag: true } })
+      engine.query.transact({
+        mode: 'patch',
+        values: {
+          record: { a: 1 },
+          flag: true,
+        },
+      })
       await flush()
 
       expect(adapter.query.value).toEqual({ flag: 'true' })
-      expect(engine.state.values.value).toEqual({ record: { a: 1 }, flag: true })
+      expect(engine.state.values.value).toEqual({
+        record: { a: 1 },
+        flag: true,
+      })
       scope.stop()
     })
 
     it('retains the record when the flag that restores it is not part of the read', async () => {
       const { adapter, engine, scope } = setup({
-        record: queryParam.object('record', { a: queryParam('a', codecs.integer.withDefault(1)) }).withDefaultsWhenPresent(),
+        record: queryParam.object('record', {
+          a: queryParam('a', codecs.integer.withDefault(1)),
+        }).withDefaultsWhenPresent(),
         flag: queryParam('flag', codecs.boolean),
       })
       installRead(engine, values => (values.flag === true && values.record === undefined
-        ? { ...values, record: { a: 1 } }
+        ? {
+            ...values,
+            record: { a: 1 },
+          }
         : values))
 
-      engine.query.transact({ mode: 'patch', values: { record: { a: 1 } } })
+      engine.query.transact({
+        mode: 'patch',
+        values: {
+          record: { a: 1 },
+        },
+      })
       await flush()
 
-      expect(adapter.query.value).toEqual({ record: { a: '1' } })
+      expect(adapter.query.value).toEqual({
+        record: { a: '1' },
+      })
       scope.stop()
     })
 
     it('evaluates against a fresh base that includes earlier pending writes', async () => {
       const { adapter, engine, scope } = setup({
-        record: queryParam.object('record', { a: queryParam('a', codecs.integer.withDefault(1)) }).withDefaultsWhenPresent(),
+        record: queryParam.object('record', {
+          a: queryParam('a', codecs.integer.withDefault(1)),
+        }).withDefaultsWhenPresent(),
         flag: queryParam('flag', codecs.boolean),
       })
       installRead(engine, values => (values.flag === true && values.record === undefined
-        ? { ...values, record: { a: 1 } }
+        ? {
+            ...values,
+            record: { a: 1 },
+          }
         : values))
 
       // The flag is still pending when the record write is evaluated.
-      engine.query.transact({ mode: 'patch', values: { flag: true } })
-      engine.query.transact({ mode: 'patch', values: { record: { a: 1 } } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { flag: true },
+      })
+      engine.query.transact({
+        mode: 'patch',
+        values: {
+          record: { a: 1 },
+        },
+      })
       await flush()
 
       expect(adapter.query.value).toEqual({ flag: 'true' })
@@ -554,13 +783,18 @@ describe('createQueryStateEngine', () => {
 
   describe('write query capture', () => {
     it('includes committed changes outside the binding after its read cache is populated', async () => {
-      const { adapter, engine } = setup({ q: queryParam('q', codecs.string) }, { clearOnDefault: false })
+      const { adapter, engine } = setup({
+        q: queryParam('q', codecs.string),
+      }, { clearOnDefault: false })
       adapter.query.value = { q: 'initial', flag: 'old' }
       expect(engine.state.values.value.q).toBe('initial')
       installWrite(engine, (values, context) => ({ ...values, q: context.query.flag }))
 
       adapter.query.value = { q: 'initial', flag: 'new' }
-      engine.query.transact({ mode: 'patch', values: { q: 'requested' } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { q: 'requested' },
+      })
       await flush()
 
       expect(adapter.query.value).toEqual({ q: 'new', flag: 'new' })
@@ -569,9 +803,14 @@ describe('createQueryStateEngine', () => {
     it.each(['pending', 'simulated'] as const)('includes another binding\'s %s nested writes and clears', async (phase) => {
       const adapter = createTestingAdapter({
         hasMemory: false,
-        searchParams: { q: 'initial', meta: { flag: 'old', removed: 'old', keep: 'kept' } },
+        searchParams: {
+          q: 'initial',
+          meta: { flag: 'old', removed: 'old', keep: 'kept' },
+        },
       })
-      const { engine } = setup({ q: queryParam('q', codecs.string) }, { clearOnDefault: false }, adapter)
+      const { engine } = setup({
+        q: queryParam('q', codecs.string),
+      }, { clearOnDefault: false }, adapter)
       const { engine: sibling } = setup({
         flag: queryParam('meta.flag', codecs.string),
         removed: queryParam('meta.removed', codecs.string),
@@ -587,15 +826,27 @@ describe('createQueryStateEngine', () => {
         return values
       })
 
-      sibling.query.transact({ mode: 'patch', values: { flag: 'new', removed: undefined } })
+      sibling.query.transact({
+        mode: 'patch',
+        values: { flag: 'new', removed: undefined },
+      })
       if (phase === 'simulated') {
         await flush()
       }
-      engine.query.transact({ mode: 'patch', values: { q: 'requested' } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { q: 'requested' },
+      })
 
       expect(contexts).toEqual([
-        { q: 'initial', meta: { flag: 'new', keep: 'kept' } },
-        { q: 'initial', meta: { flag: 'new', keep: 'kept' } },
+        {
+          q: 'initial',
+          meta: { flag: 'new', keep: 'kept' },
+        },
+        {
+          q: 'initial',
+          meta: { flag: 'new', keep: 'kept' },
+        },
       ])
       expect(contexts[0]).toBe(contexts[1])
       await flush()
@@ -604,7 +855,9 @@ describe('createQueryStateEngine', () => {
   })
 
   describe('read descriptor contexts', () => {
-    const schema = { page: queryParam('page', codecs.integer.withDefault(1)) }
+    const schema = {
+      page: queryParam('page', codecs.integer.withDefault(1)),
+    }
 
     it('hands each read projection the query it is evaluated against', async () => {
       const { adapter, engine, scope } = setup(schema)
@@ -633,16 +886,21 @@ describe('createQueryStateEngine', () => {
       const { adapter, engine, scope } = setup(schema)
       const queries: Array<Record<string, unknown>> = []
       installContributions(engine, {
-        pipeline: [engine.pipeline.define('read', ((values: Record<string, unknown>, context: { query: Record<string, unknown> }) => {
-          queries.push({ ...context.query })
+        pipeline: [
+          engine.pipeline.define('read', ((values: Record<string, unknown>, context: { query: Record<string, unknown> }) => {
+            queries.push({ ...context.query })
 
-          return values
-        }) as never, { projection: 'resolved' } as never)],
+            return values
+          }) as never, { projection: 'resolved' } as never),
+        ],
       })
       void engine.state.values.value
       queries.length = 0
 
-      engine.query.transact({ mode: 'patch', values: { page: 1 } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { page: 1 },
+      })
       await flush()
 
       expect(queries).toContainEqual({ page: '1' })
@@ -654,24 +912,36 @@ describe('createQueryStateEngine', () => {
 
   describe('lazy read query context', () => {
     it.each(['explicit', 'defaults', 'resolved'] as const)('updates the %s context without reparsing unchanged managed values', (projection) => {
-      const parse = vi.fn((raw: unknown) => typeof raw === 'string' ? raw : undefined)
-      const param = queryParam('q', createCodec({ parse, serialize: (value: string) => value })).withDefault('fallback')
+      const parse = vi.fn((raw: unknown) => typeof raw === 'string'
+        ? raw
+        : undefined)
+      const param = queryParam('q', createCodec({
+        parse,
+        serialize: (value: string) => value,
+      })).withDefault('fallback')
       const { adapter, engine } = setup({ q: param })
       adapter.query.value = { q: 'initial', flag: 'old' }
       const contexts: unknown[] = []
-      installContributions(engine, { pipeline: [
-        engine.pipeline.define('read', (values, context) => {
-          contexts.push(context.query, context.query)
-          return { ...values, q: String(context.query.flag) }
-        }, { projection }),
-        engine.pipeline.define('read', (values, context) => {
-          contexts.push(context.query)
-          return values
-        }, { projection }),
-      ] })
+      installContributions(engine, {
+        pipeline: [
+          engine.pipeline.define('read', (values, context) => {
+            contexts.push(context.query, context.query)
+            return {
+              ...values,
+              q: String(context.query.flag),
+            }
+          }, { projection }),
+          engine.pipeline.define('read', (values, context) => {
+            contexts.push(context.query)
+            return values
+          }, { projection }),
+        ],
+      })
       const view = projection === 'explicit'
         ? engine.state.explicitValues
-        : projection === 'defaults' ? engine.defaults.candidates : engine.state.values
+        : projection === 'defaults'
+          ? engine.defaults.candidates
+          : engine.state.values
 
       expect(view.value.q).toBe('old')
       parse.mockClear()
@@ -687,13 +957,23 @@ describe('createQueryStateEngine', () => {
     })
 
     it('observes another binding\'s pending and simulated values through read context', async () => {
-      const adapter = createTestingAdapter({ hasMemory: false, searchParams: { q: 'initial', flag: 'old' } })
-      const { engine } = setup({ q: queryParam('q', codecs.string) }, {}, adapter)
-      const { engine: sibling } = setup({ flag: queryParam('flag', codecs.string) }, {}, adapter)
+      const adapter = createTestingAdapter({
+        hasMemory: false,
+        searchParams: { q: 'initial', flag: 'old' },
+      })
+      const { engine } = setup({
+        q: queryParam('q', codecs.string),
+      }, {}, adapter)
+      const { engine: sibling } = setup({
+        flag: queryParam('flag', codecs.string),
+      }, {}, adapter)
       installRead(engine, (values, context) => ({ ...values, q: context.query.flag }))
 
       expect(engine.state.values.value.q).toBe('old')
-      sibling.query.transact({ mode: 'patch', values: { flag: 'new' } })
+      sibling.query.transact({
+        mode: 'patch',
+        values: { flag: 'new' },
+      })
 
       expect(engine.state.values.value.q).toBe('new')
       await flush()
@@ -702,8 +982,13 @@ describe('createQueryStateEngine', () => {
     })
 
     it('keeps parsing and value-only projections cached across unrelated query changes', () => {
-      const parse = vi.fn((raw: unknown) => typeof raw === 'string' ? raw : undefined)
-      const param = queryParam('q', createCodec({ parse, serialize: (value: string) => value })).withDefault('fallback')
+      const parse = vi.fn((raw: unknown) => typeof raw === 'string'
+        ? raw
+        : undefined)
+      const param = queryParam('q', createCodec({
+        parse,
+        serialize: (value: string) => value,
+      })).withDefault('fallback')
       const { adapter, engine } = setup({ q: param })
       const read = vi.fn((values: Record<string, unknown>) => values)
       installRead(engine, read)
@@ -723,20 +1008,28 @@ describe('createQueryStateEngine', () => {
   })
 
   describe('installed contributions', () => {
-    const schema = { page: queryParam('page', codecs.integer.withDefault(1)) }
+    const schema = {
+      page: queryParam('page', codecs.integer.withDefault(1)),
+    }
 
     it('follows a ref and a getter source without reinstalling', () => {
       const { engine, scope } = setup(schema)
       const fromRef = ref<Record<string, number>>({ page: 5 })
       const fromGetter = ref(7)
 
-      installContributions(engine, { defaults: [fromRef] })
+      installContributions(engine, {
+        defaults: [fromRef],
+      })
       expect(engine.defaults.candidates.value.page).toBe(5)
 
       fromRef.value = { page: 6 }
       expect(engine.defaults.candidates.value.page).toBe(6)
 
-      installContributions(engine, { defaults: [() => ({ page: fromGetter.value })] })
+      installContributions(engine, {
+        defaults: [
+          () => ({ page: fromGetter.value }),
+        ],
+      })
       expect(engine.defaults.candidates.value.page).toBe(7)
 
       fromGetter.value = 8
@@ -748,7 +1041,9 @@ describe('createQueryStateEngine', () => {
     it('keeps the lower default while a source supplies nothing', () => {
       const { engine, scope } = setup(schema)
       const source = ref<Record<string, number> | undefined>({ page: 5 })
-      installContributions(engine, { defaults: [source] })
+      installContributions(engine, {
+        defaults: [source],
+      })
 
       expect(engine.defaults.candidates.value.page).toBe(5)
 
@@ -760,8 +1055,12 @@ describe('createQueryStateEngine', () => {
     it('gives a shared source one registration per occurrence and removes only the installation asked', () => {
       const { engine, scope } = setup(schema)
       const shared = ref({ page: 3 })
-      const first = installContributions(engine, { defaults: [shared] })
-      const second = installContributions(engine, { defaults: [shared, shared] })
+      const first = installContributions(engine, {
+        defaults: [shared],
+      })
+      const second = installContributions(engine, {
+        defaults: [shared, shared],
+      })
 
       expect(first.id).not.toBe(second.id)
       expect(engine.installations.snapshot.value.map(entry => entry.defaults.length)).toEqual([1, 2])
@@ -778,8 +1077,12 @@ describe('createQueryStateEngine', () => {
       const { engine, scope } = setup(schema)
       const earlier = ref<Record<string, number>>({ page: 2 })
       const later = ref<Record<string, number>>({ page: 3 })
-      installContributions(engine, { defaults: [earlier] })
-      const second = installContributions(engine, { defaults: [later] })
+      installContributions(engine, {
+        defaults: [earlier],
+      })
+      const second = installContributions(engine, {
+        defaults: [later],
+      })
 
       earlier.value = { page: 20 }
       expect(engine.state.values.value.page).toBe(3)
@@ -803,11 +1106,17 @@ describe('createQueryStateEngine', () => {
       ))
 
       installContributions(engine, {
-        defaults: [{ page: 5 }],
-        pipeline: [engine.pipeline.define('read', values => ({ ...values, page: (values.page ?? 0) + 100 }), { projection: 'resolved' })],
+        defaults: [
+          { page: 5 },
+        ],
+        pipeline: [
+          engine.pipeline.define('read', values => ({ ...values, page: (values.page ?? 0) + 100 }), { projection: 'resolved' }),
+        ],
       })
 
-      expect(seen).toEqual([{ candidate: 5, resolved: 105 }])
+      expect(seen).toEqual([
+        { candidate: 5, resolved: 105 },
+      ])
       scope.stop()
     })
 
@@ -816,7 +1125,11 @@ describe('createQueryStateEngine', () => {
       const first = setup(schema, { id: 'first' }, adapter)
       const second = setup(schema, { id: 'second' }, adapter)
 
-      installContributions(first.engine, { defaults: [{ page: 5 }] })
+      installContributions(first.engine, {
+        defaults: [
+          { page: 5 },
+        ],
+      })
 
       expect(first.engine.defaults.candidates.value.page).toBe(5)
       expect(second.engine.defaults.candidates.value.page).toBe(1)
@@ -829,15 +1142,22 @@ describe('createQueryStateEngine', () => {
     it('does not evaluate default sources again while a write evaluates its alternative', async () => {
       const { adapter, engine, scope } = setup(schema)
       let reads = 0
-      installContributions(engine, { defaults: [() => {
-        reads++
+      installContributions(engine, {
+        defaults: [
+          () => {
+            reads++
 
-        return { page: 1 }
-      }] })
+            return { page: 1 }
+          },
+        ],
+      })
       void engine.defaults.candidates.value
       const before = reads
 
-      engine.query.transact({ mode: 'patch', values: { page: 1 } })
+      engine.query.transact({
+        mode: 'patch',
+        values: { page: 1 },
+      })
       await flush()
 
       expect(reads).toBe(before)

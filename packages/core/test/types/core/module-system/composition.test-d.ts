@@ -19,11 +19,17 @@ const schema = {
 
 describe('single-state module composition', () => {
   const dualMode = defineQueryModule({
-    states: () => ({ api: { grouped: true as const } }),
-    state: (_core, key) => ({ api: { single: true as const, key } }),
+    states: () => ({
+      api: { grouped: true as const },
+    }),
+    state: (_core, key) => ({
+      api: { single: true as const, key },
+    }),
   })
 
-  const functionOnly = <TSchema extends QueryStateSchema>(_core: QueryCore<TSchema>): { api: { grouped: true } } => ({ api: { grouped: true } })
+  const functionOnly = <TSchema extends QueryStateSchema>(_core: QueryCore<TSchema>): { api: { grouped: true } } => ({
+    api: { grouped: true },
+  })
 
   it('accumulates single module API on useQueryState', () => {
     const q = useQueryState('q').use(dualMode())
@@ -43,8 +49,12 @@ describe('single-state module composition', () => {
 
   it('rejects queryState projections bound to the grouped schema', () => {
     const boundToGroupedSchema = {
-      states: () => ({ api: { grouped: true } }),
-      state: (_core: QueryCore<typeof schema>, key: keyof typeof schema & string) => ({ api: { key } }),
+      states: () => ({
+        api: { grouped: true },
+      }),
+      state: (_core: QueryCore<typeof schema>, key: keyof typeof schema & string) => ({
+        api: { key },
+      }),
     }
 
     expectTypeOf(boundToGroupedSchema).not.toExtend<Parameters<typeof defineQueryModule>[0]>()
@@ -65,7 +75,9 @@ describe('single-state module composition', () => {
 
   it('supports single-only modules and rejects them on useQueryStates', () => {
     const singleOnly = defineQueryModule({
-      state: (_core, key) => ({ api: { single: true, key } }),
+      state: (_core, key) => ({
+        api: { single: true, key },
+      }),
     })
 
     const q = useQueryState('q').use(singleOnly())
@@ -93,25 +105,39 @@ describe('captured read facets', () => {
   const withF = defineQueryModule({
     states: core => ({
       api: {},
-      pipeline: [core.pipeline.define('read', values => ({ ...values, n: undefined }), {
-        projection: 'resolved',
-        presence: { optional: [['n']] },
-      })],
+      pipeline: [
+        core.pipeline.define('read', values => ({ ...values, n: undefined }), {
+          projection: 'resolved',
+          presence: {
+            optional: [
+              ['n'],
+            ],
+          },
+        }),
+      ],
     }),
   })
   const withC = defineQueryModule({
     states: core => ({
       api: {},
-      pipeline: [core.pipeline.define('read', values => values, { projection: 'resolved' })],
+      pipeline: [
+        core.pipeline.define('read', values => values, { projection: 'resolved' }),
+      ],
     }),
   })
   const withG = defineQueryModule({
     states: core => ({
       api: {},
-      pipeline: [core.pipeline.define('read', values => ({ ...values, n: values.n ?? 0 }), {
-        projection: 'resolved',
-        presence: { required: [['n']] },
-      })],
+      pipeline: [
+        core.pipeline.define('read', values => ({ ...values, n: values.n ?? 0 }), {
+          projection: 'resolved',
+          presence: {
+            required: [
+              ['n'],
+            ],
+          },
+        }),
+      ],
     }),
   })
 
@@ -147,7 +173,9 @@ describe('captured read facets', () => {
 
   it('retains the module APIs next to the reconstructed read', () => {
     const withApi = defineQueryModule({
-      states: () => ({ api: { tag: 'x' as const } }),
+      states: () => ({
+        api: { tag: 'x' as const },
+      }),
     })
     const query = useQueryStates(effectSchema).use(withG()).use(withApi()).use(withF())
 
@@ -178,10 +206,16 @@ describe('captured read facets', () => {
     const withValueG = defineQueryModule({
       state: core => ({
         api: {},
-        pipeline: [core.pipeline.define('read', values => ({ ...values, value: values.value ?? 0 }), {
-          projection: 'resolved',
-          presence: { required: [['value']] },
-        })],
+        pipeline: [
+          core.pipeline.define('read', values => ({ ...values, value: values.value ?? 0 }), {
+            projection: 'resolved',
+            presence: {
+              required: [
+                ['value'],
+              ],
+            },
+          }),
+        ],
       }),
     })
     const bare = useQueryState('n', codecs.integer)
@@ -195,21 +229,33 @@ describe('captured read facets', () => {
     const postF = defineQueryModule({
       states: core => ({
         api: {},
-        pipeline: [core.pipeline.define('read', values => ({ ...values, n: undefined }), {
-          projection: 'resolved',
-          presence: { optional: [['n']] },
-          enforce: 'post',
-        })],
+        pipeline: [
+          core.pipeline.define('read', values => ({ ...values, n: undefined }), {
+            projection: 'resolved',
+            presence: {
+              optional: [
+                ['n'],
+              ],
+            },
+            enforce: 'post',
+          }),
+        ],
       }),
     })
     const postG = defineQueryModule({
       states: core => ({
         api: {},
-        pipeline: [core.pipeline.define('read', values => ({ ...values, n: values.n ?? 0 }), {
-          projection: 'resolved',
-          presence: { required: [['n']] },
-          enforce: 'post',
-        })],
+        pipeline: [
+          core.pipeline.define('read', values => ({ ...values, n: values.n ?? 0 }), {
+            projection: 'resolved',
+            presence: {
+              required: [
+                ['n'],
+              ],
+            },
+            enforce: 'post',
+          }),
+        ],
       }),
     })
     const omittingLast = useQueryStates(effectSchema).use(postF()).use(withG())
@@ -223,11 +269,18 @@ describe('captured read facets', () => {
     const query = useQueryStates(effectSchema).use((core) => {
       const omit = core.pipeline.define('read', values => ({ ...values, m: undefined }), {
         projection: 'resolved',
-        presence: { optional: [['m']] },
+        presence: {
+          optional: [
+            ['m'],
+          ],
+        },
       })
       const pipeline = [omit]
 
-      return { api: { tag: 'filtered' as const }, pipeline }
+      return {
+        api: { tag: 'filtered' as const },
+        pipeline,
+      }
     })
 
     expectTypeOf(query.values.m).toEqualTypeOf<number | undefined>()
@@ -238,11 +291,17 @@ describe('captured read facets', () => {
   it('captures an inline descriptor with an unknown band', () => {
     const query = useQueryStates(effectSchema).use(core => ({
       api: {},
-      pipeline: [core.pipeline.define('read', values => ({ ...values, m: undefined }), {
-        projection: 'resolved',
-        enforce,
-        presence: { optional: [['m']] },
-      })],
+      pipeline: [
+        core.pipeline.define('read', values => ({ ...values, m: undefined }), {
+          projection: 'resolved',
+          enforce,
+          presence: {
+            optional: [
+              ['m'],
+            ],
+          },
+        }),
+      ],
     }))
 
     expectTypeOf(query.values.m).toEqualTypeOf<number | undefined>()
@@ -255,22 +314,35 @@ describe('captured read facets', () => {
         const descriptor = core.pipeline.define('read', values => ({ ...values, m: undefined }), {
           projection: 'resolved',
           enforce,
-          presence: { optional: [['m']] },
+          presence: {
+            optional: [
+              ['m'],
+            ],
+          },
         })
         const pipeline = [descriptor]
 
-        return { api: { tag: 'filtered' as const }, pipeline }
+        return {
+          api: { tag: 'filtered' as const },
+          pipeline,
+        }
       },
     })
     const stored = withOmission()
     const omitted = useQueryStates(effectSchema).use(stored)
     const recovered = omitted.use(core => ({
       api: {},
-      pipeline: [core.pipeline.define('read', values => ({ ...values, m: values.m ?? 0 }), {
-        projection: 'resolved',
-        enforce: 'post',
-        presence: { required: [['m']] },
-      })],
+      pipeline: [
+        core.pipeline.define('read', values => ({ ...values, m: values.m ?? 0 }), {
+          projection: 'resolved',
+          enforce: 'post',
+          presence: {
+            required: [
+              ['m'],
+            ],
+          },
+        }),
+      ],
     }))
 
     expectTypeOf(omitted.values.m).toEqualTypeOf<number | undefined>()
@@ -282,13 +354,20 @@ describe('captured read facets', () => {
 
   it('preserves nested and atomic contracts through a grouped descriptor array', () => {
     const nestedSchema = {
-      record: queryParam.object({ a: codecs.integer.withDefault(1), b: codecs.string.withDefault('b') }),
+      record: queryParam.object({
+        a: codecs.integer.withDefault(1),
+        b: codecs.string.withDefault('b'),
+      }),
       payload: codecs.json<{ items: number[] }>(),
     }
     const query = useQueryStates(nestedSchema).use((core) => {
       const descriptor = core.pipeline.define('read', values => values, {
         projection: 'resolved',
-        presence: { optional: [['record', 'a']] },
+        presence: {
+          optional: [
+            ['record', 'a'],
+          ],
+        },
       })
       const pipeline = [descriptor]
 
@@ -306,21 +385,34 @@ describe('captured read facets', () => {
         const descriptor = core.pipeline.define('read', () => ({}), {
           projection: 'resolved',
           enforce,
-          presence: { optional: [['value']] },
+          presence: {
+            optional: [
+              ['value'],
+            ],
+          },
         })
         const pipeline = [descriptor]
 
-        return { api: { tag: 'filtered' as const }, pipeline }
+        return {
+          api: { tag: 'filtered' as const },
+          pipeline,
+        }
       },
     })
     const withGuarantee = defineQueryModule({
       state: core => ({
         api: {},
-        pipeline: [core.pipeline.define('read', values => ({ ...values, value: values.value ?? 0 }), {
-          projection: 'resolved',
-          enforce: 'post',
-          presence: { required: [['value']] },
-        })],
+        pipeline: [
+          core.pipeline.define('read', values => ({ ...values, value: values.value ?? 0 }), {
+            projection: 'resolved',
+            enforce: 'post',
+            presence: {
+              required: [
+                ['value'],
+              ],
+            },
+          }),
+        ],
       }),
     })
     const stored = withOmission()
@@ -338,19 +430,23 @@ describe('captured read facets', () => {
     const withMaybeG = defineQueryModule({
       states: core => ({
         api: {},
-        pipeline: [core.pipeline.define('read', values => ({ ...values, n: values.n ?? 0 }), {
-          projection: 'resolved',
-          presence: { required: requiredMaybeEmpty },
-        })],
+        pipeline: [
+          core.pipeline.define('read', values => ({ ...values, n: values.n ?? 0 }), {
+            projection: 'resolved',
+            presence: { required: requiredMaybeEmpty },
+          }),
+        ],
       }),
     })
     const withEitherG = defineQueryModule({
       states: core => ({
         api: {},
-        pipeline: [core.pipeline.define('read', values => ({ ...values, n: values.n ?? 0 }), {
-          projection: 'resolved',
-          presence: { required: requiredEither },
-        })],
+        pipeline: [
+          core.pipeline.define('read', values => ({ ...values, n: values.n ?? 0 }), {
+            projection: 'resolved',
+            presence: { required: requiredEither },
+          }),
+        ],
       }),
     })
     const maybe = useQueryStates(effectSchema).use(withMaybeG())
@@ -365,9 +461,29 @@ describe('captured read facets', () => {
       states: core => ({
         api: {},
         pipeline: [
-          core.pipeline.define('read', values => ({ ...values, n: values.n ?? 0 }), { projection: 'explicit', presence: { required: [['n']] } }),
-          core.pipeline.define('read', values => ({ ...values, n: values.n ?? 0 }), { projection: 'defaults', presence: { required: [['n']] } }),
-          core.pipeline.define('write', values => ({ ...values, n: values.n ?? 0 }), { presence: { required: [['n']] } }),
+          core.pipeline.define('read', values => ({ ...values, n: values.n ?? 0 }), {
+            projection: 'explicit',
+            presence: {
+              required: [
+                ['n'],
+              ],
+            },
+          }),
+          core.pipeline.define('read', values => ({ ...values, n: values.n ?? 0 }), {
+            projection: 'defaults',
+            presence: {
+              required: [
+                ['n'],
+              ],
+            },
+          }),
+          core.pipeline.define('write', values => ({ ...values, n: values.n ?? 0 }), {
+            presence: {
+              required: [
+                ['n'],
+              ],
+            },
+          }),
         ],
       }),
     })
@@ -397,10 +513,16 @@ describe('captured read facets', () => {
     const withAnnotatedG = defineQueryModule({
       states: (core: QueryCore<typeof annotatedSchema>) => ({
         api: {},
-        pipeline: [core.pipeline.define('read', values => ({ ...values, n: values.n ?? 0 }), {
-          projection: 'resolved',
-          presence: { required: [['n']] },
-        })],
+        pipeline: [
+          core.pipeline.define('read', values => ({ ...values, n: values.n ?? 0 }), {
+            projection: 'resolved',
+            presence: {
+              required: [
+                ['n'],
+              ],
+            },
+          }),
+        ],
       }),
     })
     const query = useQueryStates(annotatedSchema).use(withAnnotatedG())

@@ -25,7 +25,13 @@ describe('withContext', () => {
     const tab = ref<'products' | 'orders'>('products')
     const q = build(() =>
       useQueryStates(schema).use(
-        withContext({ active: tab, preserve: ['q'], only: { category: ['products'] } }),
+        withContext({
+          active: tab,
+          preserve: ['q'],
+          only: {
+            category: ['products'],
+          },
+        }),
       ),
     )
 
@@ -60,7 +66,13 @@ describe('withContext', () => {
     const tab = ref<'products' | 'orders'>('products')
     const q = build(() =>
       useQueryStates(schema).use(
-        withContext(schema, { active: tab, preserve: ['q'], only: { category: ['products'] } }),
+        withContext(schema, {
+          active: tab,
+          preserve: ['q'],
+          only: {
+            category: ['products'],
+          },
+        }),
       ),
     )
 
@@ -72,7 +84,11 @@ describe('withContext', () => {
     const tab = ref<'products' | 'orders'>('products')
     const category = build(() =>
       useQueryState('category', codecs.literal(['cpu', 'gpu'] as const)).use(
-        withContext({ active: tab, preserve: true, only: ['products'] }),
+        withContext({
+          active: tab,
+          preserve: true,
+          only: ['products'],
+        }),
       ),
     )
 
@@ -110,7 +126,9 @@ describe('withContext', () => {
     q.switchTo('orders')
 
     expect(q.value).toBe('foo')
-    expect(switches).toEqual([{ target: 'orders', query: {} }])
+    expect(switches).toEqual([
+      { target: 'orders', query: {} },
+    ])
   })
 })
 
@@ -125,7 +143,10 @@ describe('withContext buildContextQuery', () => {
     const tab = ref<'products' | 'orders'>('products')
     const q = build(() =>
       useQueryStates(schema).use(
-        withContext({ active: tab, preserve: ['q', 'page'] }),
+        withContext({
+          active: tab,
+          preserve: ['q', 'page'],
+        }),
       ),
     )
 
@@ -139,7 +160,10 @@ describe('withContext buildContextQuery', () => {
     const tab = ref<'products' | 'orders'>('products')
     const q = build(() =>
       useQueryStates(schema, { clearOnDefault: false }).use(
-        withContext({ active: tab, preserve: ['q', 'page'] }),
+        withContext({
+          active: tab,
+          preserve: ['q', 'page'],
+        }),
       ),
     )
 
@@ -152,8 +176,13 @@ describe('withContext buildContextQuery', () => {
     const { query, build } = setup({ page: '1' })
     const active = ref<'products' | 'orders'>('products')
     const q = build(() =>
-      useQueryStates({ page: schema.page.keepOnDefault() }, { clearOnDefault: true }).use(
-        withContext({ active, preserve: ['page'] }),
+      useQueryStates({
+        page: schema.page.keepOnDefault(),
+      }, { clearOnDefault: true }).use(
+        withContext({
+          active,
+          preserve: ['page'],
+        }),
       ),
     )
 
@@ -168,7 +197,10 @@ describe('withContext buildContextQuery', () => {
     const absent = setup({ q: 'foo' })
     const qa = absent.build(() =>
       useQueryStates(schema, { clearOnDefault: false }).use(
-        withContext({ active: tab, preserve: ['q', 'page'] }),
+        withContext({
+          active: tab,
+          preserve: ['q', 'page'],
+        }),
       ),
     )
     expect(qa.buildContextQuery(absent.query.value, 'orders')).toEqual({ q: 'foo' })
@@ -177,7 +209,10 @@ describe('withContext buildContextQuery', () => {
     const invalid = setup({ q: 'foo', page: 'bad' })
     const qi = invalid.build(() =>
       useQueryStates(schema, { clearOnDefault: false }).use(
-        withContext({ active: tab, preserve: ['q', 'page'] }),
+        withContext({
+          active: tab,
+          preserve: ['q', 'page'],
+        }),
       ),
     )
     expect(qi.buildContextQuery(invalid.query.value, 'orders')).toEqual({ q: 'foo' })
@@ -190,13 +225,20 @@ describe('withContext buildContextQuery', () => {
         b: queryParam('b', codecs.integer),
       }),
     }
-    const { query, build } = setup({ record: { b: '10' } })
+    const { query, build } = setup({
+      record: { b: '10' },
+    })
     const tab = ref<'products' | 'orders'>('products')
     const q = build(() =>
-      useQueryStates(nestedSchema).use(withContext({ active: tab, preserve: ['record'] })),
+      useQueryStates(nestedSchema).use(withContext({
+        active: tab,
+        preserve: ['record'],
+      })),
     )
 
-    expect(q.buildContextQuery(query.value, 'orders')).toEqual({ record: { b: '10' } })
+    expect(q.buildContextQuery(query.value, 'orders')).toEqual({
+      record: { b: '10' },
+    })
   })
 
   it('drops a preserved field that is invalid in the target context', () => {
@@ -208,7 +250,13 @@ describe('withContext buildContextQuery', () => {
     const tab = ref<'products' | 'orders'>('products')
     const q = build(() =>
       useQueryStates(ctxSchema).use(
-        withContext({ active: tab, preserve: ['q', 'category'], only: { category: ['products'] } }),
+        withContext({
+          active: tab,
+          preserve: ['q', 'category'],
+          only: {
+            category: ['products'],
+          },
+        }),
       ),
     )
 
@@ -239,7 +287,12 @@ describe('withContext switchTo', () => {
 
     q.switchTo('orders')
 
-    expect(switches).toEqual([{ target: 'orders', query: { q: 'foo' } }])
+    expect(switches).toEqual([
+      {
+        target: 'orders',
+        query: { q: 'foo' },
+      },
+    ])
   })
 
   it('forwards per-call navigate options', () => {
@@ -293,8 +346,17 @@ describe('withContext validity and preservation', () => {
     it('is omitted from the target query and reads undefined despite its static default (grouped)', async () => {
       const { query, build, tab, targets, navigate } = context()
       query.value = { page: '3' }
-      const q = build(() => useQueryStates({ page: queryParam('page', codecs.integer.withDefault(1)) }).use(
-        withContext({ active: tab, preserve: ['page'], only: { page: ['products'] }, navigate }),
+      const q = build(() => useQueryStates({
+        page: queryParam('page', codecs.integer.withDefault(1)),
+      }).use(
+        withContext({
+          active: tab,
+          preserve: ['page'],
+          only: {
+            page: ['products'],
+          },
+          navigate,
+        }),
       ))
 
       expect(q.values.page).toBe(3)
@@ -312,7 +374,12 @@ describe('withContext validity and preservation', () => {
       const { query, build, tab, targets, navigate } = context()
       query.value = { page: '3' }
       const q = build(() => useQueryState('page', codecs.integer.withDefault(1)).use(
-        withContext({ active: tab, preserve: true, only: ['products'], navigate }),
+        withContext({
+          active: tab,
+          preserve: true,
+          only: ['products'],
+          navigate,
+        }),
       ))
 
       expect(q.value).toBe(3)
@@ -330,7 +397,9 @@ describe('withContext validity and preservation', () => {
     it('is omitted from the target query and reads its static default (grouped)', async () => {
       const { query, build, tab, targets, navigate } = context()
       query.value = { label: 'explicit-value' }
-      const q = build(() => useQueryStates({ label: queryParam('label', codecs.string.withDefault('fallback')) }).use(
+      const q = build(() => useQueryStates({
+        label: queryParam('label', codecs.string.withDefault('fallback')),
+      }).use(
         withContext({ active: tab, navigate }),
       ))
 
@@ -364,15 +433,23 @@ describe('withContext validity and preservation', () => {
     it('retains its explicit value in the target query and read (grouped)', async () => {
       const { query, build, tab, targets, navigate } = context()
       query.value = { label: 'initial' }
-      const q = build(() => useQueryStates({ label: queryParam('label', codecs.string.withDefault('')) }).use(
-        withContext({ active: tab, preserve: ['label'], navigate }),
+      const q = build(() => useQueryStates({
+        label: queryParam('label', codecs.string.withDefault('')),
+      }).use(
+        withContext({
+          active: tab,
+          preserve: ['label'],
+          navigate,
+        }),
       ))
 
       q.switchTo('orders')
       await nextTick()
       await flush()
 
-      expect(targets).toEqual([{ label: 'initial' }])
+      expect(targets).toEqual([
+        { label: 'initial' },
+      ])
       expect(q.values.label).toBe('initial')
     })
 
@@ -387,7 +464,9 @@ describe('withContext validity and preservation', () => {
       await nextTick()
       await flush()
 
-      expect(targets).toEqual([{ label: 'initial' }])
+      expect(targets).toEqual([
+        { label: 'initial' },
+      ])
       expect(q.value).toBe('initial')
     })
   })
@@ -400,7 +479,12 @@ describe('withContext reads through every lens', () => {
     const grouped = build(() => useQueryStates({
       page: queryParam('page', codecs.integer.withDefault(1)),
       label: queryParam('label', codecs.string.withDefault('')),
-    }).use(withContext({ active: tab, only: { page: ['products'] } })))
+    }).use(withContext({
+      active: tab,
+      only: {
+        page: ['products'],
+      },
+    })))
     const refs = toQueryRefs(grouped)
     const whole = toQueryRef(grouped)
 
@@ -422,7 +506,10 @@ describe('withContext reads through every lens', () => {
   it('reads a context-filtered single param as absent', async () => {
     const { build } = setup({ page: '3' })
     const tab = ref<'products' | 'orders'>('products')
-    const page = build(() => useQueryState('page', codecs.integer.withDefault(1)).use(withContext({ active: tab, only: ['products'] })))
+    const page = build(() => useQueryState('page', codecs.integer.withDefault(1)).use(withContext({
+      active: tab,
+      only: ['products'],
+    })))
 
     expect(page.value).toBe(3)
 

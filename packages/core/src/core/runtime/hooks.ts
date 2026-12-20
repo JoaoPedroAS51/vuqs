@@ -54,7 +54,9 @@ export function createQueryHooks(channel: DebugChannelHandle): QueryHookBus {
     }
 
     handlers.add(handler as HookHandler)
-    emitDebug(channel, 'hooks:subscribe', { event: String(event) })
+    emitDebug(channel, 'hooks:subscribe', {
+      event: String(event),
+    })
 
     return () => {
       registry.get(event)?.delete(handler as HookHandler)
@@ -63,7 +65,10 @@ export function createQueryHooks(channel: DebugChannelHandle): QueryHookBus {
 
   const emit = <Event extends keyof QueryHooks>(event: Event, ...args: HookArgs<Event>): void => {
     if (isDebugArmed(channel)) {
-      emitDebug(channel, 'hooks:emit', { event: String(event), args: [...args] })
+      emitDebug(channel, 'hooks:emit', {
+        event: String(event),
+        args: [...args],
+      })
     }
     const handlers = registry.get(event)
 

@@ -79,7 +79,9 @@ export function createTransformedQueryParam<TOutput>(
       return input.write(transformer.write(value))
     },
     eq: transformer.eq ?? ((a, b) => inputEq(transformer.write(a), transformer.write(b))),
-    defaultValue: derived === undefined ? undefined : transformer.read(derived),
+    defaultValue: derived === undefined
+      ? undefined
+      : transformer.read(derived),
     clearOnDefault: input.clearOnDefault,
   })
 }

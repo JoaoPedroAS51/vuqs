@@ -121,13 +121,23 @@ describe('toQueryRef explicit partial composed writes', () => {
   })
 
   it('replaces the whole state from an explicit partial map', async () => {
-    const { query, build } = setup({ record: { a: '7' }, other: 'keep' })
+    const { query, build } = setup({
+      record: { a: '7' },
+      other: 'keep',
+    })
     const ref = build(() => toQueryRef(useQueryStates({ record })))
 
-    ref.value = { record: { b: 10 } }
+    ref.value = {
+      record: { b: 10 },
+    }
     await flush()
 
-    expect(query.value).toEqual({ record: { b: '10' }, other: 'keep' })
-    expect(ref.value).toEqual({ record: { a: 0, b: 10 } })
+    expect(query.value).toEqual({
+      record: { b: '10' },
+      other: 'keep',
+    })
+    expect(ref.value).toEqual({
+      record: { a: 0, b: 10 },
+    })
   })
 })

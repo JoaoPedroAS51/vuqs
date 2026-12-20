@@ -12,7 +12,12 @@ function pushAndScroll() {
 }
 
 function navigateFromApp() {
-  void router.push({ query: { ...route.query, page: String(page.value + 1) } })
+  void router.push({
+    query: {
+      ...route.query,
+      page: String(page.value + 1),
+    },
+  })
 }
 
 function replaceScrollBehavior() {

@@ -63,11 +63,15 @@ describe('toQueryRefs partial composed writes with runtime defaults', () => {
     refs.record.set({ b: 10 })
     await flush()
 
-    expect(test.query.value).toEqual({ record: { b: '10' } })
+    expect(test.query.value).toEqual({
+      record: { b: '10' },
+    })
     expect(q.explicitValues.record).toEqual({ b: 10 })
     expect(refs.record.value).toEqual({ a: 0, b: 10 })
 
-    q.setDefaults({ record: { a: 7 } })
+    q.setDefaults({
+      record: { a: 7 },
+    })
     expect(refs.record.value).toEqual({ a: 7, b: 10 })
     expect(q.explicitValues.record).toEqual({ b: 10 })
   })

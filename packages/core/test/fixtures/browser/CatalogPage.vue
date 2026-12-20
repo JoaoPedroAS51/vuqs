@@ -8,7 +8,10 @@ const filters = useTemplateRef('filters')
 
 function applyPreset() {
   search.value!.set('sale', { history: 'push' })
-  filters.value!.patch({ page: 3, tags: ['red', 'blue'] }, { history: 'push' })
+  filters.value!.patch({
+    page: 3,
+    tags: ['red', 'blue'],
+  }, { history: 'push' })
 }
 
 function clear() {

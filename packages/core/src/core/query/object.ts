@@ -96,7 +96,9 @@ function compactValue(value: ParsedQueryValue): ParsedQueryValue {
   if (isPlainObject(value)) {
     const compacted = compactQuery(value)
 
-    return Object.keys(compacted).length ? compacted : undefined
+    return Object.keys(compacted).length
+      ? compacted
+      : undefined
   }
 
   if (typeof value === 'string' && !value.trim()) {

@@ -6,7 +6,9 @@ const path = '/vue-router/storage'
 async function storedQuery(page: Page): Promise<unknown> {
   return page.evaluate(() => {
     const stored = localStorage.getItem('vuqs:e2e:filters')
-    return stored === null ? null : JSON.parse(stored).query
+    return stored === null
+      ? null
+      : JSON.parse(stored).query
   })
 }
 

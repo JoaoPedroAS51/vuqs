@@ -32,7 +32,13 @@ describe('withActiveParams grouped', () => {
   })
 
   it('keeps non-default values in schema order and handles falsy values', () => {
-    const { build } = setup({ archived: 'false', enabled: 'false', count: '0', q: 'phone', page: '1' })
+    const { build } = setup({
+      archived: 'false',
+      enabled: 'false',
+      count: '0',
+      q: 'phone',
+      page: '1',
+    })
     const q = build(() => useQueryStates({
       q: codecs.string,
       page: codecs.integer.withDefault(1),
@@ -69,7 +75,9 @@ describe('withActiveParams grouped', () => {
       q: codecs.string,
       category: codecs.string,
       page: codecs.integer.withDefault(1),
-    }).use(withActiveParams({ exclude: ['page'] })))
+    }).use(withActiveParams({
+      exclude: ['page'],
+    })))
 
     expect(q.activeKeys.value).toEqual(['q', 'category'])
     expect(q.activeCount.value).toBe(2)
@@ -120,7 +128,9 @@ describe('withActiveParams single', () => {
 describe('withActiveParams projected comparison', () => {
   it('compares the projected explicit value with the projected candidate', () => {
     const { build } = setup({ status: 'ALL' })
-    const q = build(() => useQueryStates({ status: codecs.string.withDefault('all') })
+    const q = build(() => useQueryStates({
+      status: codecs.string.withDefault('all'),
+    })
       .use((core) => {
         const upper = (values: { readonly status?: string }): { status?: string } => ({
           ...values,
@@ -143,13 +153,19 @@ describe('withActiveParams projected comparison', () => {
 
   it('treats an explicit value hidden by a projection as inactive', () => {
     const { build } = setup({ status: 'open' })
-    const q = build(() => useQueryStates({ status: codecs.string.withDefault('all') })
+    const q = build(() => useQueryStates({
+      status: codecs.string.withDefault('all'),
+    })
       .use(core => ({
         api: {},
         pipeline: [
           core.pipeline.define('read', ({ status: _status, ...rest }) => rest, {
             projection: 'explicit',
-            presence: { optional: [['status']] },
+            presence: {
+              optional: [
+                ['status'],
+              ],
+            },
           }),
         ],
       }))

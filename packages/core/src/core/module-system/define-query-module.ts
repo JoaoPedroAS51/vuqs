@@ -192,7 +192,9 @@ export function defineQueryModule(
 
       return packageQueryModule({
         name,
-        states: states ? (core: QueryCore<QueryStateSchema>) => states(core, options) : undefined,
+        states: states
+          ? (core: QueryCore<QueryStateSchema>) => states(core, options)
+          : undefined,
         state: state
           ? <TSchema extends QueryStateSchema>(core: QueryCore<TSchema>, key: keyof TSchema & string) => state(core, key, options)
           : undefined,
@@ -212,11 +214,15 @@ export function defineQueryModule(
 
     return packageQueryModule({
       name,
-      states: states ? (core: QueryCore<QueryStateSchema>) => states(core, options) : undefined,
+      states: states
+        ? (core: QueryCore<QueryStateSchema>) => states(core, options)
+        : undefined,
     })
   }
 
-  return Object.assign(factory, { definition: { states, state } })
+  return Object.assign(factory, {
+    definition: { states, state },
+  })
 }
 
 /**
@@ -231,7 +237,9 @@ export function packageQueryModule(
     state?: AnyQueryStateModule
   },
 ): QueryStatesModule<QueryStateSchema> | DefinedQueryStateModule {
-  const info = { [QUERY_MODULE_INFO]: { name: definition.name } }
+  const info = {
+    [QUERY_MODULE_INFO]: { name: definition.name },
+  }
 
   if (definition.states === undefined) {
     return {

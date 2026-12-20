@@ -102,7 +102,9 @@ describe('withRuntimeDefaults', () => {
       to: queryParam('to', codecs.string),
     }).transform({
       read(value) {
-        return value.from && value.to ? { from: value.from, to: value.to } : undefined
+        return value.from && value.to
+          ? { from: value.from, to: value.to }
+          : undefined
       },
       write: value => value,
     })
@@ -278,7 +280,9 @@ describe('withRuntimeDefaults bindings sharing a schema', () => {
     const first = test.build(() => useQueryStates({ record }).use(withRuntimeDefaults()))
     const second = test.build(() => useQueryStates({ record }).use(withRuntimeDefaults()))
 
-    first.setDefaults({ record: { a: 5 } })
+    first.setDefaults({
+      record: { a: 5 },
+    })
 
     expect(first.values.record).toEqual({ a: 5, b: 100 })
     expect(second.values.record).toEqual({ a: 0, b: 100 })
@@ -295,9 +299,15 @@ describe('withRuntimeDefaults source priority', () => {
     const earlier = ref<{ currency?: string }>({ currency: 'earlier' })
     const later = ref<{ currency?: string }>({ currency: 'later' })
     const q = build(() => useQueryStates(schema)
-      .use(() => ({ api: {}, defaults: [earlier] }))
+      .use(() => ({
+        api: {},
+        defaults: [earlier],
+      }))
       .use(withRuntimeDefaults())
-      .use(() => ({ api: {}, defaults: [later] })))
+      .use(() => ({
+        api: {},
+        defaults: [later],
+      })))
 
     q.setDefaults({ currency: 'runtime' })
     expect(q.values.currency).toBe('later')
@@ -314,7 +324,10 @@ describe('withRuntimeDefaults source priority', () => {
     const later = ref<{ currency?: string }>({})
     const q = build(() => useQueryStates(schema)
       .use(withRuntimeDefaults())
-      .use(() => ({ api: {}, defaults: [later] })))
+      .use(() => ({
+        api: {},
+        defaults: [later],
+      })))
 
     q.setDefaults({ currency: 'first' })
     q.clearDefaults()
@@ -330,7 +343,12 @@ describe('withRuntimeDefaults source priority', () => {
   it('keeps the slot of a single-param default', () => {
     const { build } = setup()
     const later = ref<{ value?: string }>({})
-    const withLater = defineQueryModule({ state: () => ({ api: {}, defaults: [later] }) })
+    const withLater = defineQueryModule({
+      state: () => ({
+        api: {},
+        defaults: [later],
+      }),
+    })
     const q = build(() => useQueryState('currency').use(withRuntimeDefaults()).use(withLater()))
 
     q.setDefault('first')

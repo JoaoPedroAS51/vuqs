@@ -24,8 +24,18 @@ const schema = {
 }
 
 const facades: Facade[] = [
-  { name: 'grouped', key: 'q', create: build => build(() => useQueryStates(schema)), read: query => query.values.q },
-  { name: 'single', key: 'value', create: build => build(() => useQueryState('q', codecs.string)), read: query => query.value },
+  {
+    name: 'grouped',
+    key: 'q',
+    create: build => build(() => useQueryStates(schema)),
+    read: query => query.values.q,
+  },
+  {
+    name: 'single',
+    key: 'value',
+    create: build => build(() => useQueryState('q', codecs.string)),
+    read: query => query.value,
+  },
 ]
 
 describe('installation guards', () => {
@@ -42,14 +52,18 @@ describe('installation guards', () => {
     const remove = vi.fn()
     const host = {
       createCore: () => ({}) as never,
-      pipeline: { validate: () => {} },
+      pipeline: {
+        validate: () => {},
+      },
       publish: vi.fn(),
       remove,
       scope: undefined,
       nextId: () => 1,
     }
 
-    expect(() => applyQueryStatesModule(Object.freeze({}), host, () => ({ api: { tag: 1 } }))).toThrow(TypeError)
+    expect(() => applyQueryStatesModule(Object.freeze({}), host, () => ({
+      api: { tag: 1 },
+    }))).toThrow(TypeError)
 
     expect(host.publish).not.toHaveBeenCalled()
     expect(remove).toHaveBeenCalledExactlyOnceWith(1)
@@ -59,7 +73,9 @@ describe('installation guards', () => {
     const remove = vi.fn()
     const host = {
       createCore: () => ({}) as never,
-      pipeline: { validate: () => {} },
+      pipeline: {
+        validate: () => {},
+      },
       publish: () => {
         throw new Error('observer failed')
       },
@@ -77,7 +93,9 @@ describe('installation guards', () => {
     expect(() => applyQueryStatesModule(target, host, () => {
       owned = getCurrentScope()
 
-      return { api: { tag: 1 } }
+      return {
+        api: { tag: 1 },
+      }
     })).toThrow('observer failed')
 
     // Published state is not rolled back; the armed cleanup still removes it with its scope.
@@ -95,10 +113,14 @@ describe('installation failure', () => {
     const q = build(() => {
       const query = useQueryStates(schema).use(core => ({
         api: { first: true },
-        pipeline: [core.pipeline.define('read', keep, { projection: 'resolved' })],
+        pipeline: [
+          core.pipeline.define('read', keep, { projection: 'resolved' }),
+        ],
       }))
 
-      expect(() => query.use(() => ({ api: { first: false } }))).toThrow(/module key "first"/)
+      expect(() => query.use(() => ({
+        api: { first: false },
+      }))).toThrow(/module key "first"/)
 
       return query
     })
@@ -119,7 +141,11 @@ describe('installation failure', () => {
       const query = useQueryStates(schema).use((core) => {
         core.hooks.on('context:change', retained)
 
-        return { api: { emit: () => core.hooks.emit('context:change', 'after-failure') } }
+        return {
+          api: {
+            emit: () => core.hooks.emit('context:change', 'after-failure'),
+          },
+        }
       })
 
       expect(() => query.use((core) => {
@@ -129,9 +155,15 @@ describe('installation failure', () => {
         })
 
         return {
-          api: { clear: () => {} },
-          defaults: [{ q: 'never' }],
-          pipeline: [core.pipeline.define('read', callback, { projection: 'resolved' })],
+          api: {
+            clear: () => {},
+          },
+          defaults: [
+            { q: 'never' },
+          ],
+          pipeline: [
+            core.pipeline.define('read', callback, { projection: 'resolved' }),
+          ],
         }
       })).toThrow(/module key "clear"/)
 
@@ -155,9 +187,15 @@ describe('installation failure', () => {
       watch(() => query.values.q, value => seen.push(value), { flush: 'sync' })
 
       expect(() => query.use(core => ({
-        api: { clear: () => {} },
-        defaults: [{ q: 'never' }],
-        pipeline: [core.pipeline.define('read', values => ({ ...values, q: 'never' }), { projection: 'resolved' })],
+        api: {
+          clear: () => {},
+        },
+        defaults: [
+          { q: 'never' },
+        ],
+        pipeline: [
+          core.pipeline.define('read', values => ({ ...values, q: 'never' }), { projection: 'resolved' }),
+        ],
       }))).toThrow(/module key "clear"/)
 
       return query
@@ -177,7 +215,11 @@ describe('installation failure', () => {
           disposed += 1
         })
 
-        return { api: { set: () => {} } }
+        return {
+          api: {
+            set: () => {},
+          },
+        }
       },
     })
     const q = run(() => useQueryState('q', codecs.string))
@@ -194,7 +236,9 @@ describe('installation publication', () => {
       const source = ref({ q: 'from-source' })
 
       return {
-        api: { lazy: () => core.state.values.value.q },
+        api: {
+          lazy: () => core.state.values.value.q,
+        },
         defaults: [source],
         pipeline: [
           core.pipeline.define('read', values => ({ ...values, q: `${values.q}!` }), { projection: 'resolved' }),
@@ -215,8 +259,12 @@ describe('installation publication', () => {
 
       return query.use(core => ({
         api: {},
-        defaults: [{ q: 'a' }],
-        pipeline: [core.pipeline.define('read', values => ({ ...values, q: `${values.q}!` }), { projection: 'resolved' })],
+        defaults: [
+          { q: 'a' },
+        ],
+        pipeline: [
+          core.pipeline.define('read', values => ({ ...values, q: `${values.q}!` }), { projection: 'resolved' }),
+        ],
       }))
     })
 
@@ -251,8 +299,22 @@ describe.each(facades)('complete installation lifecycle ($name)', (facade) => {
     const handler = vi.fn()
     const teardown = vi.fn()
     const keep = defineQueryModule({
-      states: core => ({ api: { emit: () => core.hooks.emit('context:change', 'x') }, defaults: [{ q: 'kept' }] }),
-      state: core => ({ api: { emit: () => core.hooks.emit('context:change', 'x') }, defaults: [{ value: 'kept' }] }),
+      states: core => ({
+        api: {
+          emit: () => core.hooks.emit('context:change', 'x'),
+        },
+        defaults: [
+          { q: 'kept' },
+        ],
+      }),
+      state: core => ({
+        api: {
+          emit: () => core.hooks.emit('context:change', 'x'),
+        },
+        defaults: [
+          { value: 'kept' },
+        ],
+      }),
     })
     const query = facade.create(build)
     query.use(keep())
@@ -268,8 +330,12 @@ describe.each(facades)('complete installation lifecycle ($name)', (facade) => {
             throw new Error('getter failed')
           },
         },
-        defaults: [{ [facade.key]: 'never' }],
-        pipeline: [core.pipeline.define('read', (values: any) => ({ ...values, [facade.key]: 'never' }), { projection: 'resolved' })],
+        defaults: [
+          { [facade.key]: 'never' },
+        ],
+        pipeline: [
+          core.pipeline.define('read', (values: any) => ({ ...values, [facade.key]: 'never' }), { projection: 'resolved' }),
+        ],
       }
     }
 
@@ -290,8 +356,14 @@ describe.each(facades)('complete installation lifecycle ($name)', (facade) => {
     const first = setup()
     const second = setup()
     const owner = defineQueryModule({
-      states: () => ({ api: {}, defaults: [shared] }),
-      state: () => ({ api: {}, defaults: [shared] }),
+      states: () => ({
+        api: {},
+        defaults: [shared],
+      }),
+      state: () => ({
+        api: {},
+        defaults: [shared],
+      }),
     })
     const cleaning = defineQueryModule({
       states: () => {
@@ -299,14 +371,20 @@ describe.each(facades)('complete installation lifecycle ($name)', (facade) => {
           shared.value = { [facade.key]: 'cleanup' }
         })
 
-        return { api: {}, defaults: [shared] }
+        return {
+          api: {},
+          defaults: [shared],
+        }
       },
       state: () => {
         onScopeDispose(() => {
           shared.value = { [facade.key]: 'cleanup' }
         })
 
-        return { api: {}, defaults: [shared] }
+        return {
+          api: {},
+          defaults: [shared],
+        }
       },
     })
     const a = facade.create(first.build)
@@ -366,8 +444,18 @@ describe.each(facades)('complete installation lifecycle ($name)', (facade) => {
     const { build } = setup()
     const query = facade.create(build)
     const second = defineQueryModule({
-      states: () => ({ api: { second: true }, defaults: [{ [facade.key]: 'second' }] }),
-      state: () => ({ api: { second: true }, defaults: [{ [facade.key]: 'second' }] }),
+      states: () => ({
+        api: { second: true },
+        defaults: [
+          { [facade.key]: 'second' },
+        ],
+      }),
+      state: () => ({
+        api: { second: true },
+        defaults: [
+          { [facade.key]: 'second' },
+        ],
+      }),
     })
     let installed = false
     observe(() => String(facade.read(query)), (value) => {
@@ -388,8 +476,18 @@ describe.each(facades)('complete installation lifecycle ($name)', (facade) => {
     const handler = vi.fn()
     const query = facade.create(build)
     const module = defineQueryModule({
-      states: core => ({ api: { late: () => core.hooks.on('context:change', handler), emit: () => core.hooks.emit('context:change', 'x') } }),
-      state: core => ({ api: { late: () => core.hooks.on('context:change', handler), emit: () => core.hooks.emit('context:change', 'x') } }),
+      states: core => ({
+        api: {
+          late: () => core.hooks.on('context:change', handler),
+          emit: () => core.hooks.emit('context:change', 'x'),
+        },
+      }),
+      state: core => ({
+        api: {
+          late: () => core.hooks.on('context:change', handler),
+          emit: () => core.hooks.emit('context:change', 'x'),
+        },
+      }),
     })
     query.use(module())
 
@@ -414,7 +512,10 @@ function observe<T>(read: () => T, onChange?: (value: T) => void): { seen: T[], 
   }, { flush: 'sync' }))
   onTestFinished(() => scope.stop())
 
-  return { seen, stop: () => scope.stop() }
+  return {
+    seen,
+    stop: () => scope.stop(),
+  }
 }
 
 // A module addressing `key`: it contributes a default, two read descriptors and the API `tag`.
@@ -428,7 +529,9 @@ function contributions(facade: Facade, hooks: { onSetup?: (core: QueryCore<any>)
 
     return {
       api: { tag: 1 },
-      defaults: [{ [key]: 'a' }],
+      defaults: [
+        { [key]: 'a' },
+      ],
       pipeline: [
         core.pipeline.define('read', (values: any) => ({ ...values, [key]: `${values[key]}!` }), { projection: 'resolved' }),
         core.pipeline.define('read', (values: any) => ({ ...values, [key]: `${values[key]}?` }), { projection: 'resolved' }),

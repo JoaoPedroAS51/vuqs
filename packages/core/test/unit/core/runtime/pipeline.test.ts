@@ -14,19 +14,39 @@ describe('pickBy / omitBy', () => {
     c: codecs.integer,
     secret: codecs.integer,
   })
-  const context = { stage: 'read' as const, projection: 'resolved' as const, schema, query: {} }
+  const context = {
+    stage: 'read' as const,
+    projection: 'resolved' as const,
+    schema,
+    query: {},
+  }
 
-  it.each([['a', 'b'], ['b', 'a']])('composes filters excluding %s then %s', (first, second) => {
+  it.each([
+    ['a', 'b'],
+    ['b', 'a'],
+  ])('composes filters excluding %s then %s', (first, second) => {
     const { pipeline, installations } = createPipelineFixture(schema)
-    installRead({ pipeline, installations }, pickBy(key => key !== first), { optional: [[first]] })
-    installRead({ pipeline, installations }, pickBy(key => key !== second), { optional: [[second]] })
+    installRead({ pipeline, installations }, pickBy(key => key !== first), {
+      optional: [
+        [first],
+      ],
+    })
+    installRead({ pipeline, installations }, pickBy(key => key !== second), {
+      optional: [
+        [second],
+      ],
+    })
 
     expect(pipeline.run('read', { a: 1, b: 2, c: 3 }, context)).toEqual({ c: 3 })
   })
 
   it('inverts the predicate with omitBy', () => {
     const { pipeline, installations } = createPipelineFixture(schema)
-    installRead({ pipeline, installations }, omitBy(key => key === 'secret'), { optional: [['secret']] })
+    installRead({ pipeline, installations }, omitBy(key => key === 'secret'), {
+      optional: [
+        ['secret'],
+      ],
+    })
 
     expect(pipeline.run('read', { a: 1, secret: 2 }, context)).toEqual({ a: 1 })
   })
@@ -57,7 +77,10 @@ describe('pipeline descriptors', () => {
     stage: 'write' as const,
     schema,
     query,
-    request: { mode: 'patch' as const, values: { value: 1 } },
+    request: {
+      mode: 'patch' as const,
+      values: { value: 1 },
+    },
   }
 
   const setup = () => {
@@ -70,7 +93,9 @@ describe('pipeline descriptors', () => {
       const descriptor = pipeline.define('read', callback as never, options as never)
       pipeline.validate(descriptor)
 
-      return installContributions({ installations }, { pipeline: [descriptor] }).remove
+      return installContributions({ installations }, {
+        pipeline: [descriptor],
+      }).remove
     }
 
     return { pipeline, installations, read }
@@ -115,14 +140,16 @@ describe('pipeline descriptors', () => {
     it('hands a write descriptor the original request without effective-option normalization', () => {
       const { pipeline, installations } = setup()
       installContributions({ installations }, {
-        pipeline: [pipeline.define('write', ((values: Values, context: any) => {
-          expect(context.stage).toBe('write')
-          expect(context.request).toBe(writeContext.request)
-          expect(Object.hasOwn(context.request, 'navigation')).toBe(false)
-          expect(Object.hasOwn(context.request, 'defaultPolicy')).toBe(false)
+        pipeline: [
+          pipeline.define('write', ((values: Values, context: any) => {
+            expect(context.stage).toBe('write')
+            expect(context.request).toBe(writeContext.request)
+            expect(Object.hasOwn(context.request, 'navigation')).toBe(false)
+            expect(Object.hasOwn(context.request, 'defaultPolicy')).toBe(false)
 
-          return values
-        }) as never)],
+            return values
+          }) as never),
+        ],
       })
 
       pipeline.run('write', { value: 2 }, writeContext)
@@ -138,7 +165,9 @@ describe('pipeline descriptors', () => {
 
     it('lets a callback return its input and keeps atomic references', () => {
       const { pipeline, read } = setup()
-      const payload = { items: [1] }
+      const payload = {
+        items: [1],
+      }
       read(values => values)
       read(values => ({ ...values, text: 'x' }))
       const input = { payload }
@@ -191,13 +220,31 @@ describe('pipeline descriptors', () => {
 
   describe('declaration validation', () => {
     it.each([
-      ['an unknown path', [['unknown']]],
-      ['an unknown child', [['record', 'zzz']]],
-      ['an atomic internal', [['payload', 'items']]],
+      [
+        'an unknown path',
+        [
+          ['unknown'],
+        ],
+      ],
+      [
+        'an unknown child',
+        [
+          ['record', 'zzz'],
+        ],
+      ],
+      [
+        'an atomic internal',
+        [
+          ['payload', 'items'],
+        ],
+      ],
     ])('rejects %s at installation', (_name, optional) => {
       const { read } = setup()
 
-      expect(() => read(values => values, { projection: 'resolved', presence: { optional } })).toThrow(/presence path/)
+      expect(() => read(values => values, {
+        projection: 'resolved',
+        presence: { optional },
+      })).toThrow(/presence path/)
     })
 
     it('rejects the same exact path as optional and required', () => {
@@ -205,7 +252,14 @@ describe('pipeline descriptors', () => {
 
       expect(() => read(values => values, {
         projection: 'resolved',
-        presence: { optional: [['record', 'a']], required: [['record', 'a']] },
+        presence: {
+          optional: [
+            ['record', 'a'],
+          ],
+          required: [
+            ['record', 'a'],
+          ],
+        },
       })).toThrow(/both optional and required/)
     })
 
@@ -214,7 +268,14 @@ describe('pipeline descriptors', () => {
 
       expect(() => read(values => values, {
         projection: 'resolved',
-        presence: { optional: [['record.a']], required: [['record', 'a']] },
+        presence: {
+          optional: [
+            ['record.a'],
+          ],
+          required: [
+            ['record', 'a'],
+          ],
+        },
       })).not.toThrow()
     })
 
@@ -222,7 +283,14 @@ describe('pipeline descriptors', () => {
       const { pipeline, read } = setup()
       const callback = vi.fn((values: Values) => values)
 
-      expect(() => read(callback, { projection: 'resolved', presence: { optional: [['unknown']] } })).toThrow()
+      expect(() => read(callback, {
+        projection: 'resolved',
+        presence: {
+          optional: [
+            ['unknown'],
+          ],
+        },
+      })).toThrow()
       pipeline.run('read', {}, readContext('resolved'))
 
       expect(callback).not.toHaveBeenCalled()
@@ -232,10 +300,21 @@ describe('pipeline descriptors', () => {
   describe('optional effects', () => {
     it('restores static guarantees between executions', () => {
       const { pipeline, read } = setup()
-      const introduce = () => ({ record: { b: 2 } })
-      const remove = read(introduce, { projection: 'resolved', presence: { optional: [['record', 'a']] } })
+      const introduce = () => ({
+        record: { b: 2 },
+      })
+      const remove = read(introduce, {
+        projection: 'resolved',
+        presence: {
+          optional: [
+            ['record', 'a'],
+          ],
+        },
+      })
 
-      expect(pipeline.run('read', {}, readContext('resolved'))).toEqual({ record: { b: 2 } })
+      expect(pipeline.run('read', {}, readContext('resolved'))).toEqual({
+        record: { b: 2 },
+      })
 
       remove()
       read(introduce)
@@ -246,8 +325,17 @@ describe('pipeline descriptors', () => {
     it('ignores presence effects from other projections and retains stage-relative diagnostic indices', () => {
       const { pipeline, read } = setup()
       const skipped = vi.fn((values: Values) => values)
-      read(skipped, { projection: 'defaults', presence: { optional: [['record', 'a']] } })
-      read(() => ({ record: { b: 2 } }))
+      read(skipped, {
+        projection: 'defaults',
+        presence: {
+          optional: [
+            ['record', 'a'],
+          ],
+        },
+      })
+      read(() => ({
+        record: { b: 2 },
+      }))
 
       expect(() => pipeline.run('read', {}, readContext('resolved'))).toThrow(/descriptor #2.*\["record","a"\]/)
       expect(skipped).not.toHaveBeenCalled()
@@ -255,29 +343,65 @@ describe('pipeline descriptors', () => {
 
     it('permits removing exactly the declared path', () => {
       const { pipeline, read } = setup()
-      read(({ record: _record, ...rest }) => rest, { projection: 'resolved', presence: { optional: [['record']] } })
+      read(({ record: _record, ...rest }) => rest, {
+        projection: 'resolved',
+        presence: {
+          optional: [
+            ['record'],
+          ],
+        },
+      })
 
-      expect(pipeline.run('read', { record: { a: 1, b: 2 }, text: 'x' }, readContext('resolved'))).toEqual({ text: 'x' })
+      expect(pipeline.run('read', {
+        record: { a: 1, b: 2 },
+        text: 'x',
+      }, readContext('resolved'))).toEqual({ text: 'x' })
     })
 
     it('distinguishes a parent permission from a child permission', () => {
       const parentOnly = setup()
-      parentOnly.read(values => ({ ...values, record: { b: 2 } }), { projection: 'resolved', presence: { optional: [['record']] } })
+      parentOnly.read(values => ({
+        ...values,
+        record: { b: 2 },
+      }), {
+        projection: 'resolved',
+        presence: {
+          optional: [
+            ['record'],
+          ],
+        },
+      })
       const childOnly = setup()
-      childOnly.read(({ record: _record, ...rest }) => rest, { projection: 'resolved', presence: { optional: [['record', 'a']] } })
+      childOnly.read(({ record: _record, ...rest }) => rest, {
+        projection: 'resolved',
+        presence: {
+          optional: [
+            ['record', 'a'],
+          ],
+        },
+      })
 
-      expect(() => parentOnly.pipeline.run('read', { record: { a: 1, b: 2 } }, readContext('resolved'))).toThrow(/\["record","a"\]/)
-      expect(() => childOnly.pipeline.run('read', { record: { a: 1, b: 2 } }, readContext('resolved'))).toThrow(/\["record"\]/)
+      expect(() => parentOnly.pipeline.run('read', {
+        record: { a: 1, b: 2 },
+      }, readContext('resolved'))).toThrow(/\["record","a"\]/)
+      expect(() => childOnly.pipeline.run('read', {
+        record: { a: 1, b: 2 },
+      }, readContext('resolved'))).toThrow(/\["record"\]/)
     })
 
     it('identifies the stage, projection and offending path before the next callback runs', () => {
       const { pipeline, read } = setup()
       const next = vi.fn((values: Values) => values)
       const observe = vi.fn()
-      read(values => ({ ...values, record: { b: 2 } }))
+      read(values => ({
+        ...values,
+        record: { b: 2 },
+      }))
       read(next)
 
-      expect(() => pipeline.run('read', { record: { a: 1, b: 2 } }, readContext('resolved'), observe)).toThrow(
+      expect(() => pipeline.run('read', {
+        record: { a: 1, b: 2 },
+      }, readContext('resolved'), observe)).toThrow(
         /read.*resolved.*\["record","a"\]/,
       )
       expect(next).not.toHaveBeenCalled()
@@ -286,17 +410,33 @@ describe('pipeline descriptors', () => {
 
     it('does not require a permission to preserve an absence it received', () => {
       const { pipeline, read } = setup()
-      read(({ record: _record, ...rest }) => rest, { projection: 'resolved', presence: { optional: [['record']] } })
+      read(({ record: _record, ...rest }) => rest, {
+        projection: 'resolved',
+        presence: {
+          optional: [
+            ['record'],
+          ],
+        },
+      })
       const second = vi.fn((values: Values) => values)
       read(second)
 
-      expect(pipeline.run('read', { record: { a: 1 } }, readContext('resolved'))).toEqual({})
+      expect(pipeline.run('read', {
+        record: { a: 1 },
+      }, readContext('resolved'))).toEqual({})
       expect(second).toHaveBeenCalledOnce()
     })
 
     it('does not borrow a permission an earlier descriptor declared', () => {
       const { pipeline, read } = setup()
-      read(values => values, { projection: 'resolved', presence: { optional: [['value']] } })
+      read(values => values, {
+        projection: 'resolved',
+        presence: {
+          optional: [
+            ['value'],
+          ],
+        },
+      })
       read(({ value: _value, ...rest }) => rest)
 
       expect(() => pipeline.run('read', { value: 1 }, readContext('resolved'))).toThrow(/\["value"\]/)
@@ -304,7 +444,11 @@ describe('pipeline descriptors', () => {
 
     it('treats a dropped touched value as absence and applies the same rule to write descriptors', () => {
       const { pipeline, installations } = setup()
-      installContributions({ installations }, { pipeline: [pipeline.define('write', (({ value: _value, ...rest }: Values) => rest) as never)] })
+      installContributions({ installations }, {
+        pipeline: [
+          pipeline.define('write', (({ value: _value, ...rest }: Values) => rest) as never),
+        ],
+      })
 
       expect(() => pipeline.run('write', { value: 1 }, writeContext)).toThrow(/write.*\["value"\]/)
     })
@@ -313,7 +457,14 @@ describe('pipeline descriptors', () => {
   describe('required effects', () => {
     it('does not retain requirements after a failed execution', () => {
       const { pipeline, read } = setup()
-      const remove = read(values => values, { projection: 'resolved', presence: { required: [['text']] } })
+      const remove = read(values => values, {
+        projection: 'resolved',
+        presence: {
+          required: [
+            ['text'],
+          ],
+        },
+      })
 
       expect(() => pipeline.run('read', {}, readContext('resolved'))).toThrow(/\["text"\]/)
 
@@ -325,51 +476,115 @@ describe('pipeline descriptors', () => {
 
     it('rejects an output that omits a required path and fills no default to repair it', () => {
       const { pipeline, read } = setup()
-      read(values => values, { projection: 'resolved', presence: { required: [['text']] } })
+      read(values => values, {
+        projection: 'resolved',
+        presence: {
+          required: [
+            ['text'],
+          ],
+        },
+      })
 
       expect(() => pipeline.run('read', {}, readContext('resolved'))).toThrow(/\["text"\]/)
     })
 
     it('treats a supported null as defined', () => {
       const { pipeline, read } = setup()
-      read(values => ({ ...values, nullable: null }), { projection: 'resolved', presence: { required: [['nullable']] } })
+      read(values => ({ ...values, nullable: null }), {
+        projection: 'resolved',
+        presence: {
+          required: [
+            ['nullable'],
+          ],
+        },
+      })
 
       expect(pipeline.run('read', {}, readContext('resolved'))).toEqual({ nullable: null })
     })
 
     it('requires a nested child only while its parent is defined', () => {
       const { pipeline, read } = setup()
-      read(values => values, { projection: 'resolved', presence: { required: [['record', 'b']] } })
+      read(values => values, {
+        projection: 'resolved',
+        presence: {
+          required: [
+            ['record', 'b'],
+          ],
+        },
+      })
 
       expect(pipeline.run('read', { text: 'x' }, readContext('resolved'))).toEqual({ text: 'x' })
-      expect(() => pipeline.run('read', { record: { a: 1 } }, readContext('resolved'))).toThrow(/\["record","b"\]/)
+      expect(() => pipeline.run('read', {
+        record: { a: 1 },
+      }, readContext('resolved'))).toThrow(/\["record","b"\]/)
     })
 
     it('rejects an introduced object that lacks a child the effective structure requires', () => {
       const { pipeline, read } = setup()
-      read(values => ({ ...values, record: { b: 2 } }))
+      read(values => ({
+        ...values,
+        record: { b: 2 },
+      }))
 
       expect(() => pipeline.run('read', {}, readContext('resolved'))).toThrow(/\["record","a"\]/)
     })
 
     it('lets an earlier optional child effect permit reintroduction, but not a later one', () => {
       const earlier = setup()
-      earlier.read(values => values, { projection: 'resolved', presence: { optional: [['record', 'a']] } })
-      earlier.read(values => ({ ...values, record: { b: 2 } }))
+      earlier.read(values => values, {
+        projection: 'resolved',
+        presence: {
+          optional: [
+            ['record', 'a'],
+          ],
+        },
+      })
+      earlier.read(values => ({
+        ...values,
+        record: { b: 2 },
+      }))
       const later = setup()
-      later.read(values => ({ ...values, record: { b: 2 } }))
-      later.read(values => values, { projection: 'resolved', presence: { optional: [['record', 'a']] } })
+      later.read(values => ({
+        ...values,
+        record: { b: 2 },
+      }))
+      later.read(values => values, {
+        projection: 'resolved',
+        presence: {
+          optional: [
+            ['record', 'a'],
+          ],
+        },
+      })
 
-      expect(earlier.pipeline.run('read', {}, readContext('resolved'))).toEqual({ record: { b: 2 } })
+      expect(earlier.pipeline.run('read', {}, readContext('resolved'))).toEqual({
+        record: { b: 2 },
+      })
       expect(() => later.pipeline.run('read', {}, readContext('resolved'))).toThrow(/\["record","a"\]/)
     })
 
     it('restores the obligation of an optional child with a later required effect', () => {
       const { pipeline, read } = setup()
-      read(values => values, { projection: 'resolved', presence: { optional: [['record', 'a']] } })
-      read(values => values, { projection: 'resolved', presence: { required: [['record', 'a']] } })
+      read(values => values, {
+        projection: 'resolved',
+        presence: {
+          optional: [
+            ['record', 'a'],
+          ],
+        },
+      })
+      read(values => values, {
+        projection: 'resolved',
+        presence: {
+          required: [
+            ['record', 'a'],
+          ],
+        },
+      })
 
-      expect(() => pipeline.run('read', { record: { b: 2 } }, readContext('resolved'))).toThrow(/\["record","a"\]/)
+      expect(() => pipeline.run('read', {
+        record: { b: 2 },
+      }, readContext('resolved'))).toThrow(/\["record","a"\]/)
     })
 
     it('rejects a composed value that is null', () => {
@@ -381,16 +596,29 @@ describe('pipeline descriptors', () => {
 
     it('does not enforce the resolved guarantees on the explicit projection', () => {
       const { pipeline, read } = setup()
-      read(values => ({ ...values, record: { b: 2 } }), { projection: 'explicit' })
+      read(values => ({
+        ...values,
+        record: { b: 2 },
+      }), { projection: 'explicit' })
 
-      expect(pipeline.run('read', {}, readContext('explicit'))).toEqual({ record: { b: 2 } })
+      expect(pipeline.run('read', {}, readContext('explicit'))).toEqual({
+        record: { b: 2 },
+      })
     })
   })
 })
 
 describe('installed registrations', () => {
-  const schema = defineQuerySchema({ value: queryParam('value', codecs.integer), text: queryParam('text', codecs.string) })
-  const context = { stage: 'read' as const, projection: 'resolved' as const, schema, query: {} }
+  const schema = defineQuerySchema({
+    value: queryParam('value', codecs.integer),
+    text: queryParam('text', codecs.string),
+  })
+  const context = {
+    stage: 'read' as const,
+    projection: 'resolved' as const,
+    schema,
+    query: {},
+  }
   type Values = Record<string, unknown>
 
   const append = (fixture: ReturnType<typeof createPipelineFixture<typeof schema>>, label: string, options: { enforce?: 'pre' | 'default' | 'post' } = {}) => {
@@ -402,16 +630,35 @@ describe('installed registrations', () => {
 
   it('orders registrations by band, then installation, then occurrence, across installations', () => {
     const fixture = createPipelineFixture(schema)
-    installContributions(fixture, { pipeline: [append(fixture, 'a'), append(fixture, 'b', { enforce: 'post' })] })
-    installContributions(fixture, { pipeline: [append(fixture, 'c', { enforce: 'pre' }), append(fixture, 'd')] })
+    installContributions(fixture, {
+      pipeline: [
+        append(fixture, 'a'),
+        append(fixture, 'b', { enforce: 'post' }),
+      ],
+    })
+    installContributions(fixture, {
+      pipeline: [
+        append(fixture, 'c', { enforce: 'pre' }),
+        append(fixture, 'd'),
+      ],
+    })
 
     expect(fixture.pipeline.run('read', {}, context)).toEqual({ text: 'cadb' })
   })
 
   it('runs an installation\'s registrations only while it is installed', () => {
     const fixture = createPipelineFixture(schema)
-    installContributions(fixture, { pipeline: [append(fixture, 'a')] })
-    const second = installContributions(fixture, { pipeline: [append(fixture, 'b'), append(fixture, 'c')] })
+    installContributions(fixture, {
+      pipeline: [
+        append(fixture, 'a'),
+      ],
+    })
+    const second = installContributions(fixture, {
+      pipeline: [
+        append(fixture, 'b'),
+        append(fixture, 'c'),
+      ],
+    })
 
     expect(fixture.pipeline.run('read', {}, context)).toEqual({ text: 'abc' })
 
@@ -425,8 +672,12 @@ describe('installed registrations', () => {
   it('keeps one descriptor installed twice as two registrations', () => {
     const fixture = createPipelineFixture(schema)
     const shared = append(fixture, 'x')
-    installContributions(fixture, { pipeline: [shared] })
-    const second = installContributions(fixture, { pipeline: [shared] })
+    installContributions(fixture, {
+      pipeline: [shared],
+    })
+    const second = installContributions(fixture, {
+      pipeline: [shared],
+    })
 
     expect(fixture.pipeline.run('read', {}, context)).toEqual({ text: 'xx' })
 
@@ -439,27 +690,49 @@ describe('installed registrations', () => {
     const runs: unknown[] = []
     const stop = watch(() => fixture.pipeline.run('read', {}, context), value => runs.push(value), { flush: 'sync' })
 
-    installContributions(fixture, { pipeline: [append(fixture, 'a'), append(fixture, 'b')] })
+    installContributions(fixture, {
+      pipeline: [
+        append(fixture, 'a'),
+        append(fixture, 'b'),
+      ],
+    })
     stop()
 
-    expect(runs).toEqual([{ text: 'ab' }])
+    expect(runs).toEqual([
+      { text: 'ab' },
+    ])
   })
 })
 
 describe('callback outputs', () => {
-  const schema = defineQuerySchema({ value: queryParam('value', codecs.integer) })
-  const context = { stage: 'read' as const, projection: 'resolved' as const, schema, query: {} }
+  const schema = defineQuerySchema({
+    value: queryParam('value', codecs.integer),
+  })
+  const context = {
+    stage: 'read' as const,
+    projection: 'resolved' as const,
+    schema,
+    query: {},
+  }
 
   it('rejects a callback that returns a value that is not a map', () => {
     const fixture = createPipelineFixture(schema)
-    installContributions(fixture, { pipeline: [fixture.pipeline.define('read', (() => 5) as never, { projection: 'resolved' } as never)] })
+    installContributions(fixture, {
+      pipeline: [
+        fixture.pipeline.define('read', (() => 5) as never, { projection: 'resolved' } as never),
+      ],
+    })
 
     expect(() => fixture.pipeline.run('read', { value: 1 }, context)).toThrow(/returned a value that is not a map/)
   })
 
   it('verifies a callback that receives no map as introducing every value it defines', () => {
     const fixture = createPipelineFixture(schema)
-    installContributions(fixture, { pipeline: [fixture.pipeline.define('read', (() => ({ value: 3 })) as never, { projection: 'resolved' } as never)] })
+    installContributions(fixture, {
+      pipeline: [
+        fixture.pipeline.define('read', (() => ({ value: 3 })) as never, { projection: 'resolved' } as never),
+      ],
+    })
 
     expect(fixture.pipeline.run('read', undefined as never, context)).toEqual({ value: 3 })
   })

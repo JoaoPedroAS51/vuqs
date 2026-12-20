@@ -18,7 +18,10 @@ describe('parse visibility', () => {
   it('warns once when a present value fails to decode', () => {
     const events = captureEvents()
 
-    const adapter = createTestingAdapter({ searchParams: { n: 'abc' }, hasMemory: true })
+    const adapter = createTestingAdapter({
+      searchParams: { n: 'abc' },
+      hasMemory: true,
+    })
     const navigate = vi.fn(adapter.navigate)
     const app = createApp({})
     installQueryAdapter(app, { query: adapter.query, navigate })
@@ -29,14 +32,20 @@ describe('parse visibility', () => {
 
     const parseMisses = events.filter(([code]) => code === 'engine:parse-miss')
     expect(parseMisses.length).toBeGreaterThan(0)
-    expect(parseMisses[0]).toEqual(['engine:parse-miss', expect.objectContaining({ path: 'n', raw: 'abc' })])
+    expect(parseMisses[0]).toEqual([
+      'engine:parse-miss',
+      expect.objectContaining({ path: 'n', raw: 'abc' }),
+    ])
   })
 
   it('deduplicates an invalid path across unrelated recomputes and resets after validity', () => {
     const events = captureEvents()
     const query = ref<ParsedQuery>({ n: 'bad', color: 'red' })
     const app = createApp({})
-    installQueryAdapter(app, { query, navigate: vi.fn<QueryStateNavigate>() })
+    installQueryAdapter(app, {
+      query,
+      navigate: vi.fn<QueryStateNavigate>(),
+    })
 
     const state = app.runWithContext(() => useQueryStates({ n: codecs.integer, color: codecs.string }))
 
@@ -55,7 +64,10 @@ describe('parse visibility', () => {
 
   it('reports an invalid path after observation attaches late', () => {
     const query = ref<ParsedQuery>({ n: 'bad', color: 'red' })
-    const adapter = { query, navigate: vi.fn<QueryStateNavigate>() }
+    const adapter = {
+      query,
+      navigate: vi.fn<QueryStateNavigate>(),
+    }
     const app = createApp({})
     installQueryAdapter(app, adapter)
 
@@ -75,7 +87,10 @@ describe('parse visibility', () => {
   it('reports the public path of an invalid prefixed param', () => {
     const events = captureEvents()
 
-    const adapter = createTestingAdapter({ searchParams: { 'filters.page': 'bad' }, hasMemory: true })
+    const adapter = createTestingAdapter({
+      searchParams: { 'filters.page': 'bad' },
+      hasMemory: true,
+    })
     const app = createApp({})
     installQueryAdapter(app, adapter)
 
@@ -94,16 +109,24 @@ describe('parse visibility', () => {
   it('attributes malformed JSON once through the binding engine', () => {
     const events = captureEvents()
 
-    const adapter = createTestingAdapter({ searchParams: { filters: '{bad' }, hasMemory: true })
+    const adapter = createTestingAdapter({
+      searchParams: { filters: '{bad' },
+      hasMemory: true,
+    })
     const app = createApp({})
     installQueryAdapter(app, adapter)
 
-    const { values } = app.runWithContext(() => useQueryStates({ filters: codecs.json() }))
+    const { values } = app.runWithContext(() => useQueryStates({
+      filters: codecs.json(),
+    }))
     void values.filters
     void values.filters
 
     expect(events.filter(([code]) => code === 'engine:parse-miss')).toEqual([
-      ['engine:parse-miss', expect.objectContaining({ path: 'filters', raw: '{bad' })],
+      [
+        'engine:parse-miss',
+        expect.objectContaining({ path: 'filters', raw: '{bad' }),
+      ],
     ])
   })
 })

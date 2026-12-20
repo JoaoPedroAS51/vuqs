@@ -128,10 +128,14 @@ export function pruneEmptyAncestors(target: ParsedQueryRaw, path: string): void 
  */
 export function collectLeafPaths(value: ParsedQueryValue, prefix = ''): string[] {
   if (!isPlainObject(value)) {
-    return prefix ? [prefix] : []
+    return prefix
+      ? [prefix]
+      : []
   }
 
   return Object.entries(value).flatMap(([key, child]) =>
-    collectLeafPaths(child, prefix ? `${prefix}.${key}` : key),
+    collectLeafPaths(child, prefix
+      ? `${prefix}.${key}`
+      : key),
   )
 }

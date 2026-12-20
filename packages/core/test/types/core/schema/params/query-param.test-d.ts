@@ -16,7 +16,9 @@ describe('queryParam inference', () => {
 
   it('preserves custom codec contracts through builders and codec shorthand', () => {
     const codec = createCodec<{ value: number }>({
-      parse: raw => typeof raw === 'number' ? { value: raw } : undefined,
+      parse: raw => typeof raw === 'number'
+        ? { value: raw }
+        : undefined,
       serialize: value => value.value,
     })
     const param = queryParam('built', codec)
@@ -180,8 +182,12 @@ describe('object contribution and gate types', () => {
   })
 
   it('accepts recursively partial static contributions through declared children', () => {
-    const outer = queryParam.object({ nested }).withDefault({ nested: { a: 20 } })
-    const prefixed = queryParam.object('p', outer).withDefault({ nested: { b: 5 } })
+    const outer = queryParam.object({ nested }).withDefault({
+      nested: { a: 20 },
+    })
+    const prefixed = queryParam.object('p', outer).withDefault({
+      nested: { b: 5 },
+    })
     const { values } = useQueryStates({ outer, prefixed })
 
     expectTypeOf(values.outer).toEqualTypeOf<{ nested: { a: number, b: number } }>()
@@ -194,12 +200,20 @@ describe('object contribution and gate types', () => {
       list: codecs.json<Array<{ a: number, b: number }>>(),
     })
 
-    // @ts-expect-error - a JSON child is atomic: `b` is required
-    atomic.withDefault({ payload: { a: 1 } })
-    // @ts-expect-error - array elements keep their required properties
-    atomic.withDefault({ list: [{ a: 1 }] })
-    // @ts-expect-error - a numeric child rejects text
-    queryParam.object({ nested }).withDefault({ nested: { a: 'x' } })
+    atomic.withDefault({
+      // @ts-expect-error - a JSON child is atomic: `b` is required
+      payload: { a: 1 },
+    })
+    atomic.withDefault({
+      list: [
+        // @ts-expect-error - array elements keep their required properties
+        { a: 1 },
+      ],
+    })
+    queryParam.object({ nested }).withDefault({
+      // @ts-expect-error - a numeric child rejects text
+      nested: { a: 'x' },
+    })
   })
 
   it('keeps contribution inference through the object modifiers', () => {
@@ -207,7 +221,9 @@ describe('object contribution and gate types', () => {
       .withEquality(() => true)
       .keepOnDefault()
       .withDefaultsWhenPresent()
-      .withDefault({ nested: { a: 1 } })
+      .withDefault({
+        nested: { a: 1 },
+      })
 
     expectTypeOf(modified.withDefault).parameter(0).toEqualTypeOf<{ nested?: { a?: number, b?: number } }>()
   })
@@ -231,9 +247,13 @@ describe('object contribution and gate types', () => {
   })
 
   it('permits an absent gated object with an own default in either modifier order', () => {
-    const own = queryParam.object({ a: queryParam('a', codecs.integer.withDefault(1)) }).withDefault({ a: 2 })
+    const own = queryParam.object({
+      a: queryParam('a', codecs.integer.withDefault(1)),
+    }).withDefault({ a: 2 })
     const gatedAfter = own.withDefaultsWhenPresent()
-    const gatedBefore = queryParam.object({ a: queryParam('a', codecs.integer.withDefault(1)) })
+    const gatedBefore = queryParam.object({
+      a: queryParam('a', codecs.integer.withDefault(1)),
+    })
       .withDefaultsWhenPresent()
       .withDefault({ a: 2 })
     const { values } = useQueryStates({ gatedAfter, gatedBefore })
@@ -243,7 +263,9 @@ describe('object contribution and gate types', () => {
   })
 
   it('does not grant a parent presence from gated children candidates', () => {
-    const gated = queryParam.object({ a: queryParam('a', codecs.integer.withDefault(1)) })
+    const gated = queryParam.object({
+      a: queryParam('a', codecs.integer.withDefault(1)),
+    })
       .withDefault({ a: 2 })
       .withDefaultsWhenPresent()
     const parent = queryParam.object({ gated })
@@ -254,8 +276,16 @@ describe('object contribution and gate types', () => {
 
   it('does not inherit a transform input guarantee, and an output default establishes one', () => {
     const rejecting = queryParam('n', codecs.integer.withDefault(1))
-      .transform<string>({ read: v => (v > 0 ? `#${v}` : undefined), write: v => Number(v.slice(1)) })
-    const { values } = useQueryStates({ rejecting, defaulted: rejecting.withDefault('#9') })
+      .transform<string>({
+        read: v => (v > 0
+          ? `#${v}`
+          : undefined),
+        write: v => Number(v.slice(1)),
+      })
+    const { values } = useQueryStates({
+      rejecting,
+      defaulted: rejecting.withDefault('#9'),
+    })
 
     expectTypeOf(values.rejecting).toEqualTypeOf<string | undefined>()
     expectTypeOf(values.defaulted).toEqualTypeOf<string>()

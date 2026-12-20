@@ -19,13 +19,17 @@ export function createNuxtMinimalRouterAdapter(options: {
     navigate: async (query, navigateOptions) => {
       const { path, hash } = router.currentRoute.value
       const location = { path, hash, query: query as typeof router.currentRoute.value.query }
-      await (navigateOptions.history === 'push' ? router.push(location) : router.replace(location))
+      await (navigateOptions.history === 'push'
+        ? router.push(location)
+        : router.replace(location))
 
       const { scroll = false } = navigateOptions
 
       if (scroll !== false && typeof window !== 'undefined') {
         await nextTick()
-        window.scrollTo(scroll === true ? { left: 0, top: 0 } : scroll)
+        window.scrollTo(scroll === true
+          ? { left: 0, top: 0 }
+          : scroll)
       }
     },
     defaultOptions,

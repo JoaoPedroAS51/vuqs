@@ -2,11 +2,21 @@ import { describe, expect, it } from 'vitest'
 import { reactive, ref } from 'vue'
 import { normalizeForHistory } from '../../../../src/core/diagnostics/normalize'
 
-const wideLimits = { maxDepth: 6, maxProps: 64, maxItems: 128, maxStringLength: 4096, maxNodes: 4096 }
+const wideLimits = {
+  maxDepth: 6,
+  maxProps: 64,
+  maxItems: 128,
+  maxStringLength: 4096,
+  maxNodes: 4096,
+}
 
 describe('normalizeForHistory', () => {
   it('drops functions and symbols', () => {
-    expect(normalizeForHistory({ fn: () => 1, sym: Symbol('s'), keep: 1 })).toEqual({ keep: 1 })
+    expect(normalizeForHistory({
+      fn: () => 1,
+      sym: Symbol('s'),
+      keep: 1,
+    })).toEqual({ keep: 1 })
   })
 
   it('reduces an Error to reportable fields', () => {
@@ -22,12 +32,24 @@ describe('normalizeForHistory', () => {
   })
 
   it('truncates long strings', () => {
-    const normalized = normalizeForHistory('x'.repeat(5000), { maxDepth: 6, maxProps: 64, maxItems: 128, maxStringLength: 10, maxNodes: 4096 }) as string
+    const normalized = normalizeForHistory('x'.repeat(5000), {
+      maxDepth: 6,
+      maxProps: 64,
+      maxItems: 128,
+      maxStringLength: 10,
+      maxNodes: 4096,
+    }) as string
     expect(normalized).toBe(`${'x'.repeat(10)}…`)
   })
 
   it('summarizes arrays past the item limit', () => {
-    const normalized = normalizeForHistory([1, 2, 3, 4], { maxDepth: 6, maxProps: 64, maxItems: 2, maxStringLength: 4096, maxNodes: 4096 }) as unknown[]
+    const normalized = normalizeForHistory([1, 2, 3, 4], {
+      maxDepth: 6,
+      maxProps: 64,
+      maxItems: 2,
+      maxStringLength: 4096,
+      maxNodes: 4096,
+    }) as unknown[]
     expect(normalized).toEqual([1, 2, '[+2 more]'])
   })
 })
@@ -46,14 +68,32 @@ describe('normalizeForHistory: value kinds', () => {
   })
 
   it('normalizes Map and Set', () => {
-    expect(normalizeForHistory(new Map([['a', 1]]))).toEqual({ '[Map]': [['a', 1]] })
-    expect(normalizeForHistory(new Set([1, 2]))).toEqual({ '[Set]': [1, 2] })
+    expect(normalizeForHistory(new Map([
+      ['a', 1],
+    ]))).toEqual({
+      '[Map]': [
+        ['a', 1],
+      ],
+    })
+    expect(normalizeForHistory(new Set([1, 2]))).toEqual({
+      '[Set]': [1, 2],
+    })
   })
 
   it('summarizes Map and Set past the item limit', () => {
     const limits = { ...wideLimits, maxItems: 1 }
-    expect(normalizeForHistory(new Map([['a', 1], ['b', 2]]), limits)).toEqual({ '[Map]': [['a', 1], '[+1 more]'] })
-    expect(normalizeForHistory(new Set([1, 2]), limits)).toEqual({ '[Set]': [1, '[+1 more]'] })
+    expect(normalizeForHistory(new Map([
+      ['a', 1],
+      ['b', 2],
+    ]), limits)).toEqual({
+      '[Map]': [
+        ['a', 1],
+        '[+1 more]',
+      ],
+    })
+    expect(normalizeForHistory(new Set([1, 2]), limits)).toEqual({
+      '[Set]': [1, '[+1 more]'],
+    })
   })
 
   it('summarizes past maxProps and maxDepth', () => {
@@ -62,7 +102,9 @@ describe('normalizeForHistory: value kinds', () => {
     expect(Object.keys(narrow)).toHaveLength(3)
     expect(narrow['…']).toBe('[truncated]')
 
-    const deep = normalizeForHistory({ a: { b: 1 } }, { ...wideLimits, maxDepth: 1 }) as { a: unknown }
+    const deep = normalizeForHistory({
+      a: { b: 1 },
+    }, { ...wideLimits, maxDepth: 1 }) as { a: unknown }
     expect(deep.a).toBe('[MaxDepth]')
   })
 
@@ -101,9 +143,12 @@ describe('normalizeForHistory: value kinds', () => {
 
   it('recovers from a throwing getter', () => {
     const object = {}
-    Object.defineProperty(object, 'boom', { enumerable: true, get() {
-      throw new Error('getter')
-    } })
+    Object.defineProperty(object, 'boom', {
+      enumerable: true,
+      get() {
+        throw new Error('getter')
+      },
+    })
 
     expect(normalizeForHistory(object)).toEqual({ boom: '[Unreadable]' })
   })

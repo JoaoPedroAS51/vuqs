@@ -103,7 +103,9 @@ class ConsoleProjection {
       && this.filtersByBinding()
       && this.isAggregateTerminal(event)
     const allowedProjection = !excluded
-      && (requiresBindingOrigin ? pendingTerminal : allowed || pendingTerminal)
+      && (requiresBindingOrigin
+        ? pendingTerminal
+        : allowed || pendingTerminal)
     if (!allowedProjection || !this.visibleInPreset(event)) {
       this.cleanupTerminal(event)
       return
@@ -158,7 +160,9 @@ class ConsoleProjection {
       : createDebugPreview({ ...event, data: rawDetails }, this.limits, this.options.redact)
 
     return {
-      details: this.options.payload === 'hidden' ? undefined : projected,
+      details: this.options.payload === 'hidden'
+        ? undefined
+        : projected,
       data: recordValue(projected, 'data'),
     }
   }
@@ -178,7 +182,13 @@ class ConsoleProjection {
     if (event.code === 'module:log' || event.code === 'module:warn') {
       const payload = projectedPayload(event, event.data, this.options, this.limits) as DebugEventMap['module:log'] | undefined
       const raw = event.data as DebugEventMap['module:log']
-      return [event.level === 'warn' ? 'warn' : 'log', `[vuqs ${raw.namespace}] ${raw.message}`, ...(payload?.values ?? [])]
+      return [
+        event.level === 'warn'
+          ? 'warn'
+          : 'log',
+        `[vuqs ${raw.namespace}] ${raw.message}`,
+        ...(payload?.values ?? []),
+      ]
     }
 
     const projection = this.projectEvent(event)
@@ -186,7 +196,9 @@ class ConsoleProjection {
     switch (event.code) {
       case 'engine:parse-miss': {
         const path = stringValue(projection.data, 'path')
-        const target = path === undefined ? 'a query parameter' : quoted(path)
+        const target = path === undefined
+          ? 'a query parameter'
+          : quoted(path)
         return this.withPayload(event, `[vuqs] Ignored an invalid URL value for ${target} because it could not be decoded.`, projection.details)
       }
       case 'adapter:commit': {
@@ -202,22 +214,30 @@ class ConsoleProjection {
         return this.withPayload(event, '[vuqs] Cleared the runtime defaults.', projection.details)
       case 'rd:reset': {
         const context = stringValue(projection.data, 'context')
-        const suffix = context === undefined ? 'changed.' : `changed to ${quoted(context)}.`
+        const suffix = context === undefined
+          ? 'changed.'
+          : `changed to ${quoted(context)}.`
         return this.withPayload(event, `[vuqs] Cleared the runtime defaults after the query context ${suffix}`, projection.details)
       }
       case 'ctx:change': {
         const context = stringValue(projection.data, 'context')
         const invalidPaths = stringList(projection.data, 'invalid')
-        const contextLabel = context === undefined ? '' : ` to ${quoted(context)}`
+        const contextLabel = context === undefined
+          ? ''
+          : ` to ${quoted(context)}`
         const invalid = invalidPaths.length === 0
           ? '.'
-          : `; ${formatDebugLabelList(invalidPaths, 3, (event.data as DebugEventMap['ctx:change']).invalid)} ${(event.data as DebugEventMap['ctx:change']).invalid.length === 1 ? 'is' : 'are'} no longer valid.`
+          : `; ${formatDebugLabelList(invalidPaths, 3, (event.data as DebugEventMap['ctx:change']).invalid)} ${(event.data as DebugEventMap['ctx:change']).invalid.length === 1
+            ? 'is'
+            : 'are'} no longer valid.`
         return this.withPayload(event, `[vuqs] Changed the query context${contextLabel}${invalid}`, projection.details)
       }
       case 'storage:restore': {
         const data = event.data as DebugEventMap['storage:restore']
         const key = stringValue(projection.data, 'key')
-        const storedState = key === undefined ? 'storage' : quoted(key)
+        const storedState = key === undefined
+          ? 'storage'
+          : quoted(key)
         const message = data.outcome === 'restored'
           ? `[vuqs] Applied saved query state from ${storedState}.`
           : `[vuqs] Kept the current URL instead of restoring ${storedState} because the URL already contains query state.`
@@ -260,7 +280,9 @@ class ConsoleProjection {
     for (const path of flush.paths) {
       const value = getPath(flush.query, path)
       Object.defineProperty(changes, path, {
-        value: value === undefined ? REMOVED : value,
+        value: value === undefined
+          ? REMOVED
+          : value,
         enumerable: true,
         writable: true,
         configurable: true,
@@ -302,8 +324,15 @@ class ConsoleProjection {
     const changes = flush.paths.map((path) => {
       const raw = getPath(flush.query, path)
       const visible = previewChanges !== undefined && Object.hasOwn(previewChanges, path)
-      const display = visible && showValues ? previewChanges[path] : undefined
-      return { path, visible, removed: raw === undefined, display }
+      const display = visible && showValues
+        ? previewChanges[path]
+        : undefined
+      return {
+        path,
+        visible,
+        removed: raw === undefined,
+        display,
+      }
     })
     const pushed = flush.options.history === 'push'
     const historySuffix = pushed ? ' and added a browser history entry' : ''
@@ -311,21 +340,27 @@ class ConsoleProjection {
     if (defaults.length === 1 && changes.every(change => change.removed && defaults[0]!.paths.includes(change.path))) {
       const decision = defaults[0]!
       const label = clearOnDefaultLabel(decision)
-      const defaultValue = showValues ? formatInline(previewDefaults?.[label]) : undefined
+      const defaultValue = showValues
+        ? formatInline(previewDefaults?.[label])
+        : undefined
       const visibleLabel = previewDefaults !== undefined && Object.hasOwn(previewDefaults, label)
       const historySentence = pushed ? ' Added a browser history entry.' : ''
       if (!visibleLabel) {
         return `A query parameter now uses its default value, so it is not included in the URL.${historySentence}`
       }
       const target = quoted(label)
-      const value = defaultValue === undefined ? '' : ` (${defaultValue})`
+      const value = defaultValue === undefined
+        ? ''
+        : ` (${defaultValue})`
       return `${target} now uses its default value${value}, so the URL does not need a ${target} parameter.${historySentence}`
     }
 
     if (changes.length === 1) {
       const change = changes[0]!
       if (change.removed) {
-        const target = change.visible ? quoted(change.path) : 'a URL parameter'
+        const target = change.visible
+          ? quoted(change.path)
+          : 'a URL parameter'
         return `Removed ${target} from the URL${historySuffix}.`
       }
       const value = formatInline(change.display)
@@ -360,7 +395,9 @@ class ConsoleProjection {
         return `removed ${quoted(change.path)}`
       }
       const value = formatInline(change.display)
-      return value === undefined ? `updated ${quoted(change.path)}` : `${quoted(change.path)} = ${value}`
+      return value === undefined
+        ? `updated ${quoted(change.path)}`
+        : `${quoted(change.path)} = ${value}`
     })
     return `Updated ${countLabel(changes.length, 'URL parameter')} in one navigation${historySuffix}: ${naturalList(clauses)}.`
   }
@@ -376,7 +413,9 @@ class ConsoleProjection {
         ? '[vuqs] The query adapter could not update the URL.'
         : `[vuqs] The ${quoted(adapter)} adapter could not update the URL.`
       : rollbackPaths.length === rolledBack.length
-        ? `[vuqs] Could not update the URL; restored the previous ${rollbackPaths.length === 1 ? 'value' : 'values'} of ${formatDebugLabelList(rollbackPaths, 3, rolledBack)}.`
+        ? `[vuqs] Could not update the URL; restored the previous ${rollbackPaths.length === 1
+          ? 'value'
+          : 'values'} of ${formatDebugLabelList(rollbackPaths, 3, rolledBack)}.`
         : `[vuqs] Could not update the URL; restored ${countLabel(rolledBack.length, 'previous value')}.`
     return this.withPayload(event, message, projection.details)
   }
@@ -396,7 +435,9 @@ class ConsoleProjection {
 
     const clauses = keys.slice(0, 3).map((key) => {
       const value = formatInline(previewDefaults?.[key])
-      return value === undefined ? quoted(key) : `${quoted(key)} = ${value}`
+      return value === undefined
+        ? quoted(key)
+        : `${quoted(key)} = ${value}`
     })
     const omitted = rawKeys.length - clauses.length
     const values = clauses.length === 0
@@ -414,7 +455,9 @@ class ConsoleProjection {
 
   private renderStorageError(event: DebugEvent, data: DebugEventMap['storage:error'], projection: ProjectedEvent): Rendered {
     const key = stringValue(projection.data, 'key')
-    const target = key === undefined ? 'query state' : quoted(key)
+    const target = key === undefined
+      ? 'query state'
+      : quoted(key)
     const messages: Record<DebugEventMap['storage:error']['operation'], string> = {
       save: `Could not save ${target} to storage.`,
       remove: `Could not remove ${target} from storage.`,
@@ -427,8 +470,12 @@ class ConsoleProjection {
   }
 
   private withPayload(event: DebugEvent, message: string, payload: unknown): Rendered {
-    const method = event.level === 'warn' ? 'warn' : 'log'
-    return payload === undefined ? [method, message] : [method, message, payload]
+    const method = event.level === 'warn'
+      ? 'warn'
+      : 'log'
+    return payload === undefined
+      ? [method, message]
+      : [method, message, payload]
   }
 
   private recordAggregate(event: DebugEvent, allowed: boolean): void {
@@ -480,7 +527,11 @@ class ConsoleProjection {
   private pending(key: string): PendingWriteSummary {
     let pending = this.pendingWrites.get(key)
     if (pending === undefined) {
-      pending = { clearOnDefault: [], includedPaths: new Set(), unrestricted: false }
+      pending = {
+        clearOnDefault: [],
+        includedPaths: new Set(),
+        unrestricted: false,
+      }
       this.pendingWrites.set(key, pending)
     }
     return pending
@@ -497,7 +548,9 @@ class ConsoleProjection {
   }
 
   private terminalHasPendingAggregate(event: DebugEvent): boolean {
-    const key = this.isAggregateTerminal(event) ? this.pendingKey(event.context) : undefined
+    const key = this.isAggregateTerminal(event)
+      ? this.pendingKey(event.context)
+      : undefined
     return key !== undefined && this.pendingWrites.has(key)
   }
 
@@ -548,7 +601,11 @@ class ConsoleProjection {
       return flush
     }
 
-    return { ...flush, paths: [...paths], query: this.projectQuery(flush.query, paths) }
+    return {
+      ...flush,
+      paths: [...paths],
+      query: this.projectQuery(flush.query, paths),
+    }
   }
 
   private projectQuery(source: ParsedQuery, paths: readonly string[]): ParsedQuery {
@@ -660,7 +717,9 @@ function valueKind(value: unknown): string {
   if (value === null) {
     return 'null'
   }
-  return Array.isArray(value) ? 'array' : typeof value
+  return Array.isArray(value)
+    ? 'array'
+    : typeof value
 }
 
 function quoted(value: string): string {
@@ -679,7 +738,9 @@ function naturalList(values: readonly string[]): string {
 
 function formatInline(value: unknown): string | undefined {
   if (typeof value === 'string') {
-    return value === '[Redacted]' ? value : JSON.stringify(value)
+    return value === '[Redacted]'
+      ? value
+      : JSON.stringify(value)
   }
   if (typeof value === 'number' || typeof value === 'boolean' || value === null) {
     return String(value)
@@ -715,7 +776,9 @@ function recordValue(value: unknown, key: string): unknown {
 
 function stringValue(value: unknown, key: string): string | undefined {
   const field = recordValue(value, key)
-  return typeof field === 'string' ? field : undefined
+  return typeof field === 'string'
+    ? field
+    : undefined
 }
 
 function stringList(value: unknown, key: string): string[] {
@@ -726,9 +789,13 @@ function stringList(value: unknown, key: string): string[] {
 }
 
 function countLabel(count: number, singular: string, plural = `${singular}s`): string {
-  return `${count} ${count === 1 ? singular : plural}`
+  return `${count} ${count === 1
+    ? singular
+    : plural}`
 }
 
 function clearOnDefaultLabel(decision: ClearOnDefaultDecision): string {
-  return decision.key === 'value' && decision.paths.length === 1 ? decision.paths[0]! : decision.key
+  return decision.key === 'value' && decision.paths.length === 1
+    ? decision.paths[0]!
+    : decision.key
 }

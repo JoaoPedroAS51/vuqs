@@ -122,13 +122,27 @@ export function useQueryStates(schema: QueryStateSchemaInput, options: UseQueryS
   const patch = (next: QueryStateWriteValues<typeof normalizedSchema>, perCall?: QueryWriteOptions): void => {
     const { clearOnDefault, ...navigation } = perCall ?? {}
 
-    binding.transact({ mode: 'patch', values: next, navigation: perCall === undefined ? undefined : navigation, clearOnDefault })
+    binding.transact({
+      mode: 'patch',
+      values: next,
+      navigation: perCall === undefined
+        ? undefined
+        : navigation,
+      clearOnDefault,
+    })
   }
 
   const replace = (next: QueryStateValues<typeof normalizedSchema>, perCall?: QueryWriteOptions): void => {
     const { clearOnDefault, ...navigation } = perCall ?? {}
 
-    binding.transact({ mode: 'replace', values: next, navigation: perCall === undefined ? undefined : navigation, clearOnDefault })
+    binding.transact({
+      mode: 'replace',
+      values: next,
+      navigation: perCall === undefined
+        ? undefined
+        : navigation,
+      clearOnDefault,
+    })
   }
 
   const clear = (perCall?: QueryWriteOptions): void => {

@@ -38,7 +38,10 @@ export function isSensitiveDebugKey(key: string): boolean {
  * @internal
  */
 export function resolvePreviewLimits(partial: Partial<NormalizeLimits> | undefined): NormalizeLimits {
-  const merged = { ...DEFAULT_NORMALIZE_LIMITS, ...partial }
+  const merged = {
+    ...DEFAULT_NORMALIZE_LIMITS,
+    ...partial,
+  }
 
   return {
     maxDepth: positiveInteger(merged.maxDepth),
@@ -100,7 +103,9 @@ function redactParseMissValue(record: Record<string, unknown>): void {
 }
 
 function positiveInteger(value: number): number {
-  return Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0
+  return Number.isFinite(value)
+    ? Math.max(0, Math.floor(value))
+    : 0
 }
 
 function redactKnownKeys(value: unknown): unknown {
@@ -115,7 +120,9 @@ function redactKnownKeys(value: unknown): unknown {
   const redacted: Record<string, unknown> = {}
   for (const [key, child] of Object.entries(value)) {
     Object.defineProperty(redacted, key, {
-      value: isSensitiveDebugKey(key) ? '[Redacted]' : redactKnownKeys(child),
+      value: isSensitiveDebugKey(key)
+        ? '[Redacted]'
+        : redactKnownKeys(child),
       enumerable: true,
       writable: true,
       configurable: true,

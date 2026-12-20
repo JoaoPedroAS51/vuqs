@@ -15,7 +15,12 @@ describe('withActiveParams module interactions', () => {
 
       expect(query.activeKeys.value).toEqual(['category'])
 
-      return query.use(withContext({ active: activeContext, only: { category: ['products'] } }))
+      return query.use(withContext({
+        active: activeContext,
+        only: {
+          category: ['products'],
+        },
+      }))
     })
 
     activeContext.value = 'orders'
@@ -28,7 +33,12 @@ describe('withActiveParams module interactions', () => {
     const { build } = setup({ category: 'cpu' })
     const activeContext = ref<'products' | 'orders'>('products')
     const q = build(() => useQueryStates({ category: codecs.string })
-      .use(withContext({ active: activeContext, only: { category: ['products'] } }))
+      .use(withContext({
+        active: activeContext,
+        only: {
+          category: ['products'],
+        },
+      }))
       .use(withActiveParams()))
 
     expect(q.activeKeys.value).toEqual(['category'])

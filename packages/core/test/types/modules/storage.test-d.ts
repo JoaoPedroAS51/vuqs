@@ -41,7 +41,12 @@ describe('withStorage inference', () => {
     // @ts-expect-error key is required
     useQueryStates(schema).use(withStorage({ storage }))
     // @ts-expect-error storage must implement the complete async-first contract
-    useQueryStates(schema).use(withStorage({ key: 'filters', storage: { load: () => undefined } }))
+    useQueryStates(schema).use(withStorage({
+      key: 'filters',
+      storage: {
+        load: () => undefined,
+      },
+    }))
     // @ts-expect-error restore is a closed policy union
     useQueryStates(schema).use(withStorage({ key: 'filters', storage, restore: 'always' }))
   })

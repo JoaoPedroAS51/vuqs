@@ -20,7 +20,9 @@ function mergeOptions(base: NavigateOptions, next: NavigateOptions): NavigateOpt
   const result: NavigateOptions = { ...base }
 
   if (next.history !== undefined) {
-    result.history = result.history === 'push' || next.history === 'push' ? 'push' : next.history
+    result.history = result.history === 'push' || next.history === 'push'
+      ? 'push'
+      : next.history
   }
 
   if (next.scroll !== undefined && (next.scroll !== false || result.scroll === undefined)) {
@@ -151,7 +153,9 @@ export class ThrottledQueue {
   push(deltas: Overlay, options: NavigateOptions, throttleMs: number, transactionId?: number): void {
     const generation = this.generation
     const armed = isDebugArmed(this.debug)
-    const batch = armed ? this.ensureDebugBatch(transactionId) : undefined
+    const batch = armed
+      ? this.ensureDebugBatch(transactionId)
+      : undefined
     const entries = Object.entries(deltas)
     if (entries.length > 0) {
       // Direct queue consumers may not own an engine binding. Pending overlay state
@@ -171,7 +175,9 @@ export class ThrottledQueue {
     const resolved = mergeOptions(previous, options)
     this.options = resolved
 
-    const writeCount = batch === undefined ? 0 : ++batch.writeCount
+    const writeCount = batch === undefined
+      ? 0
+      : ++batch.writeCount
     const pendingPathCount = this.overlaySize
 
     if (entries.length > 0) {
@@ -185,8 +191,13 @@ export class ThrottledQueue {
       emitDebug(
         this.debug,
         'gtq:enqueue',
-        { deltas: { ...deltas }, pendingPathCount },
-        this.contextFor(batch, transactionId === undefined ? [] : [transactionId]),
+        {
+          deltas: { ...deltas },
+          pendingPathCount,
+        },
+        this.contextFor(batch, transactionId === undefined
+          ? []
+          : [transactionId]),
       )
 
       if (generation !== this.generation) {
@@ -315,7 +326,9 @@ export class ThrottledQueue {
 
     for (const [path, delta] of Object.entries(this.writableOverlay.value)) {
       const urlValue = getPath(query, path)
-      const settled = delta === null ? urlValue === undefined : structuralEq(urlValue, delta)
+      const settled = delta === null
+        ? urlValue === undefined
+        : structuralEq(urlValue, delta)
 
       if (settled) {
         reflected.push(path)
@@ -325,7 +338,9 @@ export class ThrottledQueue {
     // Capture the open batch before notifying, so reentrant writes cannot reattribute
     // the paths removed here.
     const batch = this.debugBatch
-    const context = batch !== undefined && isDebugArmed(this.debug) ? this.contextFor(batch) : undefined
+    const context = batch !== undefined && isDebugArmed(this.debug)
+      ? this.contextFor(batch)
+      : undefined
     this.settle(reflected, context)
   }
 
@@ -352,7 +367,11 @@ export class ThrottledQueue {
     let batch = this.debugBatch
 
     if (batch === undefined) {
-      batch = { id: this.nextDebugBatchId++, transactionIds: new Set<number>(), writeCount: 0 }
+      batch = {
+        id: this.nextDebugBatchId++,
+        transactionIds: new Set<number>(),
+        writeCount: 0,
+      }
       this.debugBatch = batch
     }
 
@@ -366,7 +385,11 @@ export class ThrottledQueue {
   private contextFor(batch: DebugBatch, transactionIds: readonly number[] = [...batch.transactionIds]): DebugEmissionContext {
     return {
       batchId: batch.id,
-      ...(transactionIds.length === 0 ? {} : { transactionIds: [...transactionIds].sort((a, b) => a - b) }),
+      ...(transactionIds.length === 0
+        ? {}
+        : {
+            transactionIds: [...transactionIds].sort((a, b) => a - b),
+          }),
     }
   }
 
@@ -380,8 +403,15 @@ export class ThrottledQueue {
     emitDebug(
       this.debug,
       'gtq:schedule',
-      { delayMs: timeMs, mechanism: timeMs > 0 ? 'timer' : 'microtask' },
-      batch === undefined ? undefined : this.contextFor(batch),
+      {
+        delayMs: timeMs,
+        mechanism: timeMs > 0
+          ? 'timer'
+          : 'microtask',
+      },
+      batch === undefined
+        ? undefined
+        : this.contextFor(batch),
     )
 
     if (generation !== this.generation) {
@@ -414,7 +444,9 @@ export class ThrottledQueue {
 
     const generation = this.generation
     const armed = isDebugArmed(this.debug)
-    const batch = armed ? (this.debugBatch ?? this.ensureDebugBatch()) : undefined
+    const batch = armed
+      ? (this.debugBatch ?? this.ensureDebugBatch())
+      : undefined
     this.debugBatch = undefined
 
     const paths = Object.keys(this.writableOverlay.value)
@@ -426,7 +458,9 @@ export class ThrottledQueue {
         this.debug,
         'gtq:flush-skip',
         { reason: 'no paths' },
-        batch === undefined ? undefined : this.contextFor(batch),
+        batch === undefined
+          ? undefined
+          : this.contextFor(batch),
       )
       return
     }
@@ -452,7 +486,11 @@ export class ThrottledQueue {
       emitDebug(
         this.debug,
         'gtq:flush',
-        { paths: changedQueryPaths(current, next), query: cloneQuery(next), options: { ...options } },
+        {
+          paths: changedQueryPaths(current, next),
+          query: cloneQuery(next),
+          options: { ...options },
+        },
         this.contextFor(batch!),
       )
 
@@ -461,11 +499,15 @@ export class ThrottledQueue {
       }
     }
 
-    const context = batch === undefined ? undefined : this.contextFor(batch)
+    const context = batch === undefined
+      ? undefined
+      : this.contextFor(batch)
     if (armed) {
       emitDebug(this.debug, 'adapter:navigate', {
         adapter: this.adapter.debugName ?? 'custom',
-        mode: options.history === 'push' ? 'push' : 'replace',
+        mode: options.history === 'push'
+          ? 'push'
+          : 'replace',
         query: cloneQuery(next),
       }, this.contextFor(batch!))
 
@@ -536,7 +578,9 @@ export class ThrottledQueue {
       if (isDebugArmed(this.debug)) {
         emitDebug(this.debug, 'adapter:commit', {
           query: cloneQuery(toValue(this.adapter.query)),
-          paths: [...expected.writes.keys()],
+          paths: [
+            ...expected.writes.keys(),
+          ],
           pendingPathCount: this.overlaySize,
           source: 'write',
         }, expected.context)

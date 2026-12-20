@@ -19,13 +19,17 @@ describe('createSerializer types', () => {
   })
 
   it('returns a string when stringify is provided', () => {
-    const serialize = createSerializer(schema, { stringify: query => JSON.stringify(query) })
+    const serialize = createSerializer(schema, {
+      stringify: query => JSON.stringify(query),
+    })
 
     expectTypeOf(serialize({ q: 'x' })).toEqualTypeOf<string>()
   })
 
   it('accepts a string base when parse is provided', () => {
-    const serialize = createSerializer(schema, { parse: search => JSON.parse(search) })
+    const serialize = createSerializer(schema, {
+      parse: search => JSON.parse(search),
+    })
 
     expectTypeOf(serialize('?q=x', { q: 'y' })).toEqualTypeOf<ParsedQueryRaw>()
   })
@@ -59,7 +63,9 @@ describe('createSerializer types', () => {
   })
 
   it('rejects a string base when only stringify is provided', () => {
-    const serialize = createSerializer(schema, { stringify: query => JSON.stringify(query) })
+    const serialize = createSerializer(schema, {
+      stringify: query => JSON.stringify(query),
+    })
 
     expectTypeOf(serialize).toBeFunction()
     expectTypeOf<string>().not.toExtend<Parameters<typeof serialize>[0]>()

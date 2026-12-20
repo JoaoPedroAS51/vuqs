@@ -124,7 +124,12 @@ export function createQueryEvaluation<TSchema extends QueryStateSchema>(
     }
   }
 
-  return { projectExplicit, projectCandidates, projectResolved, prepareWrite }
+  return {
+    projectExplicit,
+    projectCandidates,
+    projectResolved,
+    prepareWrite,
+  }
 
   // The normal representation of a request: the write registrations run once over the
   // complete explicit map, then every affected param is encoded, before any automatic
@@ -178,7 +183,9 @@ export function createQueryEvaluation<TSchema extends QueryStateSchema>(
     for (const key of affected) {
       for (const path of schema[key].paths) {
         const encoded = getPath(raw, path)
-        deltas[path] = encoded === undefined ? null : encoded
+        deltas[path] = encoded === undefined
+          ? null
+          : encoded
       }
     }
 

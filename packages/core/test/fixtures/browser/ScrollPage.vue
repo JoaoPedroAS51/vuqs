@@ -15,7 +15,9 @@ function coalesce() {
 }
 
 function growAndScroll() {
-  rows.set(rows.value + 2, { scroll: { top: 2500 } })
+  rows.set(rows.value + 2, {
+    scroll: { top: 2500 },
+  })
 }
 </script>
 

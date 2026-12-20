@@ -230,7 +230,9 @@ export const withContext = /* @__PURE__ */ defineQueryModule({
       pipeline: declareContextFilters<TOptions extends { only: unknown } ? 'value' : never, TSchema, ContextOf<TOptions>>(
         core,
         resolved,
-        options.only === undefined ? [] : ['value'],
+        options.only === undefined
+          ? []
+          : ['value'],
       ),
     }
   },
@@ -243,7 +245,9 @@ function declareContextFilters<TKey extends string, TSchema extends QueryStateSc
 ): ContextPipeline<TKey> {
   const active = computed(() => toValue(options.active))
   const filter = pickBy(paramKey => options.isValidIn(paramKey as keyof TSchema & string, active.value))
-  const presence = { optional: restricted.map(key => [key]) }
+  const presence = {
+    optional: restricted.map(key => [key]),
+  }
   // Typed by the module's registry signature, which states the effects it contributes.
   const define = core.pipeline.define as (...args: unknown[]) => unknown
 
@@ -261,7 +265,9 @@ function createContextControls<TSchema extends QueryStateSchema, TContext extend
   key?: keyof TSchema & string,
 ): ContextControls<TContext> {
   const active = computed(() => toValue(options.active))
-  const contextKeys = key === undefined ? Object.keys(core.schema) as Array<keyof TSchema & string> : [key]
+  const contextKeys = key === undefined
+    ? Object.keys(core.schema) as Array<keyof TSchema & string>
+    : [key]
 
   const build = (currentQuery: ParsedQuery, nextContext: TContext): ParsedQueryRaw => {
     const parsed = parseQueryStates(core.schema, currentQuery) as Record<string, unknown>
@@ -296,7 +302,10 @@ function createContextControls<TSchema extends QueryStateSchema, TContext extend
     // Avoid diagnostic-only query analysis when unobserved.
     if (isDebugArmed(core.debug)) {
       const kept = keptContextKeys(currentQuery, nextContext)
-      emitDebug(core.debug, 'ctx:build', { kept, dropped: contextKeys.filter(paramKey => !kept.includes(paramKey)) })
+      emitDebug(core.debug, 'ctx:build', {
+        kept,
+        dropped: contextKeys.filter(paramKey => !kept.includes(paramKey)),
+      })
     }
     return build(currentQuery, nextContext)
   }
@@ -306,7 +315,9 @@ function createContextControls<TSchema extends QueryStateSchema, TContext extend
       throw new Error('[vuqs] withContext: provide a `navigate` option to use switchTo()')
     }
 
-    emitDebug(core.debug, 'ctx:switch', { to: String(target) })
+    emitDebug(core.debug, 'ctx:switch', {
+      to: String(target),
+    })
     options.navigate(target, buildContextQuery(core.query.current(), target), navigateOptions)
   }
 
@@ -316,9 +327,15 @@ function createContextControls<TSchema extends QueryStateSchema, TContext extend
       const valid: string[] = []
       const invalid: string[] = []
       for (const paramKey of contextKeys) {
-        (options.isValidIn(paramKey, nextContext) ? valid : invalid).push(paramKey)
+        (options.isValidIn(paramKey, nextContext)
+          ? valid
+          : invalid).push(paramKey)
       }
-      emitDebug(core.debug, 'ctx:change', { context: String(nextContext), valid, invalid })
+      emitDebug(core.debug, 'ctx:change', {
+        context: String(nextContext),
+        valid,
+        invalid,
+      })
     }
     core.hooks.emit('context:change', nextContext)
   })

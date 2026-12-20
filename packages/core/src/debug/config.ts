@@ -60,7 +60,12 @@ export type StoredConsoleDebugResolution
     | { readonly status: 'invalid', readonly message: string }
 
 const ROOT_KEYS = new Set(['version', 'console'])
-const CONSOLE_KEYS = new Set(['enabled', 'preset', 'payload', 'filter'])
+const CONSOLE_KEYS = new Set([
+  'enabled',
+  'preset',
+  'payload',
+  'filter',
+])
 const FILTER_KEYS = new Set(['include', 'exclude'])
 const SELECTOR_KEYS = new Set(['levels', 'scopes', 'codes'])
 const LEVELS = new Set<string>(['debug', 'warn'])
@@ -112,7 +117,9 @@ export function parseStoredDebugConfig(raw: string): StoredConsoleDebugResolutio
       options.filter = parseFilter(consoleConfig.filter)
     }
 
-    return consoleConfig.enabled ? { status: 'enabled', options } : { status: 'disabled' }
+    return consoleConfig.enabled
+      ? { status: 'enabled', options }
+      : { status: 'disabled' }
   }
   catch (error) {
     return invalid((error as Error).message)
@@ -130,7 +137,9 @@ export function readStoredConsoleDebugConfig(): StoredConsoleDebugResolution {
       return { status: 'unavailable' }
     }
     const raw = localStorage.getItem(VUQS_DEBUG_STORAGE_KEY)
-    return raw === null ? { status: 'absent' } : parseStoredDebugConfig(raw)
+    return raw === null
+      ? { status: 'absent' }
+      : parseStoredDebugConfig(raw)
   }
   catch {
     return { status: 'unavailable' }
@@ -140,17 +149,37 @@ export function readStoredConsoleDebugConfig(): StoredConsoleDebugResolution {
 function parseFilter(value: unknown): StoredDebugEventFilter {
   const filter = strictRecord(value, FILTER_KEYS, 'console.filter')
   return {
-    ...(filter.include === undefined ? {} : { include: parseSelector(filter.include, 'console.filter.include') }),
-    ...(filter.exclude === undefined ? {} : { exclude: parseSelector(filter.exclude, 'console.filter.exclude') }),
+    ...(filter.include === undefined
+      ? {}
+      : {
+          include: parseSelector(filter.include, 'console.filter.include'),
+        }),
+    ...(filter.exclude === undefined
+      ? {}
+      : {
+          exclude: parseSelector(filter.exclude, 'console.filter.exclude'),
+        }),
   }
 }
 
 function parseSelector(value: unknown, path: string): StoredDebugEventSelector {
   const selector = strictRecord(value, SELECTOR_KEYS, path)
   return {
-    ...(selector.levels === undefined ? {} : { levels: parseStringArray(selector.levels, LEVELS, `${path}.levels`) as DebugLevel[] }),
-    ...(selector.scopes === undefined ? {} : { scopes: parseStringArray(selector.scopes, SCOPES, `${path}.scopes`) as DebugScope[] }),
-    ...(selector.codes === undefined ? {} : { codes: parseStringArray(selector.codes, CODES, `${path}.codes`) as DebugEventCode[] }),
+    ...(selector.levels === undefined
+      ? {}
+      : {
+          levels: parseStringArray(selector.levels, LEVELS, `${path}.levels`) as DebugLevel[],
+        }),
+    ...(selector.scopes === undefined
+      ? {}
+      : {
+          scopes: parseStringArray(selector.scopes, SCOPES, `${path}.scopes`) as DebugScope[],
+        }),
+    ...(selector.codes === undefined
+      ? {}
+      : {
+          codes: parseStringArray(selector.codes, CODES, `${path}.codes`) as DebugEventCode[],
+        }),
   }
 }
 

@@ -66,7 +66,9 @@ describe('explicit and resolved composed values', () => {
   const schema = { record }
 
   it('parses explicit values with optional defaulted children', () => {
-    const parsed = parseQueryStates(schema, { record: { b: '10' } })
+    const parsed = parseQueryStates(schema, {
+      record: { b: '10' },
+    })
 
     expectTypeOf(parsed.record).toEqualTypeOf<{ a?: number, b?: number } | undefined>()
   })
@@ -81,7 +83,9 @@ describe('explicit and resolved composed values', () => {
 
   it('keeps a validated transform output complete', () => {
     const transformed = record.transform<{ a: number, b: number }>({
-      read: value => (value.a !== undefined && value.b !== undefined ? { a: value.a, b: value.b } : undefined),
+      read: value => (value.a !== undefined && value.b !== undefined
+        ? { a: value.a, b: value.b }
+        : undefined),
       write: value => value,
     })
     const parsed = parseQueryStates({ transformed }, {})

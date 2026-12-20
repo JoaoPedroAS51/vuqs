@@ -51,7 +51,12 @@ describe('stored debug configuration', () => {
 
     expect(parseStoredDebugConfig(JSON.stringify({
       version: 1,
-      console: { enabled: true, preset: 'summary', payload: 'hidden', filter: {} },
+      console: {
+        enabled: true,
+        preset: 'summary',
+        payload: 'hidden',
+        filter: {},
+      },
     }))).toEqual({
       status: 'enabled',
       options: { preset: 'summary', payload: 'hidden', filter: {} },
@@ -96,11 +101,16 @@ describe('stored debug configuration', () => {
       status: 'invalid',
       message: `[vuqs] Ignored invalid "${VUQS_DEBUG_STORAGE_KEY}" configuration: ${reason}.`,
     })
-    expect(result.status === 'invalid' ? result.message : '').not.toContain('secret":"x')
+    expect(result.status === 'invalid'
+      ? result.message
+      : '').not.toContain('secret":"x')
   })
 
   it('reads the browser key without mutating storage', () => {
-    const getItem = vi.fn(() => JSON.stringify({ version: 1, console: { enabled: true } }))
+    const getItem = vi.fn(() => JSON.stringify({
+      version: 1,
+      console: { enabled: true },
+    }))
     const setItem = vi.fn()
     vi.stubGlobal('window', {})
     vi.stubGlobal('localStorage', { getItem, setItem })
@@ -112,7 +122,9 @@ describe('stored debug configuration', () => {
 
   it('distinguishes absent and unavailable storage without throwing', () => {
     vi.stubGlobal('window', {})
-    vi.stubGlobal('localStorage', { getItem: () => null })
+    vi.stubGlobal('localStorage', {
+      getItem: () => null,
+    })
     expect(readStoredConsoleDebugConfig()).toEqual({ status: 'absent' })
 
     vi.stubGlobal('localStorage', undefined)

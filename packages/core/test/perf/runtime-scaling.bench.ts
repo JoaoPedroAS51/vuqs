@@ -18,7 +18,9 @@ function externalFixture(bindings: number) {
       const key = `k${index}`
       const engine = createQueryStateEngine({
         id: String(index),
-        schema: { [key]: queryParam(key, codecs.string) },
+        schema: {
+          [key]: queryParam(key, codecs.string),
+        },
         adapter,
       })
       // Model bindings consumed by component render effects.
@@ -28,7 +30,9 @@ function externalFixture(bindings: number) {
 
   return {
     async changeOnePath() {
-      adapter.query.value = { k0: String(revision++) }
+      adapter.query.value = {
+        k0: String(revision++),
+      }
       await nextTick()
     },
     stop: () => scope.stop(),
@@ -98,28 +102,55 @@ const pipelineSchema = defineQuerySchema({
 
 function pipelineFixture(registrations: number) {
   const { pipeline, installations } = createPipelineFixture(pipelineSchema)
-  const context = { stage: 'read' as const, projection: 'resolved' as const, schema: pipelineSchema, query: {} }
+  const context = {
+    stage: 'read' as const,
+    projection: 'resolved' as const,
+    schema: pipelineSchema,
+    query: {},
+  }
 
   for (let index = 0; index < registrations; index++) {
     if (index % 2 === 0) {
       installContributions({ installations }, {
-        pipeline: [pipeline.define('read', values => ({ ...values, text: String(index) }), {
-          projection: 'resolved',
-          presence: { optional: [['record', 'b']] },
-        })],
+        pipeline: [
+          pipeline.define('read', values => ({
+            ...values,
+            text: String(index),
+          }), {
+            projection: 'resolved',
+            presence: {
+              optional: [
+                ['record', 'b'],
+              ],
+            },
+          }),
+        ],
       })
     }
     else {
       installContributions({ installations }, {
-        pipeline: [pipeline.define('read', values => ({ ...values, value: values.value ?? 1, text: String(index) }), {
-          projection: 'resolved',
-          presence: { required: [['value']] },
-        })],
+        pipeline: [
+          pipeline.define('read', values => ({
+            ...values,
+            value: values.value ?? 1,
+            text: String(index),
+          }), {
+            projection: 'resolved',
+            presence: {
+              required: [
+                ['value'],
+              ],
+            },
+          }),
+        ],
       })
     }
   }
 
-  return () => pipeline.run('read', { value: 1, record: { a: 0, b: 2 } }, context)
+  return () => pipeline.run('read', {
+    value: 1,
+    record: { a: 0, b: 2 },
+  }, context)
 }
 
 const noDescriptors = pipelineFixture(0)

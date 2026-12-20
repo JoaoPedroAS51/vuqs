@@ -31,7 +31,9 @@ function setStatus(event: Event) {
 
 function setPerPage(event: Event) {
   const value = (event.target as HTMLSelectElement).value
-  q.values.perPage = value ? Number(value) : undefined
+  q.values.perPage = value
+    ? Number(value)
+    : undefined
 }
 </script>
 

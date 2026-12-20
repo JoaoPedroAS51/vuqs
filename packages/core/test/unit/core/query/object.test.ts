@@ -3,17 +3,29 @@ import { compactQuery, mergeQueries } from '../../../../src/core/query/object'
 
 describe('mergeQueries', () => {
   it('deep-merges nested objects', () => {
-    expect(mergeQueries({ filters: { sort: 'name' } }, { filters: { owner: 'me' } })).toEqual({
+    expect(mergeQueries({
+      filters: { sort: 'name' },
+    }, {
+      filters: { owner: 'me' },
+    })).toEqual({
       filters: { sort: 'name', owner: 'me' },
     })
   })
 
   it('replaces arrays wholesale', () => {
-    expect(mergeQueries({ list: ['a', 'b'] }, { list: ['c'] })).toEqual({ list: ['c'] })
+    expect(mergeQueries({
+      list: ['a', 'b'],
+    }, {
+      list: ['c'],
+    })).toEqual({
+      list: ['c'],
+    })
   })
 
   it('replaces an object with a scalar (next wins)', () => {
-    expect(mergeQueries({ filters: { sort: 'name' } }, { filters: 'all' })).toEqual({ filters: 'all' })
+    expect(mergeQueries({
+      filters: { sort: 'name' },
+    }, { filters: 'all' })).toEqual({ filters: 'all' })
   })
 
   it('does not compact, preserving empty values', () => {
@@ -21,13 +33,21 @@ describe('mergeQueries', () => {
   })
 
   it('does not mutate its inputs', () => {
-    const base = { filters: { sort: 'name' } }
-    const next = { filters: { owner: 'me' } }
+    const base = {
+      filters: { sort: 'name' },
+    }
+    const next = {
+      filters: { owner: 'me' },
+    }
 
     mergeQueries(base, next)
 
-    expect(base).toEqual({ filters: { sort: 'name' } })
-    expect(next).toEqual({ filters: { owner: 'me' } })
+    expect(base).toEqual({
+      filters: { sort: 'name' },
+    })
+    expect(next).toEqual({
+      filters: { owner: 'me' },
+    })
   })
 })
 

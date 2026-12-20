@@ -3,7 +3,9 @@ import { collectLeafPaths, deletePath, getPath, setPath } from '../../../../src/
 
 describe('getPath', () => {
   it('reads a nested value', () => {
-    expect(getPath({ filters: { sort: 'name' } }, 'filters.sort')).toBe('name')
+    expect(getPath({
+      filters: { sort: 'name' },
+    }, 'filters.sort')).toBe('name')
   })
 
   it('returns undefined for a missing segment', () => {
@@ -22,11 +24,15 @@ describe('getPath', () => {
 
 describe('setPath', () => {
   it('writes a nested value, creating intermediate objects', () => {
-    expect(setPath({}, 'filters.sort', 'name')).toEqual({ filters: { sort: 'name' } })
+    expect(setPath({}, 'filters.sort', 'name')).toEqual({
+      filters: { sort: 'name' },
+    })
   })
 
   it('preserves existing siblings', () => {
-    expect(setPath({ filters: { owner: 'me' } }, 'filters.sort', 'name')).toEqual({
+    expect(setPath({
+      filters: { owner: 'me' },
+    }, 'filters.sort', 'name')).toEqual({
       filters: { owner: 'me', sort: 'name' },
     })
   })
@@ -43,20 +49,28 @@ describe('setPath', () => {
 
 describe('deletePath', () => {
   it('removes a nested key while keeping siblings', () => {
-    const query = { filters: { sort: 'name', owner: 'me' } }
+    const query = {
+      filters: { sort: 'name', owner: 'me' },
+    }
 
     deletePath(query, 'filters.sort')
 
-    expect(query).toEqual({ filters: { owner: 'me' } })
+    expect(query).toEqual({
+      filters: { owner: 'me' },
+    })
   })
 
   it('is a no-op for a missing path', () => {
-    const query = { filters: { owner: 'me' } }
+    const query = {
+      filters: { owner: 'me' },
+    }
 
     deletePath(query, 'filters.sort')
     deletePath(query, 'missing.deep')
 
-    expect(query).toEqual({ filters: { owner: 'me' } })
+    expect(query).toEqual({
+      filters: { owner: 'me' },
+    })
   })
 
   it('removes a single-segment key', () => {
@@ -70,11 +84,16 @@ describe('deletePath', () => {
 
 describe('collectLeafPaths', () => {
   it('returns the leaf dot-paths of a nested object', () => {
-    expect(collectLeafPaths({ filters: { sort: 'name' }, page: '2' })).toEqual(['filters.sort', 'page'])
+    expect(collectLeafPaths({
+      filters: { sort: 'name' },
+      page: '2',
+    })).toEqual(['filters.sort', 'page'])
   })
 
   it('treats an array as a leaf, not traversing into it', () => {
-    expect(collectLeafPaths({ tags: ['a', 'b'] })).toEqual(['tags'])
+    expect(collectLeafPaths({
+      tags: ['a', 'b'],
+    })).toEqual(['tags'])
   })
 
   it('returns no paths for a bare scalar with no prefix', () => {

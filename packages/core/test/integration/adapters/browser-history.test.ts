@@ -14,7 +14,9 @@ import { makeAdapter, makeBrowser } from '../../helpers/browser-history'
 describe('browser history query runtime', () => {
   it('coalesces bindings, applies defaults, and preserves unmanaged params', async () => {
     const browser = makeBrowser('https://example.com/products?filters.sort=name&utm=campaign#results')
-    const adapter = makeAdapter({ defaultOptions: { history: 'push', scroll: true } })
+    const adapter = makeAdapter({
+      defaultOptions: { history: 'push', scroll: true },
+    })
     const app = createApp({})
     installQueryAdapter(app, adapter)
 
@@ -32,7 +34,12 @@ describe('browser history query runtime', () => {
       expect(browser.history.pushState).toHaveBeenCalledOnce()
       await nextTick()
       expect(browser.scrollTo).toHaveBeenCalledExactlyOnceWith({ left: 0, top: 0 })
-      expect(toValue(adapter.query)).toEqual({ filters: { sort: 'price' }, utm: 'campaign', page: '2', q: 'sale' })
+      expect(toValue(adapter.query)).toEqual({
+        filters: { sort: 'price' },
+        utm: 'campaign',
+        page: '2',
+        q: 'sale',
+      })
 
       states.patch({ page: 1 }, { history: 'replace', scroll: false })
       await Promise.resolve()
@@ -85,7 +92,9 @@ describe('browser history query runtime', () => {
   it('cancels throttled pending writes on disposal', async () => {
     vi.useFakeTimers()
     const browser = makeBrowser('https://example.com/?q=initial')
-    const adapter = makeAdapter({ defaultOptions: { throttleMs: 100 } })
+    const adapter = makeAdapter({
+      defaultOptions: { throttleMs: 100 },
+    })
     const app = createApp({})
     installQueryAdapter(app, adapter)
 

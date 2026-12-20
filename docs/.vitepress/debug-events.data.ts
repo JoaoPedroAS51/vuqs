@@ -80,9 +80,19 @@ const overrides: Partial<Record<DebugEventCode, Record<string, string>>> = {
 
 function describe(code: DebugEventCode, name: string): string {
   const description = overrides[code]?.[name]
-    ?? (name === 'id' ? 'Binding identifier.' : undefined)
-    ?? (name === 'key' ? (code.startsWith('storage:') ? 'Storage key of the state mirror.' : 'Logical param name.') : undefined)
-    ?? (name === 'query' ? (code === 'adapter:commit' ? 'Final committed parsed query.' : 'Serialized query prepared by the operation.') : undefined)
+    ?? (name === 'id'
+      ? 'Binding identifier.'
+      : undefined)
+    ?? (name === 'key'
+      ? (code.startsWith('storage:')
+          ? 'Storage key of the state mirror.'
+          : 'Logical param name.')
+      : undefined)
+    ?? (name === 'query'
+      ? (code === 'adapter:commit'
+          ? 'Final committed parsed query.'
+          : 'Serialized query prepared by the operation.')
+      : undefined)
     ?? descriptions[name]
 
   if (!description) {
@@ -106,7 +116,10 @@ export default {
     }
 
     const overlaySource = ts.createSourceFile(overlayFile.pathname, readFileSync(overlayFile, 'utf8'), ts.ScriptTarget.Latest, true)
-    const overlayTypes = new Map(overlaySource.statements.filter(ts.isTypeAliasDeclaration).map(alias => [alias.name.text, alias.type.getText(overlaySource)]))
+    const overlayTypes = new Map(overlaySource.statements.filter(ts.isTypeAliasDeclaration).map(alias => [
+      alias.name.text,
+      alias.type.getText(overlaySource),
+    ]))
     const overlayType = overlayTypes.get('Overlay')?.replace(/\bOverlayDelta\b/g, overlayTypes.get('OverlayDelta') ?? 'OverlayDelta')
     if (!overlayType) {
       throw new Error('Overlay declaration was not found')
@@ -150,7 +163,12 @@ export default {
         throw new Error(`Debug payload fields do not match the catalog for ${code}`)
       }
 
-      return { code, level: reference.level, emittedWhen: reference.emittedWhen.replace(/`/g, ''), fields }
+      return {
+        code,
+        level: reference.level,
+        emittedWhen: reference.emittedWhen.replace(/`/g, ''),
+        fields,
+      }
     })
   },
 }

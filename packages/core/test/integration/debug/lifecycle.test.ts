@@ -56,8 +56,15 @@ describe('lifecycle tracing', () => {
     await flush()
 
     const decision = events.find(event => event.code === 'engine:clear-on-default')
-    expect(decision?.data).toMatchObject({ key: 'value', paths: ['page'], defaultValue: 1 })
-    expect(decision?.context).toMatchObject({ transactionIds: [1], batchId: 1 })
+    expect(decision?.data).toMatchObject({
+      key: 'value',
+      paths: ['page'],
+      defaultValue: 1,
+    })
+    expect(decision?.context).toMatchObject({
+      transactionIds: [1],
+      batchId: 1,
+    })
   })
 
   it('tolerates a channel becoming armed inside default equality', async () => {
@@ -88,7 +95,15 @@ describe('lifecycle tracing', () => {
     values.q = 'b'
     await flush()
 
-    expect(inOrder(codes, ['tx:start', 'binding:set', 'gtq:enqueue', 'gtq:flush', 'adapter:navigate', 'adapter:commit', 'gtq:settle'])).toBe(true)
+    expect(inOrder(codes, [
+      'tx:start',
+      'binding:set',
+      'gtq:enqueue',
+      'gtq:flush',
+      'adapter:navigate',
+      'adapter:commit',
+      'gtq:settle',
+    ])).toBe(true)
     expect(codes).toContain('binding:created')
     expect(codes).toContain('binding:set')
   })
@@ -101,7 +116,14 @@ describe('lifecycle tracing', () => {
     values.q = 'b'
     await flush()
 
-    expect(queueCodes(codes)).toEqual(['gtq:enqueue', 'gtq:schedule', 'gtq:flush', 'adapter:navigate', 'adapter:commit', 'gtq:settle'])
+    expect(queueCodes(codes)).toEqual([
+      'gtq:enqueue',
+      'gtq:schedule',
+      'gtq:flush',
+      'adapter:navigate',
+      'adapter:commit',
+      'gtq:settle',
+    ])
   })
 
   it('orders the events of a write started by a synchronous watcher under their own transaction ids', async () => {
@@ -125,12 +147,30 @@ describe('lifecycle tracing', () => {
 
     expect(values.sort).toBe('inner')
     expect(events.filter(({ code }) => ['tx:start', 'binding:set', 'gtq:enqueue'].includes(code))).toEqual([
-      { code: 'tx:start', transactionIds: [1] },
-      { code: 'binding:set', transactionIds: [1] },
-      { code: 'tx:start', transactionIds: [2] },
-      { code: 'binding:set', transactionIds: [2] },
-      { code: 'gtq:enqueue', transactionIds: [2] },
-      { code: 'gtq:enqueue', transactionIds: [1] },
+      {
+        code: 'tx:start',
+        transactionIds: [1],
+      },
+      {
+        code: 'binding:set',
+        transactionIds: [1],
+      },
+      {
+        code: 'tx:start',
+        transactionIds: [2],
+      },
+      {
+        code: 'binding:set',
+        transactionIds: [2],
+      },
+      {
+        code: 'gtq:enqueue',
+        transactionIds: [2],
+      },
+      {
+        code: 'gtq:enqueue',
+        transactionIds: [1],
+      },
     ])
   })
 
@@ -143,7 +183,16 @@ describe('lifecycle tracing', () => {
     values.q = 'c'
     await flush()
 
-    expect(queueCodes(codes)).toEqual(['gtq:enqueue', 'gtq:schedule', 'gtq:enqueue', 'gtq:coalesce', 'gtq:flush', 'adapter:navigate', 'adapter:commit', 'gtq:settle'])
+    expect(queueCodes(codes)).toEqual([
+      'gtq:enqueue',
+      'gtq:schedule',
+      'gtq:enqueue',
+      'gtq:coalesce',
+      'gtq:flush',
+      'adapter:navigate',
+      'adapter:commit',
+      'gtq:settle',
+    ])
     expect(navigate).toHaveBeenCalledOnce()
   })
 
@@ -158,7 +207,12 @@ describe('lifecycle tracing', () => {
 
     const commits = events.filter(event => event.code === 'adapter:commit')
     expect(commits).toHaveLength(1)
-    expect(commits[0]?.data).toEqual({ query: { q: 'external' }, paths: ['q'], pendingPathCount: 0, source: 'external' })
+    expect(commits[0]?.data).toEqual({
+      query: { q: 'external' },
+      paths: ['q'],
+      pendingPathCount: 0,
+      source: 'external',
+    })
   })
 
   it('orders a synthetic no-op commit before settlement', async () => {
@@ -194,7 +248,9 @@ describe('lifecycle tracing', () => {
       if (event.code === 'adapter:commit') {
         commits.push(event)
       }
-    }, { channel: getDebugChannel(adapter) }))
+    }, {
+      channel: getDebugChannel(adapter),
+    }))
     const app = createApp({})
     installQueryAdapter(app, adapter)
 
@@ -204,8 +260,14 @@ describe('lifecycle tracing', () => {
     await flush()
 
     expect(commits).toHaveLength(1)
-    expect(commits[0]?.data).toMatchObject({ source: 'write', query: { q: 'sale' } })
-    expect(commits[0]?.context).toMatchObject({ batchId: 1, transactionIds: [1] })
+    expect(commits[0]?.data).toMatchObject({
+      source: 'write',
+      query: { q: 'sale' },
+    })
+    expect(commits[0]?.context).toMatchObject({
+      batchId: 1,
+      transactionIds: [1],
+    })
   })
 
   it('keeps an unrelated external commit distinct while a write is pending', async () => {
@@ -225,7 +287,9 @@ describe('lifecycle tracing', () => {
       if (event.code === 'adapter:commit') {
         commits.push(event)
       }
-    }, { channel: getDebugChannel(adapter) }))
+    }, {
+      channel: getDebugChannel(adapter),
+    }))
     const app = createApp({})
     installQueryAdapter(app, adapter)
 
@@ -239,8 +303,14 @@ describe('lifecycle tracing', () => {
     await flush()
 
     expect(commits).toHaveLength(2)
-    expect(commits[0]?.data).toMatchObject({ source: 'external', query: { q: 'external' } })
-    expect(commits[1]?.data).toMatchObject({ source: 'write', query: { q: 'pending' } })
+    expect(commits[0]?.data).toMatchObject({
+      source: 'external',
+      query: { q: 'external' },
+    })
+    expect(commits[1]?.data).toMatchObject({
+      source: 'write',
+      query: { q: 'pending' },
+    })
   })
 
   it('reports a synchronous commit before an external change queued by the adapter', async () => {
@@ -259,7 +329,9 @@ describe('lifecycle tracing', () => {
       if (event.code === 'adapter:commit') {
         commits.push(event)
       }
-    }, { channel: getDebugChannel(adapter) }))
+    }, {
+      channel: getDebugChannel(adapter),
+    }))
     const app = createApp({})
     installQueryAdapter(app, adapter)
 
@@ -269,8 +341,18 @@ describe('lifecycle tracing', () => {
     await flush()
 
     expect(commits.map(event => event.data)).toEqual([
-      { query: { q: 'write' }, paths: ['q'], pendingPathCount: 1, source: 'write' },
-      { query: { q: 'external' }, paths: ['q'], pendingPathCount: 0, source: 'external' },
+      {
+        query: { q: 'write' },
+        paths: ['q'],
+        pendingPathCount: 1,
+        source: 'write',
+      },
+      {
+        query: { q: 'external' },
+        paths: ['q'],
+        pendingPathCount: 0,
+        source: 'external',
+      },
     ])
     expect(commits[0]?.context?.batchId).toBe(1)
     expect(commits[1]?.context?.batchId).toBeUndefined()
@@ -287,8 +369,20 @@ describe('lifecycle tracing', () => {
     values.q = 'b'
     await flush()
 
-    for (const code of ['tx:start', 'binding:set', 'gtq:enqueue', 'gtq:schedule', 'gtq:flush', 'adapter:navigate', 'adapter:commit', 'gtq:settle']) {
-      expect(byCode.get(code)).toMatchObject({ batchId: 1, transactionIds: [1] })
+    for (const code of [
+      'tx:start',
+      'binding:set',
+      'gtq:enqueue',
+      'gtq:schedule',
+      'gtq:flush',
+      'adapter:navigate',
+      'adapter:commit',
+      'gtq:settle',
+    ]) {
+      expect(byCode.get(code)).toMatchObject({
+        batchId: 1,
+        transactionIds: [1],
+      })
     }
   })
 
@@ -301,7 +395,9 @@ describe('lifecycle tracing', () => {
       }),
     }
     const events: DebugEvent[] = []
-    trackReporter(addDebugReporter(event => events.push(event), { channel: getDebugChannel(adapter) }))
+    trackReporter(addDebugReporter(event => events.push(event), {
+      channel: getDebugChannel(adapter),
+    }))
     const app = createApp({})
     installQueryAdapter(app, adapter)
 
@@ -313,8 +409,16 @@ describe('lifecycle tracing', () => {
     const commits = events.filter(event => event.code === 'adapter:commit')
 
     expect(commits).toHaveLength(1)
-    expect(commits[0]?.data).toEqual({ query: { n: 2 }, paths: ['n'], pendingPathCount: 1, source: 'write' })
-    expect(commits[0]?.context).toMatchObject({ batchId: 1, transactionIds: [1] })
+    expect(commits[0]?.data).toEqual({
+      query: { n: 2 },
+      paths: ['n'],
+      pendingPathCount: 1,
+      source: 'write',
+    })
+    expect(commits[0]?.context).toMatchObject({
+      batchId: 1,
+      transactionIds: [1],
+    })
     expect(inOrder(events.map(event => event.code), ['adapter:commit', 'gtq:settle'])).toBe(true)
   })
 
@@ -332,7 +436,9 @@ describe('lifecycle tracing', () => {
       if (event.code === 'adapter:commit') {
         commits.push(event)
       }
-    }, { channel: getDebugChannel(adapter) }))
+    }, {
+      channel: getDebugChannel(adapter),
+    }))
     const app = createApp({})
     installQueryAdapter(app, adapter)
 
@@ -342,13 +448,18 @@ describe('lifecycle tracing', () => {
     await flush()
 
     expect(commits).toHaveLength(1)
-    expect(commits[0]?.data).toMatchObject({ source: 'external', query: { q: 'external' } })
+    expect(commits[0]?.data).toMatchObject({
+      source: 'external',
+      query: { q: 'external' },
+    })
     expect(commits[0]?.context?.batchId).toBeUndefined()
     expect(q.value).toBe('external')
   })
 
   it('keeps completed simulations out of the pending queue and committed URL events', async () => {
-    const adapter = createTestingAdapter({ searchParams: { q: 'initial' } })
+    const adapter = createTestingAdapter({
+      searchParams: { q: 'initial' },
+    })
     const channel = getDebugChannel(adapter)
     const events: DebugEvent[] = []
     trackReporter(addDebugReporter(event => events.push(event), { channel }))
@@ -362,15 +473,25 @@ describe('lifecycle tracing', () => {
 
     const snapshot = getDebugSnapshot(channel)
 
-    expect(snapshot.queues).toEqual([expect.objectContaining({ overlay: {}, overlayKeys: [], scheduled: false })])
-    expect(snapshot.engines).toEqual([expect.objectContaining({ committedExplicitValues: { value: 'initial' }, values: { value: 'simulated' } })])
+    expect(snapshot.queues).toEqual([
+      expect.objectContaining({ overlay: {}, overlayKeys: [], scheduled: false }),
+    ])
+    expect(snapshot.engines).toEqual([
+      expect.objectContaining({
+        committedExplicitValues: { value: 'initial' },
+        values: { value: 'simulated' },
+      }),
+    ])
     expect(events.filter(event => event.code === 'adapter:commit')).toEqual([])
     expect(events.filter(event => event.code === 'gtq:settle')).toHaveLength(1)
   })
 
   it.each(['success', 'failure'] as const)('discards a simulation reset by a reporter during %s', async (outcome) => {
     const onUrlUpdate = vi.fn()
-    const adapter = createTestingAdapter({ searchParams: { q: 'initial' }, onUrlUpdate })
+    const adapter = createTestingAdapter({
+      searchParams: { q: 'initial' },
+      onUrlUpdate,
+    })
     onUrlUpdate.mockImplementationOnce(() => {
       adapter.query.value = { q: 'external' }
       if (outcome === 'failure') {
@@ -391,7 +512,9 @@ describe('lifecycle tracing', () => {
         adapter.resetQueue()
         resetValues.push(q.value)
       }
-    }, { channel: getDebugChannel(adapter) }))
+    }, {
+      channel: getDebugChannel(adapter),
+    }))
 
     q.set('stale')
     await flush()
@@ -415,7 +538,9 @@ describe('lifecycle tracing', () => {
       if (event.code === 'gtq:enqueue' || event.code === 'gtq:flush') {
         seen.push(event.context?.transactionIds)
       }
-    }, { channel: getDebugChannel(adapter) }))
+    }, {
+      channel: getDebugChannel(adapter),
+    }))
 
     const queue = new ThrottledQueue(adapter)
     queue.push({ q: 'x' }, {}, 0)
@@ -431,12 +556,17 @@ describe('lifecycle tracing', () => {
       if (event.code === 'gtq:flush') {
         flushed = event
       }
-    }, { channel: getDebugChannel(adapter) }))
+    }, {
+      channel: getDebugChannel(adapter),
+    }))
 
     new ThrottledQueue(adapter).push({ q: 'phone', page: null }, {}, 0)
     await flush()
 
-    expect(flushed?.data).toMatchObject({ paths: ['q'], query: { q: 'phone' } })
+    expect(flushed?.data).toMatchObject({
+      paths: ['q'],
+      query: { q: 'phone' },
+    })
   })
 
   it('creates a correlation boundary when observation attaches after enqueue', async () => {
@@ -445,7 +575,9 @@ describe('lifecycle tracing', () => {
     queue.push({ q: 'x' }, { history: 'push' }, 0, 7) // disarmed: retains no tx metadata
 
     const events: DebugEvent[] = []
-    trackReporter(addDebugReporter(event => events.push(event), { channel: getDebugChannel(adapter) }))
+    trackReporter(addDebugReporter(event => events.push(event), {
+      channel: getDebugChannel(adapter),
+    }))
     await flush()
 
     const flushed = events.find(event => event.code === 'gtq:flush')
@@ -459,7 +591,9 @@ describe('lifecycle tracing', () => {
   it('correlates an observed flush-skip without leaking options', async () => {
     const adapter = createTestingAdapter()
     const events: DebugEvent[] = []
-    trackReporter(addDebugReporter(event => events.push(event), { channel: getDebugChannel(adapter) }))
+    trackReporter(addDebugReporter(event => events.push(event), {
+      channel: getDebugChannel(adapter),
+    }))
 
     new ThrottledQueue(adapter).push({}, { history: 'push' }, 0)
     await flush()
@@ -488,7 +622,10 @@ describe('lifecycle tracing', () => {
 
     expect(flushIds).toEqual([1, 2])
     expect(coalesces).toHaveLength(1)
-    expect(coalesces[0]?.context).toMatchObject({ batchId: 1, transactionIds: [1, 2] })
+    expect(coalesces[0]?.context).toMatchObject({
+      batchId: 1,
+      transactionIds: [1, 2],
+    })
     expect(coalesces[0]?.data).toMatchObject({ writeCount: 2 })
   })
 
@@ -521,13 +658,22 @@ describe('lifecycle tracing', () => {
       if (event.code === 'adapter:error') {
         failure = event
       }
-    }, { channel: getDebugChannel(adapter) }))
+    }, {
+      channel: getDebugChannel(adapter),
+    }))
 
     new ThrottledQueue(adapter).push({ q: 'x' }, {}, 0, 9)
     await flush()
 
-    expect(failure?.context).toMatchObject({ batchId: 1, transactionIds: [9] })
-    expect(failure?.data).toMatchObject({ adapter: 'rejecting', error: expect.any(Error), rolledBack: ['q'] })
+    expect(failure?.context).toMatchObject({
+      batchId: 1,
+      transactionIds: [9],
+    })
+    expect(failure?.data).toMatchObject({
+      adapter: 'rejecting',
+      error: expect.any(Error),
+      rolledBack: ['q'],
+    })
   })
 
   it('isolates a synchronous custom-adapter failure under the same batch', async () => {
@@ -540,13 +686,22 @@ describe('lifecycle tracing', () => {
       if (event.code === 'adapter:error') {
         failure = event
       }
-    }, { channel: getDebugChannel(adapter) }))
+    }, {
+      channel: getDebugChannel(adapter),
+    }))
 
     new ThrottledQueue(adapter).push({ q: 'x' }, {}, 0, 3)
     await flush()
 
-    expect(failure?.context).toMatchObject({ batchId: 1, transactionIds: [3] })
-    expect(failure?.data).toMatchObject({ adapter: 'custom', error: expect.any(Error), rolledBack: ['q'] })
+    expect(failure?.context).toMatchObject({
+      batchId: 1,
+      transactionIds: [3],
+    })
+    expect(failure?.data).toMatchObject({
+      adapter: 'custom',
+      error: expect.any(Error),
+      rolledBack: ['q'],
+    })
   })
 
   it('orders coalesced transaction ids causally, even inserted out of order', async () => {
@@ -556,7 +711,9 @@ describe('lifecycle tracing', () => {
       if (event.code === 'gtq:flush') {
         flushIds = event.context?.transactionIds
       }
-    }, { channel: getDebugChannel(adapter) }))
+    }, {
+      channel: getDebugChannel(adapter),
+    }))
 
     const queue = new ThrottledQueue(adapter)
     queue.push({ q: 'x' }, {}, 0, 2)
@@ -573,7 +730,9 @@ describe('lifecycle tracing', () => {
       if (event.code === 'gtq:flush') {
         flushIds = event.context?.transactionIds
       }
-    }, { channel: getDebugChannel(adapter) }))
+    }, {
+      channel: getDebugChannel(adapter),
+    }))
 
     const queue = new ThrottledQueue(adapter)
     queue.push({ q: 'x' }, {}, 0, 1)
@@ -591,7 +750,14 @@ describe('lifecycle tracing', () => {
 
     query.patch({ q: 'sale' })
 
-    expect(events).toContainEqual(['tx:start', expect.objectContaining({ id: 1, mode: 'patch', paths: ['q'] })])
+    expect(events).toContainEqual([
+      'tx:start',
+      expect.objectContaining({
+        id: 1,
+        mode: 'patch',
+        paths: ['q'],
+      }),
+    ])
   })
 })
 
@@ -616,7 +782,9 @@ describe('settlement attribution', () => {
     }
     const events: DebugEvent[] = []
     const observe = (): (() => void) => {
-      const dispose = addDebugReporter(event => events.push(event), { channel: getDebugChannel(adapter) })
+      const dispose = addDebugReporter(event => events.push(event), {
+        channel: getDebugChannel(adapter),
+      })
       trackReporter(dispose)
       return dispose
     }
@@ -626,7 +794,15 @@ describe('settlement attribution', () => {
     }
     const eventsOf = (code: string): DebugEvent[] => events.filter(event => event.code === code)
 
-    return { adapter, query, queue: new ThrottledQueue(adapter), events, observe, finish, eventsOf }
+    return {
+      adapter,
+      query,
+      queue: new ThrottledQueue(adapter),
+      events,
+      observe,
+      finish,
+      eventsOf,
+    }
   }
 
   it('settles an observed attempt with its own context after observation detaches and resumes', async () => {
@@ -640,8 +816,13 @@ describe('settlement attribution', () => {
     await finish(0)
 
     const [settled] = eventsOf('gtq:settle')
-    expect(settled?.data).toEqual({ dropped: ['q'] })
-    expect(correlationOf(settled!)).toEqual({ batchId: 1, transactionIds: [1] })
+    expect(settled?.data).toEqual({
+      dropped: ['q'],
+    })
+    expect(correlationOf(settled!)).toEqual({
+      batchId: 1,
+      transactionIds: [1],
+    })
   })
 
   it('keeps a later batch free of the transaction ids of an earlier attempt on the same path', async () => {
@@ -659,15 +840,29 @@ describe('settlement attribution', () => {
 
     expect(adapter.navigate).toHaveBeenCalledTimes(2)
     expect(eventsOf('gtq:flush').map(correlationOf)).toEqual([
-      { batchId: 1, transactionIds: [1] },
+      {
+        batchId: 1,
+        transactionIds: [1],
+      },
       { batchId: 2 },
     ])
     expect(eventsOf('adapter:navigate').map(correlationOf)).toEqual([
-      { batchId: 1, transactionIds: [1] },
+      {
+        batchId: 1,
+        transactionIds: [1],
+      },
       { batchId: 2 },
     ])
-    expect(eventsOf('gtq:settle').map(event => [event.data, correlationOf(event)])).toEqual([
-      [{ dropped: ['q'] }, { batchId: 2 }],
+    expect(eventsOf('gtq:settle').map(event => [
+      event.data,
+      correlationOf(event),
+    ])).toEqual([
+      [
+        {
+          dropped: ['q'],
+        },
+        { batchId: 2 },
+      ],
     ])
   })
 
@@ -680,8 +875,16 @@ describe('settlement attribution', () => {
     await finish(0)
 
     expect(eventsOf('adapter:commit').map(correlationOf)).toEqual([{}])
-    expect(eventsOf('gtq:settle').map(event => [event.data, correlationOf(event)])).toEqual([
-      [{ dropped: ['q'] }, {}],
+    expect(eventsOf('gtq:settle').map(event => [
+      event.data,
+      correlationOf(event),
+    ])).toEqual([
+      [
+        {
+          dropped: ['q'],
+        },
+        {},
+      ],
     ])
   })
 
@@ -696,8 +899,18 @@ describe('settlement attribution', () => {
     await flush()
     await finish(1)
 
-    expect(eventsOf('gtq:flush').map(correlationOf)).toEqual([{ batchId: 1, transactionIds: [2] }])
-    expect(eventsOf('gtq:settle').map(correlationOf)).toEqual([{ batchId: 1, transactionIds: [2] }])
+    expect(eventsOf('gtq:flush').map(correlationOf)).toEqual([
+      {
+        batchId: 1,
+        transactionIds: [2],
+      },
+    ])
+    expect(eventsOf('gtq:settle').map(correlationOf)).toEqual([
+      {
+        batchId: 1,
+        transactionIds: [2],
+      },
+    ])
   })
 
   it('reports every path an external change removes, observed or not', async () => {
@@ -710,8 +923,19 @@ describe('settlement attribution', () => {
     await flush()
 
     expect(queue.overlay.value).toEqual({})
-    expect(eventsOf('gtq:settle').map(event => [event.data, correlationOf(event)])).toEqual([
-      [{ dropped: ['a', 'b'] }, { batchId: 1, transactionIds: [5] }],
+    expect(eventsOf('gtq:settle').map(event => [
+      event.data,
+      correlationOf(event),
+    ])).toEqual([
+      [
+        {
+          dropped: ['a', 'b'],
+        },
+        {
+          batchId: 1,
+          transactionIds: [5],
+        },
+      ],
     ])
   })
 
@@ -724,8 +948,19 @@ describe('settlement attribution', () => {
     query.value = { a: 'x' }
 
     expect(queue.overlay.value).toEqual({ b: 'y' })
-    expect(eventsOf('gtq:settle').map(event => [event.data, correlationOf(event)])).toEqual([
-      [{ dropped: ['a'] }, { batchId: 1, transactionIds: [1, 2] }],
+    expect(eventsOf('gtq:settle').map(event => [
+      event.data,
+      correlationOf(event),
+    ])).toEqual([
+      [
+        {
+          dropped: ['a'],
+        },
+        {
+          batchId: 1,
+          transactionIds: [1, 2],
+        },
+      ],
     ])
 
     await flush()
@@ -739,8 +974,16 @@ describe('settlement attribution', () => {
 
     query.value = { a: 'x' }
 
-    expect(eventsOf('gtq:settle').map(event => [event.data, correlationOf(event)])).toEqual([
-      [{ dropped: ['a'] }, {}],
+    expect(eventsOf('gtq:settle').map(event => [
+      event.data,
+      correlationOf(event),
+    ])).toEqual([
+      [
+        {
+          dropped: ['a'],
+        },
+        {},
+      ],
     ])
   })
 })
@@ -756,7 +999,11 @@ describe('reporter reset during queue events', () => {
   }
 
   function setup(resetOn: string, { hasMemory, onUrlUpdate = vi.fn(), occurrence = 1, afterReset }: SetupOptions = {}) {
-    const adapter = createTestingAdapter({ searchParams: { q: 'initial' }, onUrlUpdate, hasMemory })
+    const adapter = createTestingAdapter({
+      searchParams: { q: 'initial' },
+      onUrlUpdate,
+      hasMemory,
+    })
     const app = createApp({})
     installQueryAdapter(app, adapter)
 
@@ -769,7 +1016,9 @@ describe('reporter reset during queue events', () => {
         adapter.resetQueue()
         afterReset?.(q)
       }
-    }, { channel: getDebugChannel(adapter) }))
+    }, {
+      channel: getDebugChannel(adapter),
+    }))
 
     return { q, adapter, onUrlUpdate, events }
   }
@@ -821,10 +1070,18 @@ describe('reporter reset during queue events', () => {
     await flush()
 
     expect(onUrlUpdate).toHaveBeenCalledOnce()
-    expect(onUrlUpdate.mock.calls[0]?.[0]).toMatchObject({ query: { q: 'fresh' }, options: { history: 'replace' } })
+    expect(onUrlUpdate.mock.calls[0]?.[0]).toMatchObject({
+      query: { q: 'fresh' },
+      options: { history: 'replace' },
+    })
 
     const codes = events.map(event => event.code).filter(code => code.startsWith('gtq:'))
-    expect(codes.slice(0, 4)).toEqual(['gtq:enqueue', 'gtq:reset', 'gtq:enqueue', 'gtq:schedule'])
+    expect(codes.slice(0, 4)).toEqual([
+      'gtq:enqueue',
+      'gtq:reset',
+      'gtq:enqueue',
+      'gtq:schedule',
+    ])
     expect(codes.filter(code => code === 'gtq:coalesce' || code === 'gtq:schedule')).toEqual(['gtq:schedule'])
   })
 
@@ -836,7 +1093,9 @@ describe('reporter reset during queue events', () => {
     await flush()
 
     expect(onUrlUpdate).toHaveBeenCalledOnce()
-    expect(onUrlUpdate.mock.calls[0]?.[0]).toMatchObject({ query: { q: 'fresh' } })
+    expect(onUrlUpdate.mock.calls[0]?.[0]).toMatchObject({
+      query: { q: 'fresh' },
+    })
     expect(events.filter(event => event.code === 'gtq:flush')).toHaveLength(1)
     expect(events.filter(event => event.code === 'gtq:flush-skip')).toHaveLength(0)
   })
@@ -854,7 +1113,9 @@ describe('reporter reset during queue events', () => {
     await flush()
 
     expect(onUrlUpdate).toHaveBeenCalledOnce()
-    expect(onUrlUpdate.mock.calls[0]?.[0]).toMatchObject({ query: { q: 'fresh' } })
+    expect(onUrlUpdate.mock.calls[0]?.[0]).toMatchObject({
+      query: { q: 'fresh' },
+    })
     expect(q.value).toBe('fresh')
     expect(events.filter(event => event.code === 'adapter:commit')).toEqual([])
   })
@@ -873,24 +1134,39 @@ describe('reporter reset during queue events', () => {
     expect(events.filter(event => event.code === 'adapter:navigate')).toHaveLength(1)
   })
 
-  it.each(['gtq:enqueue', 'gtq:schedule', 'gtq:flush', 'adapter:navigate'] as const)('keeps a replacement write made by the reporter that resets on %s', async (resetOn) => {
-    const { q, onUrlUpdate } = setup(resetOn, { afterReset: next => next.set('fresh') })
+  it.each([
+    'gtq:enqueue',
+    'gtq:schedule',
+    'gtq:flush',
+    'adapter:navigate',
+  ] as const)('keeps a replacement write made by the reporter that resets on %s', async (resetOn) => {
+    const { q, onUrlUpdate } = setup(resetOn, {
+      afterReset: next => next.set('fresh'),
+    })
 
     q.set('stale')
     await flush()
 
     expect(onUrlUpdate).toHaveBeenCalledOnce()
-    expect(onUrlUpdate.mock.calls[0]?.[0]).toMatchObject({ query: { q: 'fresh' } })
+    expect(onUrlUpdate.mock.calls[0]?.[0]).toMatchObject({
+      query: { q: 'fresh' },
+    })
     expect(q.value).toBe('fresh')
   })
 
   it.each(['adapter:commit', 'gtq:settle'] as const)('keeps a replacement write made by the reporter that resets on %s', async (resetOn) => {
-    const { q, adapter, onUrlUpdate } = setup(resetOn, { hasMemory: true, afterReset: next => next.set('fresh') })
+    const { q, adapter, onUrlUpdate } = setup(resetOn, {
+      hasMemory: true,
+      afterReset: next => next.set('fresh'),
+    })
 
     q.set('stale')
     await flush()
 
-    expect(onUrlUpdate.mock.calls.map(([event]) => event.query)).toEqual([{ q: 'stale' }, { q: 'fresh' }])
+    expect(onUrlUpdate.mock.calls.map(([event]) => event.query)).toEqual([
+      { q: 'stale' },
+      { q: 'fresh' },
+    ])
     expect(adapter.query.value).toEqual({ q: 'fresh' })
     expect(q.value).toBe('fresh')
   })
@@ -906,26 +1182,36 @@ describe('reporter reset during queue events', () => {
         queue.reset()
         queue.push({ q: 'fresh' }, {}, 0)
       }
-    }, { channel: getDebugChannel(adapter) }))
+    }, {
+      channel: getDebugChannel(adapter),
+    }))
 
     queue.push({}, {}, 0)
     await flush()
 
     expect(onUrlUpdate).toHaveBeenCalledOnce()
-    expect(onUrlUpdate.mock.calls[0]?.[0]).toMatchObject({ query: { q: 'fresh' } })
+    expect(onUrlUpdate.mock.calls[0]?.[0]).toMatchObject({
+      query: { q: 'fresh' },
+    })
   })
 
   it('keeps a replacement write made by the reporter that resets on adapter:error', async () => {
     const onUrlUpdate = vi.fn<OnUrlUpdateFunction>().mockImplementationOnce(() => {
       throw new Error('blocked')
     })
-    const { q } = setup('adapter:error', { hasMemory: true, onUrlUpdate, afterReset: next => next.set('fresh') })
+    const { q } = setup('adapter:error', {
+      hasMemory: true,
+      onUrlUpdate,
+      afterReset: next => next.set('fresh'),
+    })
 
     q.set('stale')
     await flush()
 
     expect(onUrlUpdate).toHaveBeenCalledTimes(2)
-    expect(onUrlUpdate.mock.calls[1]?.[0]).toMatchObject({ query: { q: 'fresh' } })
+    expect(onUrlUpdate.mock.calls[1]?.[0]).toMatchObject({
+      query: { q: 'fresh' },
+    })
     expect(q.value).toBe('fresh')
   })
 })

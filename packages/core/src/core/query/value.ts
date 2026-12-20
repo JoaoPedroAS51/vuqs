@@ -24,16 +24,22 @@ export function getQueryStringArray(value: ParsedQueryValue): string[] {
   if (!Array.isArray(value)) {
     const single = getQueryString(value)
 
-    return single ? [single] : []
+    return single
+      ? [single]
+      : []
   }
 
   return value.flatMap((item) => {
     const single = normalizeString(item)
 
-    return single ? [single] : []
+    return single
+      ? [single]
+      : []
   })
 }
 
 function normalizeString(value: ParsedQueryValue): string | undefined {
-  return typeof value === 'string' && value.trim() ? value : undefined
+  return typeof value === 'string' && value.trim()
+    ? value
+    : undefined
 }

@@ -47,12 +47,21 @@ export function createPresenceValidation(schema: QueryStateSchema): PresenceVali
       validatePresence(tree, descriptor)
     },
     beginRun: ({ stage, projection }) => {
-      const effective = new Set(projection === 'resolved' ? baseGuarantees : [])
+      const effective = new Set(projection === 'resolved'
+        ? baseGuarantees
+        : [])
       const declared = new Set<string>()
 
       return {
         verify: (step) => {
-          verify({ ...step, tree, stage, projection, effective, declared })
+          verify({
+            ...step,
+            tree,
+            stage,
+            projection,
+            effective,
+            declared,
+          })
         },
       }
     },
@@ -85,7 +94,9 @@ function buildNode(param: AnyDefinedQueryParam): Node {
   }
 
   const guaranteed = param.presenceGated !== true
-    && (structure?.staticCandidate?.direct === true || [...nodes.values()].some(node => node.guaranteed))
+    && (structure?.staticCandidate?.direct === true || [
+      ...nodes.values(),
+    ].some(node => node.guaranteed))
 
   return { children: nodes, guaranteed }
 }
@@ -180,7 +191,9 @@ function verify(check: Verification): void {
     throw violation(check, [], 'returned a value that is not a map')
   }
 
-  verifyLevel(check, check.tree, [], isRecord(check.input) ? check.input : undefined, output, optional, false)
+  verifyLevel(check, check.tree, [], isRecord(check.input)
+    ? check.input
+    : undefined, output, optional, false)
 }
 
 function verifyLevel(
@@ -215,16 +228,24 @@ function verifyLevel(
         throw violation(check, path, 'returned a composed value that is not an object')
       }
 
-      verifyLevel(check, node.children, path, isRecord(before) ? before : undefined, after, optional, before === undefined)
+      verifyLevel(check, node.children, path, isRecord(before)
+        ? before
+        : undefined, after, optional, before === undefined)
     }
   }
 }
 
 function violation(check: Verification, path: readonly string[], reason: string): Error {
-  const where = check.stage === 'read' ? `read/${check.projection}` : 'write'
+  const where = check.stage === 'read'
+    ? `read/${check.projection}`
+    : 'write'
 
   const { moduleName, installationId, registrationId } = check.owner
-  const owner = ` (module ${moduleName === undefined ? '' : `"${moduleName}", `}installation #${installationId}, registration #${registrationId})`
+  const owner = ` (module ${moduleName === undefined
+    ? ''
+    : `"${moduleName}", `}installation #${installationId}, registration #${registrationId})`
 
-  return new Error(`[vuqs] pipeline ${where} descriptor #${check.index}${owner} ${reason}${path.length > 0 ? `: ${JSON.stringify(path)}` : ''}.`)
+  return new Error(`[vuqs] pipeline ${where} descriptor #${check.index}${owner} ${reason}${path.length > 0
+    ? `: ${JSON.stringify(path)}`
+    : ''}.`)
 }

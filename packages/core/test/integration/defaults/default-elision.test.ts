@@ -33,7 +33,10 @@ async function writePaired<TSchema extends QueryStateSchema>(
 ): Promise<{ clear: PairedRun, keep: PairedRun }> {
   const result: Partial<Record<'clear' | 'keep', PairedRun>> = {}
 
-  for (const [name, clearOnDefault] of [['clear', true], ['keep', false]] as const) {
+  for (const [name, clearOnDefault] of [
+    ['clear', true],
+    ['keep', false],
+  ] as const) {
     const { q, test } = mount(schema, options.initial ?? {}, clearOnDefault, options.modules)
 
     if (options.defaults !== undefined) {
@@ -41,7 +44,10 @@ async function writePaired<TSchema extends QueryStateSchema>(
     }
     options.write(q)
     await new Promise(resolve => setTimeout(resolve, 0))
-    result[name] = { url: structuredClone(test.query.value), values: { ...q.values } }
+    result[name] = {
+      url: structuredClone(test.query.value),
+      values: { ...q.values },
+    }
     test.dispose()
   }
 
@@ -73,36 +79,59 @@ describe('default omission with composed defaults', () => {
   })
 
   it('omits the representation of a written complete composed default', async () => {
-    const { clear, keep } = await writePaired({ record: record() }, {
+    const { clear, keep } = await writePaired({
+      record: record(),
+    }, {
       initial: { keep: 'me' },
-      defaults: { record: { a: 99 } },
-      write: q => q.patch({ record: { a: 99, c: 2 } }),
+      defaults: {
+        record: { a: 99 },
+      },
+      write: q => q.patch({
+        record: { a: 99, c: 2 },
+      }),
     })
 
     expect(clear.url).toEqual({ keep: 'me' })
     expect(clear.values.record).toEqual({ a: 99, c: 2 })
-    expect(keep.url).toEqual({ keep: 'me', record: { a: '99', c: '2' } })
+    expect(keep.url).toEqual({
+      keep: 'me',
+      record: { a: '99', c: '2' },
+    })
     expect(keep.values.record).toEqual({ a: 99, c: 2 })
   })
 
   it('retains a partial explicit write that differs from the complete candidate under structural equality', async () => {
-    const { clear, keep } = await writePaired({ record: record() }, {
-      write: q => q.patch({ record: { c: 2 } }),
+    const { clear, keep } = await writePaired({
+      record: record(),
+    }, {
+      write: q => q.patch({
+        record: { c: 2 },
+      }),
     })
 
-    expect(clear.url).toEqual({ record: { c: '2' } })
-    expect(keep.url).toEqual({ record: { c: '2' } })
+    expect(clear.url).toEqual({
+      record: { c: '2' },
+    })
+    expect(keep.url).toEqual({
+      record: { c: '2' },
+    })
     expect(clear.values.record).toEqual({ a: 0, c: 2 })
     expect(keep.values.record).toEqual({ a: 0, c: 2 })
   })
 
   it('retains a partial non-default write without injecting defaulted children', async () => {
-    const { clear, keep } = await writePaired({ record: record() }, {
-      write: q => q.patch({ record: { b: 10 } }),
+    const { clear, keep } = await writePaired({
+      record: record(),
+    }, {
+      write: q => q.patch({
+        record: { b: 10 },
+      }),
     })
 
     for (const run of [clear, keep]) {
-      expect(run.url).toEqual({ record: { b: '10' } })
+      expect(run.url).toEqual({
+        record: { b: '10' },
+      })
       expect(run.values.record).toEqual({ a: 0, b: 10, c: 2 })
     }
   })
@@ -115,16 +144,31 @@ describe('default omission with presence gates', () => {
   })
 
   it.each([
-    ['own default before the gate', () => gated().withDefault({ a: 0, b: 100 }).withDefaultsWhenPresent()],
-    ['gate before the own default', () => gated().withDefaultsWhenPresent().withDefault({ a: 0, b: 100 })],
-    ['gate without an own default', () => gated().withDefaultsWhenPresent()],
+    [
+      'own default before the gate',
+      () => gated().withDefault({ a: 0, b: 100 }).withDefaultsWhenPresent(),
+    ],
+    [
+      'gate before the own default',
+      () => gated().withDefaultsWhenPresent().withDefault({ a: 0, b: 100 }),
+    ],
+    [
+      'gate without an own default',
+      () => gated().withDefaultsWhenPresent(),
+    ],
   ])('retains the represented presence of a gated object with %s', async (_name, build) => {
-    const { clear, keep } = await writePaired({ record: build() }, {
-      write: q => q.patch({ record: { a: 0, b: 100 } }),
+    const { clear, keep } = await writePaired({
+      record: build(),
+    }, {
+      write: q => q.patch({
+        record: { a: 0, b: 100 },
+      }),
     })
 
     for (const run of [clear, keep]) {
-      expect(run.url).toEqual({ record: { a: '0', b: '100' } })
+      expect(run.url).toEqual({
+        record: { a: '0', b: '100' },
+      })
       expect(run.values.record).toEqual({ a: 0, b: 100 })
     }
   })
@@ -132,11 +176,17 @@ describe('default omission with presence gates', () => {
   it('retains the represented presence of a prefixed gated object with an own default', async () => {
     const prefixed = queryParam.object('p', gated().withDefault({ a: 0, b: 100 }).withDefaultsWhenPresent())
     const { clear, keep } = await writePaired({ record: prefixed }, {
-      write: q => q.patch({ record: { a: 0, b: 100 } }),
+      write: q => q.patch({
+        record: { a: 0, b: 100 },
+      }),
     })
 
     for (const run of [clear, keep]) {
-      expect(run.url).toEqual({ p: { record: { a: '0', b: '100' } } })
+      expect(run.url).toEqual({
+        p: {
+          record: { a: '0', b: '100' },
+        },
+      })
       expect(run.values.record).toEqual({ a: 0, b: 100 })
     }
   })
@@ -147,12 +197,22 @@ describe('default omission with presence gates', () => {
     }).withDefaultsWhenPresent()
     const parent = queryParam.object('parent', { child })
     const { clear, keep } = await writePaired({ parent }, {
-      write: q => q.patch({ parent: { child: { a: 1 } } }),
+      write: q => q.patch({
+        parent: {
+          child: { a: 1 },
+        },
+      }),
     })
 
     for (const run of [clear, keep]) {
-      expect(run.url).toEqual({ parent: { child: { a: '1' } } })
-      expect(run.values.parent).toEqual({ child: { a: 1 } })
+      expect(run.url).toEqual({
+        parent: {
+          child: { a: '1' },
+        },
+      })
+      expect(run.values.parent).toEqual({
+        child: { a: 1 },
+      })
     }
   })
 
@@ -161,8 +221,12 @@ describe('default omission with presence gates', () => {
       a: queryParam('a', codecs.integer.nullable()),
     }).withDefaultsWhenPresent()
     const { clear, keep } = await writePaired({ record: nullable }, {
-      initial: { record: { a: '4' } },
-      write: q => q.patch({ record: { a: null } }),
+      initial: {
+        record: { a: '4' },
+      },
+      write: q => q.patch({
+        record: { a: null },
+      }),
     })
 
     for (const run of [clear, keep]) {
@@ -176,8 +240,12 @@ describe('default omission with presence gates', () => {
       a: queryParam('a', codecs.integer.nullable()),
     }).withDefault({ a: 2 }).withDefaultsWhenPresent()
     const { clear, keep } = await writePaired({ record: nullable }, {
-      initial: { record: { a: '4' } },
-      write: q => q.patch({ record: { a: null } }),
+      initial: {
+        record: { a: '4' },
+      },
+      write: q => q.patch({
+        record: { a: null },
+      }),
     })
 
     for (const run of [clear, keep]) {
@@ -206,13 +274,23 @@ describe('default omission with null and normalization', () => {
       b: queryParam('b', codecs.integer),
     })
     const nullWrite = await writePaired({ record: object }, {
-      initial: { record: { a: '7' } },
-      defaults: { record: { a: null } },
-      write: q => q.patch({ record: { a: null } }),
+      initial: {
+        record: { a: '7' },
+      },
+      defaults: {
+        record: { a: null },
+      },
+      write: q => q.patch({
+        record: { a: null },
+      }),
     })
     const valueWrite = await writePaired({ record: object }, {
-      defaults: { record: { a: null } },
-      write: q => q.patch({ record: { a: 5 } }),
+      defaults: {
+        record: { a: null },
+      },
+      write: q => q.patch({
+        record: { a: 5 },
+      }),
     })
 
     for (const run of [nullWrite.clear, nullWrite.keep]) {
@@ -238,7 +316,9 @@ describe('default omission with null and normalization', () => {
 
   it('decides eligibility from the normal serialization, not the setter argument', async () => {
     const shifted = createCodec<number>({
-      parse: raw => (raw === undefined ? undefined : Number(raw)),
+      parse: raw => (raw === undefined
+        ? undefined
+        : Number(raw)),
       serialize: value => String(value + 1),
     })
     const n = queryParam('n', shifted.withDefault(1))
@@ -254,7 +334,9 @@ describe('default omission with null and normalization', () => {
 
   it('treats a codec-normalized value equal to the candidate as eligible', async () => {
     const capped = createCodec<number>({
-      parse: raw => (raw === undefined ? undefined : Number(raw)),
+      parse: raw => (raw === undefined
+        ? undefined
+        : Number(raw)),
       serialize: value => String(Math.min(value, 7)),
     })
     const n = queryParam('n', capped.withDefault(7))
@@ -284,7 +366,10 @@ describe('default omission with transformed params', () => {
 
   it('keeps a transformed output default atomic during omission', async () => {
     const hash = queryParam('n', codecs.integer)
-      .transform<string>({ read: v => `#${v}`, write: v => Number(v.slice(1)) })
+      .transform<string>({
+        read: v => `#${v}`,
+        write: v => Number(v.slice(1)),
+      })
     const { clear, keep } = await writePaired({ hash }, {
       defaults: { hash: '#20' },
       write: q => q.patch({ hash: '#20' }),
@@ -297,15 +382,25 @@ describe('default omission with transformed params', () => {
   })
 
   it.each([
-    ['own default before the gate', () => range().withDefault({ a: 0, b: 100 }).withDefaultsWhenPresent()],
-    ['gate before the own default', () => range().withDefaultsWhenPresent().withDefault({ a: 0, b: 100 })],
+    [
+      'own default before the gate',
+      () => range().withDefault({ a: 0, b: 100 }).withDefaultsWhenPresent(),
+    ],
+    [
+      'gate before the own default',
+      () => range().withDefaultsWhenPresent().withDefault({ a: 0, b: 100 }),
+    ],
   ])('cannot justify omission through a gated input candidate with %s', async (_name, build) => {
-    const { clear, keep } = await writePaired({ text: build().transform(text) }, {
+    const { clear, keep } = await writePaired({
+      text: build().transform(text),
+    }, {
       write: q => q.patch({ text: '0:100' }),
     })
 
     for (const run of [clear, keep]) {
-      expect(run.url).toEqual({ range: { a: '0', b: '100' } })
+      expect(run.url).toEqual({
+        range: { a: '0', b: '100' },
+      })
       expect(run.values.text).toBe('0:100')
     }
   })
@@ -318,7 +413,9 @@ describe('default omission with transformed params', () => {
 
     expect(clear.url).toEqual({})
     expect(clear.values.text).toBe('0:100')
-    expect(keep.url).toEqual({ range: { a: '0', b: '100' } })
+    expect(keep.url).toEqual({
+      range: { a: '0', b: '100' },
+    })
     expect(keep.values.text).toBe('0:100')
   })
 })
@@ -327,12 +424,20 @@ describe('default omission with composed pipelines', () => {
   const projections = ['explicit', 'defaults', 'resolved'] as const
 
   it('compares one value domain when the write and read projections differ', async () => {
-    const textSchema = defineQuerySchema({ s: queryParam('s', codecs.string.withDefault('default')) })
+    const textSchema = defineQuerySchema({
+      s: queryParam('s', codecs.string.withDefault('default')),
+    })
     const lowerWriteUpperRead = (core: QueryCore<typeof textSchema>): QueryModuleResult => ({
       api: {},
       pipeline: [
-        core.pipeline.define('write', values => ({ ...values, s: values.s?.toLowerCase() })),
-        ...projections.map(projection => core.pipeline.define('read', values => ({ ...values, s: values.s?.toUpperCase() }), { projection })),
+        core.pipeline.define('write', values => ({
+          ...values,
+          s: values.s?.toLowerCase(),
+        })),
+        ...projections.map(projection => core.pipeline.define('read', values => ({
+          ...values,
+          s: values.s?.toUpperCase(),
+        }), { projection })),
       ],
     })
 
@@ -351,7 +456,16 @@ describe('default omission with composed pipelines', () => {
     const count = queryParam('n', codecs.integer.withDefault(1))
     const hideExplicit: ModuleSetup = core => ({
       api: {},
-      pipeline: [core.pipeline.define('read', ({ n: _n, ...rest }) => rest, { projection: 'explicit', presence: { optional: [['n']] } })],
+      pipeline: [
+        core.pipeline.define('read', ({ n: _n, ...rest }) => rest, {
+          projection: 'explicit',
+          presence: {
+            optional: [
+              ['n'],
+            ],
+          },
+        }),
+      ],
     })
 
     const { clear, keep } = await writePaired({ n: count }, {
@@ -366,17 +480,24 @@ describe('default omission with composed pipelines', () => {
   })
 
   it('compares the projected explicit value with the projected candidate, then the complete final reads', async () => {
-    const textSchema = defineQuerySchema({ s: queryParam('s', codecs.string.withDefault('default')) })
+    const textSchema = defineQuerySchema({
+      s: queryParam('s', codecs.string.withDefault('default')),
+    })
     const upper = (core: QueryCore<typeof textSchema>, projections: ReadonlyArray<'explicit' | 'defaults' | 'resolved'>): QueryModuleResult => ({
       api: {},
       pipeline: projections.map(projection =>
-        core.pipeline.define('read', values => ({ ...values, s: values.s?.toUpperCase() }), { projection }),
+        core.pipeline.define('read', values => ({
+          ...values,
+          s: values.s?.toUpperCase(),
+        }), { projection }),
       ),
     })
 
     // Eligibility compares 'DEFAULT' with 'DEFAULT', and the resolved reads agree, so omission proceeds.
     const all = await writePaired(textSchema, {
-      modules: [core => upper(core, projections)],
+      modules: [
+        core => upper(core, projections),
+      ],
       write: q => q.patch({ s: 'DEFAULT' }),
     })
 
@@ -387,7 +508,9 @@ describe('default omission with composed pipelines', () => {
 
     // The same eligibility is not enough alone: the resolved reads 'DEFAULT' and 'default' differ, so the write stays.
     const partial = await writePaired(textSchema, {
-      modules: [core => upper(core, ['explicit', 'defaults'])],
+      modules: [
+        core => upper(core, ['explicit', 'defaults']),
+      ],
       write: q => q.patch({ s: 'DEFAULT' }),
     })
 
@@ -398,29 +521,55 @@ describe('default omission with composed pipelines', () => {
   })
 
   it('judges every affected read when a changed sibling restores a gated object', async () => {
-    const record = queryParam.object('record', { a: queryParam('a', codecs.integer.withDefault(1)) }).withDefaultsWhenPresent()
+    const record = queryParam.object('record', {
+      a: queryParam('a', codecs.integer.withDefault(1)),
+    }).withDefaultsWhenPresent()
     const flag = queryParam('flag', codecs.boolean.withDefault(false))
     const fillWhenFlagged: ModuleSetup = core => ({
       api: {},
       pipeline: [
-        core.pipeline.define('read', values => values.flag === true && values.record === undefined ? { ...values, record: { a: 1 } } : values, { projection: 'resolved' }),
+        core.pipeline.define('read', values => values.flag === true && values.record === undefined
+          ? {
+              ...values,
+              record: { a: 1 },
+            }
+          : values, { projection: 'resolved' }),
       ],
     })
 
     const { clear, keep } = await writePaired({ record, flag }, {
       modules: [fillWhenFlagged],
-      write: q => q.patch({ record: { a: 1 }, flag: true }),
+      write: q => q.patch({
+        record: { a: 1 },
+        flag: true,
+      }),
     })
 
     expect(clear.url).toEqual({ flag: 'true' })
-    expect(clear.values).toEqual({ record: { a: 1 }, flag: true })
-    expect(keep.url).toEqual({ record: { a: '1' }, flag: 'true' })
-    expect(keep.values).toEqual({ record: { a: 1 }, flag: true })
+    expect(clear.values).toEqual({
+      record: { a: 1 },
+      flag: true,
+    })
+    expect(keep.url).toEqual({
+      record: { a: '1' },
+      flag: 'true',
+    })
+    expect(keep.values).toEqual({
+      record: { a: 1 },
+      flag: true,
+    })
   })
 
   it('retains both objects when each omission is safe alone but unsafe together', async () => {
-    const gated = () => queryParam.object('g', { n: queryParam('n', codecs.integer.withDefault(1)) }).withDefaultsWhenPresent()
-    const schema = { a: gated(), b: queryParam.object('h', { n: queryParam('n', codecs.integer.withDefault(1)) }).withDefaultsWhenPresent() }
+    const gated = () => queryParam.object('g', {
+      n: queryParam('n', codecs.integer.withDefault(1)),
+    }).withDefaultsWhenPresent()
+    const schema = {
+      a: gated(),
+      b: queryParam.object('h', {
+        n: queryParam('n', codecs.integer.withDefault(1)),
+      }).withDefaultsWhenPresent(),
+    }
     const restoreFromSibling: ModuleSetup = core => ({
       api: {},
       pipeline: [
@@ -436,12 +585,21 @@ describe('default omission with composed pipelines', () => {
 
     const { clear, keep } = await writePaired(schema, {
       modules: [restoreFromSibling],
-      write: q => q.patch({ a: { n: 1 }, b: { n: 1 } }),
+      write: q => q.patch({
+        a: { n: 1 },
+        b: { n: 1 },
+      }),
     })
 
     for (const run of [clear, keep]) {
-      expect(run.url).toEqual({ g: { n: '1' }, h: { n: '1' } })
-      expect(run.values).toEqual({ a: { n: 1 }, b: { n: 1 } })
+      expect(run.url).toEqual({
+        g: { n: '1' },
+        h: { n: '1' },
+      })
+      expect(run.values).toEqual({
+        a: { n: 1 },
+        b: { n: 1 },
+      })
     }
   })
 
@@ -464,10 +622,14 @@ describe('default omission with composed pipelines', () => {
           : base.use(withRuntimeDefaults()).use(withActiveParams())
       })
 
-      q.patch({ record: { a: 0, b: 100 } })
+      q.patch({
+        record: { a: 0, b: 100 },
+      })
       await new Promise(resolve => setTimeout(resolve, 0))
 
-      expect(test.query.value).toEqual({ record: { a: '0', b: '100' } })
+      expect(test.query.value).toEqual({
+        record: { a: '0', b: '100' },
+      })
       expect(q.values.record).toEqual({ a: 0, b: 100 })
       expect(q.isActive('record')).toBe(false)
       test.dispose()
@@ -476,19 +638,27 @@ describe('default omission with composed pipelines', () => {
 })
 
 describe('default omission is local to the writing binding', () => {
-  const schema = { value: queryParam('value', codecs.integer) }
+  const schema = {
+    value: queryParam('value', codecs.integer),
+  }
 
   const writeA = async (clearOnDefault: boolean, mountObserver: boolean) => {
     const test = withTestQuery({})
     const a = test.build(() => useQueryStates(schema, { clearOnDefault }).use(withRuntimeDefaults()))
-    const b = mountObserver ? test.build(() => useQueryStates(schema).use(withRuntimeDefaults())) : undefined
+    const b = mountObserver
+      ? test.build(() => useQueryStates(schema).use(withRuntimeDefaults()))
+      : undefined
 
     a.setDefaults({ value: 5 })
     b?.setDefaults({ value: 9 })
     a.patch({ value: 5 })
     await new Promise(resolve => setTimeout(resolve, 0))
 
-    const result = { url: structuredClone(test.query.value), a: a.values.value, b: b?.values.value }
+    const result = {
+      url: structuredClone(test.query.value),
+      a: a.values.value,
+      b: b?.values.value,
+    }
     test.dispose()
 
     return result
@@ -499,7 +669,11 @@ describe('default omission is local to the writing binding', () => {
     const keep = await writeA(false, true)
 
     expect(clear).toEqual({ url: {}, a: 5, b: 9 })
-    expect(keep).toEqual({ url: { value: '5' }, a: 5, b: 5 })
+    expect(keep).toEqual({
+      url: { value: '5' },
+      a: 5,
+      b: 5,
+    })
   })
 
   it('decides the same with or without the observer mounted', async () => {
@@ -529,13 +703,30 @@ describe('default omission is local to the writing binding', () => {
 })
 
 describe('default omission across write interfaces', () => {
-  const schema = { page: queryParam('page', codecs.integer.withDefault(1)) }
+  const schema = {
+    page: queryParam('page', codecs.integer.withDefault(1)),
+  }
   const writers: Array<[string, (q: ReturnType<typeof mount<typeof schema>>['q']) => void]> = [
-    ['a values assignment', (q) => { q.values.page = 1 }],
-    ['patch', q => q.patch({ page: 1 })],
-    ['replace', q => q.replace({ page: 1 })],
-    ['toQueryRefs', (q) => { toQueryRefs(q).page.value = 1 }],
-    ['toQueryRef', (q) => { toQueryRef(q).value = { page: 1 } }],
+    [
+      'a values assignment',
+      (q) => { q.values.page = 1 },
+    ],
+    [
+      'patch',
+      q => q.patch({ page: 1 }),
+    ],
+    [
+      'replace',
+      q => q.replace({ page: 1 }),
+    ],
+    [
+      'toQueryRefs',
+      (q) => { toQueryRefs(q).page.value = 1 },
+    ],
+    [
+      'toQueryRef',
+      (q) => { toQueryRef(q).value = { page: 1 } },
+    ],
   ]
 
   it.each(writers)('applies the same omission through %s', async (_name, write) => {
@@ -554,7 +745,9 @@ describe('default omission across write interfaces', () => {
     page.set(1)
     await new Promise(resolve => setTimeout(resolve, 0))
 
-    expect(test.query.value).toEqual(clearOnDefault ? {} : { page: '1' })
+    expect(test.query.value).toEqual(clearOnDefault
+      ? {}
+      : { page: '1' })
     expect(page.value).toBe(1)
     test.dispose()
   })

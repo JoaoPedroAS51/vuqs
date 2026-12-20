@@ -80,7 +80,10 @@ function installModule<TSchema extends QueryStateSchema>(
   name: string | undefined,
   setup: (core: QueryCore<TSchema>) => QueryModuleResult,
 ): void {
-  const installation: ModuleInstallation = { id: host.nextId(), name }
+  const installation: ModuleInstallation = {
+    id: host.nextId(),
+    name,
+  }
   const scope = createInstallationScope(host)
   const owned = new Set<() => void>()
   let closed = false
@@ -147,8 +150,14 @@ function installModule<TSchema extends QueryStateSchema>(
     const contributions: InstalledContributions = {
       id: installation.id,
       name,
-      defaults: sources.map(source => ({ source, owner: owner(host, installation) })),
-      pipeline: descriptors.map(descriptor => ({ descriptor: descriptor!, owner: owner(host, installation) })),
+      defaults: sources.map(source => ({
+        source,
+        owner: owner(host, installation),
+      })),
+      pipeline: descriptors.map(descriptor => ({
+        descriptor: descriptor!,
+        owner: owner(host, installation),
+      })),
     }
 
     // The module was disposed while its setup ran, so nothing of it is published.
@@ -193,7 +202,11 @@ function createInstallationScope<TSchema extends QueryStateSchema>(host: ModuleH
 }
 
 function owner<TSchema extends QueryStateSchema>(host: ModuleHost<TSchema>, installation: ModuleInstallation): PipelineOwner {
-  return { moduleName: installation.name, installationId: installation.id, registrationId: host.nextId() }
+  return {
+    moduleName: installation.name,
+    installationId: installation.id,
+    registrationId: host.nextId(),
+  }
 }
 
 function moduleName(module: object): string | undefined {

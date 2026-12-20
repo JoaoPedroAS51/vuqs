@@ -12,7 +12,9 @@ const page = useQueryState('page', codecs.integer.withDefault(1))
 const rows = useQueryState('rows', codecs.integer.withDefault(0))
 
 function nextPage(scroll?: boolean | ScrollToOptions) {
-  page.set(page.value + 1, scroll === undefined ? undefined : { scroll })
+  page.set(page.value + 1, scroll === undefined
+    ? undefined
+    : { scroll })
 }
 
 function coalesce() {
@@ -21,7 +23,9 @@ function coalesce() {
 }
 
 function growAndScroll() {
-  rows.set(rows.value + 2, { scroll: { top: 2500 } })
+  rows.set(rows.value + 2, {
+    scroll: { top: 2500 },
+  })
 }
 </script>
 

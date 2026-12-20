@@ -6,7 +6,10 @@ export default defineNuxtPlugin({
   name: 'vuqs:adapter',
   setup(nuxtApp) {
     const { defaultOptions } = useRuntimeConfig().public.vuqs?.adapter ?? {}
-    const adapter = createVueRouterAdapter({ router: useRouter(), defaultOptions })
+    const adapter = createVueRouterAdapter({
+      router: useRouter(),
+      defaultOptions,
+    })
 
     installQueryAdapter(nuxtApp.vueApp, adapter)
   },

@@ -11,7 +11,10 @@ const schema = {
 
 describe('defineQuerySchema', () => {
   it('normalizes a codec with an incidental paths property', () => {
-    const codec = { ...codecs.string, paths: ['other'] }
+    const codec = {
+      ...codecs.string,
+      paths: ['other'],
+    }
     const normalized = defineQuerySchema({ q: codec })
 
     expect(normalized.q).not.toBe(codec)

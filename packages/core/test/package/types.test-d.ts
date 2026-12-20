@@ -39,22 +39,61 @@ declare module '@vuqs/core' {
   }
 }
 
-const withCatalogA = defineQueryModule({ name: 'consumer:catalog-a', states: _core => ({ api: { catalogA: true as const } }) })
-const withCatalogB = defineQueryModule({ name: 'consumer:catalog-b', states: _core => ({ api: { catalogB: 'b' as const } }) })
-const withCatalogC = defineQueryModule({ name: 'consumer:catalog-c', states: _core => ({ api: { catalogC: 3 as const } }) })
-const withCatalogD = defineQueryModule({ name: 'consumer:catalog-d', states: _core => ({ api: { catalogD: ['d'] as const } }) })
-const withCatalogE = defineQueryModule({ name: 'consumer:catalog-e', states: _core => ({ api: { catalogE: { nested: true as const } } }) })
-const withMismatch = defineQueryModule({ name: 'consumer:mismatch', states: () => ({ api: { count: 'not a number' } }) })
+const withCatalogA = defineQueryModule({
+  name: 'consumer:catalog-a',
+  states: _core => ({
+    api: { catalogA: true as const },
+  }),
+})
+const withCatalogB = defineQueryModule({
+  name: 'consumer:catalog-b',
+  states: _core => ({
+    api: { catalogB: 'b' as const },
+  }),
+})
+const withCatalogC = defineQueryModule({
+  name: 'consumer:catalog-c',
+  states: _core => ({
+    api: { catalogC: 3 as const },
+  }),
+})
+const withCatalogD = defineQueryModule({
+  name: 'consumer:catalog-d',
+  states: _core => ({
+    api: {
+      catalogD: ['d'] as const,
+    },
+  }),
+})
+const withCatalogE = defineQueryModule({
+  name: 'consumer:catalog-e',
+  states: _core => ({
+    api: {
+      catalogE: { nested: true as const },
+    },
+  }),
+})
+const withMismatch = defineQueryModule({
+  name: 'consumer:mismatch',
+  states: () => ({
+    api: { count: 'not a number' },
+  }),
+})
 
 const withExplicitValue = defineQueryModule({
   name: 'consumer:explicit-value',
   states: <TSchema extends QueryStateSchema>(
     core: QueryCore<TSchema>,
     _options?: { tag?: string },
-  ): { api: { explicitSnapshot: QueryStateValues<TSchema> } } => ({ api: { explicitSnapshot: core.state.explicitValues.value } }),
+  ): { api: { explicitSnapshot: QueryStateValues<TSchema> } } => ({
+    api: { explicitSnapshot: core.state.explicitValues.value },
+  }),
 })
 
-const schema = defineQuerySchema({ page: codecs.integer.withDefault(1), q: codecs.string })
+const schema = defineQuerySchema({
+  page: codecs.integer.withDefault(1),
+  q: codecs.string,
+})
 const grouped = useQueryStates(schema).use(withActiveParams()).use(withRuntimeDefaults()).use(withExplicitValue())
 const single = useQueryState('page', codecs.integer.withDefault(1)).use(withActiveParams()).use(withRuntimeDefaults())
 
@@ -82,10 +121,18 @@ const validator: StandardSchemaV1<unknown, Payload> = {
   '~standard': {
     version: 1,
     vendor: 'consumer',
-    validate: value => ({ value: { id: String(value) } }),
+    validate: value => ({
+      value: {
+        id: String(value),
+      },
+    }),
   },
 }
-const callback = (value: unknown): Payload => ({ id: String(value) })
+function callback(value: unknown): Payload {
+  return {
+    id: String(value),
+  }
+}
 declare const validation: typeof validator | typeof callback
 
 expectTypeOf(codecs.json({ validate: validator })).toEqualTypeOf<Codec<Payload>>()
@@ -111,17 +158,27 @@ expectTypeOf(composed.values.record).toEqualTypeOf<{ a: number, b: number }>()
 expectTypeOf(composedSingle.value).toEqualTypeOf<{ a: number, b: number }>()
 expectTypeOf(composed.explicitValues.record).toEqualTypeOf<{ a?: number, b?: number } | undefined>()
 expectTypeOf(composedSingle.explicitValue.value).toEqualTypeOf<{ a?: number, b?: number } | undefined>()
-composed.patch({ record: { b: 10 } })
+composed.patch({
+  record: { b: 10 },
+})
 composedSingle.set({ b: 10 })
-composed.setDefaults({ record: { a: 10 } })
+composed.setDefaults({
+  record: { a: 10 },
+})
 composedSingle.setDefault({ a: 10 })
 // @ts-expect-error - direct assignment keeps the projected read type
 composed.values.record = { b: 10 }
-// @ts-expect-error - numeric child
-composed.patch({ record: { b: 'x' } })
-// @ts-expect-error - numeric child
-composed.setDefaults({ record: { a: 'x' } })
-queryParam.object({ nested: record }).withDefault({ nested: { a: 20 } })
+composed.patch({
+  // @ts-expect-error - numeric child
+  record: { b: 'x' },
+})
+composed.setDefaults({
+  // @ts-expect-error - numeric child
+  record: { a: 'x' },
+})
+queryParam.object({ nested: record }).withDefault({
+  nested: { a: 20 },
+})
 
 // Pipeline descriptors
 const pipelineSchema = defineQuerySchema({
@@ -137,11 +194,19 @@ expectTypeOf<['payload', 'items']>().not.toExtend<PipelinePath<typeof pipelineSc
 
 const guaranteeValue = pipeline.define('read', values => ({ ...values, value: values.value ?? 1 }), {
   projection: 'resolved',
-  presence: { required: [['value']] },
+  presence: {
+    required: [
+      ['value'],
+    ],
+  },
 })
 const omitValue = pipeline.define('read', values => ({ ...values, value: undefined }), {
   projection: 'resolved',
-  presence: { optional: [['value']] },
+  presence: {
+    optional: [
+      ['value'],
+    ],
+  },
 })
 const copyRecord = pipeline.define('write', values => ({ ...values }))
 
@@ -152,12 +217,22 @@ expectTypeOf<ApplyPipelineEffects<{ value: number | undefined }, [typeof guarant
 expectTypeOf(copyRecord).toExtend<PipelineDescriptor<'write'>>()
 expectTypeOf(omitValue).not.toBeAny()
 // @ts-expect-error - payload internals are not addressable
-pipeline.define('read', values => values, { projection: 'resolved', presence: { optional: [['payload', 'items']] } })
+pipeline.define('read', values => values, {
+  projection: 'resolved',
+  presence: {
+    optional: [
+      ['payload', 'items'],
+    ],
+  },
+})
 
 // Context navigation callbacks infer their domain from the active source
 type Tab = 'products' | 'orders'
 const tab = ref<Tab>('products')
-const contextSchema = defineQuerySchema({ q: codecs.string, category: codecs.literal(['cpu', 'gpu'] as const) })
+const contextSchema = defineQuerySchema({
+  q: codecs.string,
+  category: codecs.literal(['cpu', 'gpu'] as const),
+})
 const fromRef = useQueryStates(contextSchema).use(withContext({
   active: tab,
   navigate: (target) => {
@@ -166,7 +241,9 @@ const fromRef = useQueryStates(contextSchema).use(withContext({
 }))
 const fromComputed = useQueryStates(contextSchema).use(withContext({
   active: computed(() => tab.value),
-  only: { category: ['products'] },
+  only: {
+    category: ['products'],
+  },
   navigate: (target) => {
     expectTypeOf(target).toEqualTypeOf<Tab>()
   },
@@ -198,7 +275,10 @@ expectTypeOf(fromGetter.activeContext.value).toEqualTypeOf<Tab>()
 expectTypeOf(fromLiteral.activeContext.value).toEqualTypeOf<'products'>()
 expectTypeOf(widened.activeContext.value).toEqualTypeOf<string>()
 // @ts-expect-error - the callback accepts a different context union
-useQueryStates(contextSchema).use(withContext({ active: tab, navigate: (_target: 'other') => {} }))
+useQueryStates(contextSchema).use(withContext({
+  active: tab,
+  navigate: (_target: 'other') => {},
+}))
 
 // Storage controls on grouped and single state
 declare const storage: QueryStorage
@@ -247,8 +327,18 @@ const facetSchema = defineQuerySchema({
   label: codecs.string,
   reset: codecs.string.withDefault('fallback'),
 })
-const restrictedFacet = useQueryStates(facetSchema).use(withContext({ active: tab, preserve: ['page', 'reset'], only: { page: ['products'] } }))
-const restrictedSingle = useQueryState('page', codecs.integer.withDefault(1)).use(withContext({ active: tab, preserve: true, only: ['products'] }))
+const restrictedFacet = useQueryStates(facetSchema).use(withContext({
+  active: tab,
+  preserve: ['page', 'reset'],
+  only: {
+    page: ['products'],
+  },
+}))
+const restrictedSingle = useQueryState('page', codecs.integer.withDefault(1)).use(withContext({
+  active: tab,
+  preserve: true,
+  only: ['products'],
+}))
 
 expectTypeOf(restrictedFacet.values.page).toEqualTypeOf<number | undefined>()
 expectTypeOf(restrictedFacet.values.size).toEqualTypeOf<number>()
@@ -261,19 +351,31 @@ expectTypeOf(toQueryRefs(restrictedFacet).size.value).toEqualTypeOf<number>()
 const optionalNumber = defineQueryModule({
   states: core => ({
     api: {},
-    pipeline: [core.pipeline.define('read', values => ({ ...values, label: undefined }), {
-      projection: 'resolved',
-      presence: { optional: [['page']] },
-    })],
+    pipeline: [
+      core.pipeline.define('read', values => ({ ...values, label: undefined }), {
+        projection: 'resolved',
+        presence: {
+          optional: [
+            ['page'],
+          ],
+        },
+      }),
+    ],
   }),
 })
 const guaranteeNumber = defineQueryModule({
   states: core => ({
     api: {},
-    pipeline: [core.pipeline.define('read', values => ({ ...values, page: values.page ?? 1 }), {
-      projection: 'resolved',
-      presence: { required: [['page']] },
-    })],
+    pipeline: [
+      core.pipeline.define('read', values => ({ ...values, page: values.page ?? 1 }), {
+        projection: 'resolved',
+        presence: {
+          required: [
+            ['page'],
+          ],
+        },
+      }),
+    ],
   }),
 })
 const guaranteedLast = useQueryStates(facetSchema).use(optionalNumber()).use(guaranteeNumber())

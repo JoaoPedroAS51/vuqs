@@ -24,7 +24,12 @@ interface TestBrowser {
 
 export function makeBrowser(initial = 'https://example.com/products?utm=campaign#results'): TestBrowser {
   const events = new EventTarget()
-  const entries: HistoryEntry[] = [{ url: new URL(initial), state: { existing: 'state' } }]
+  const entries: HistoryEntry[] = [
+    {
+      url: new URL(initial),
+      state: { existing: 'state' },
+    },
+  ]
   let index = 0
   const current = (): HistoryEntry => entries[index]
   const browser = {
@@ -32,11 +37,17 @@ export function makeBrowser(initial = 'https://example.com/products?utm=campaign
     history: {
       get state() { return current().state },
       pushState: vi.fn((state, _unused, url: string) => {
-        entries.splice(index + 1, entries.length, { url: new URL(url, current().url), state })
+        entries.splice(index + 1, entries.length, {
+          url: new URL(url, current().url),
+          state,
+        })
         index++
       }),
       replaceState: vi.fn((state, _unused, url: string) => {
-        entries[index] = { url: new URL(url, current().url), state }
+        entries[index] = {
+          url: new URL(url, current().url),
+          state,
+        }
       }),
       back() {
         index--

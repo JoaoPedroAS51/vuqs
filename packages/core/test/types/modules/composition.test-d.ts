@@ -17,7 +17,13 @@ describe('module composition', () => {
 
     const q = useQueryStates(schema)
       .use(withRuntimeDefaults())
-      .use(withContext({ active: tab, preserve: ['q'], only: { category: ['products'] } }))
+      .use(withContext({
+        active: tab,
+        preserve: ['q'],
+        only: {
+          category: ['products'],
+        },
+      }))
 
     expectTypeOf(q.values.q).toEqualTypeOf<string | undefined>()
     expectTypeOf(q.explicitValues.q).toEqualTypeOf<string | undefined>()

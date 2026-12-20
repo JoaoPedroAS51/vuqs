@@ -12,7 +12,9 @@ const schema = {
 
 describe('withActiveParams inference', () => {
   it('adds schema-keyed activity APIs to useQueryStates', () => {
-    const q = useQueryStates(schema).use(withActiveParams({ exclude: ['category'] }))
+    const q = useQueryStates(schema).use(withActiveParams({
+      exclude: ['category'],
+    }))
 
     expectTypeOf(q.activeKeys.value).toEqualTypeOf<readonly ('q' | 'category')[]>()
     expectTypeOf(q.activeCount.value).toEqualTypeOf<number>()
@@ -22,14 +24,20 @@ describe('withActiveParams inference', () => {
     expectTypeOf(q.isActive).parameter(0).toEqualTypeOf<'q' | 'category'>()
 
     // @ts-expect-error exclude only accepts schema keys
-    useQueryStates(schema).use(withActiveParams({ exclude: ['nope'] }))
+    useQueryStates(schema).use(withActiveParams({
+      exclude: ['nope'],
+    }))
   })
 
   it('supports the schema-targeted grouped form', () => {
-    useQueryStates(schema).use(withActiveParams(schema, { exclude: ['q'] }))
+    useQueryStates(schema).use(withActiveParams(schema, {
+      exclude: ['q'],
+    }))
 
     // @ts-expect-error exclude only accepts keys from the targeted schema
-    withActiveParams(schema, { exclude: ['nope'] })
+    withActiveParams(schema, {
+      exclude: ['nope'],
+    })
   })
 
   it('adds a computed isActive flag to useQueryState', () => {
@@ -38,6 +46,8 @@ describe('withActiveParams inference', () => {
     expectTypeOf(q.isActive.value).toEqualTypeOf<boolean>()
 
     // @ts-expect-error exclude is a grouped-only option
-    useQueryState('q').use(withActiveParams({ exclude: ['q'] }))
+    useQueryState('q').use(withActiveParams({
+      exclude: ['q'],
+    }))
   })
 })

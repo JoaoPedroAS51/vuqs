@@ -14,7 +14,10 @@ describe('createInstallationRegistry', () => {
     registry.publish(installation(2))
     stop()
 
-    expect(seen).toEqual([[1], [1, 2]])
+    expect(seen).toEqual([
+      [1],
+      [1, 2],
+    ])
   })
 
   it('removes an installation by identity and keeps the others', () => {

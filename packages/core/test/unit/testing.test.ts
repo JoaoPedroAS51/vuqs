@@ -42,7 +42,9 @@ describe('testSerializeThenParse', () => {
 
   it('throws when parse(serialize(input)) does not equal input', () => {
     const lossy = createCodec<number>({
-      parse: raw => (raw === null || raw === undefined ? undefined : Number(String(raw).slice(0, 1))),
+      parse: raw => (raw === null || raw === undefined
+        ? undefined
+        : Number(String(raw).slice(0, 1))),
       serialize: value => String(value),
     })
 
@@ -53,7 +55,9 @@ describe('testSerializeThenParse', () => {
 
   it('formats an object input/parsed value as JSON in the error message', () => {
     const lossy = createCodec<{ n: number }>({
-      parse: raw => (raw === null || raw === undefined ? undefined : { n: Number(raw) + 1 }),
+      parse: raw => (raw === null || raw === undefined
+        ? undefined
+        : { n: Number(raw) + 1 }),
       serialize: value => String(value.n),
     })
 
@@ -101,7 +105,9 @@ describe('testParseThenSerialize', () => {
 
   it('throws when serialize(parse(serialized)) does not equal serialized', () => {
     const normalizing = createCodec<number>({
-      parse: raw => (typeof raw === 'string' ? Number(raw) : undefined),
+      parse: raw => (typeof raw === 'string'
+        ? Number(raw)
+        : undefined),
       serialize: value => String(Math.abs(value)),
     })
 
@@ -170,8 +176,12 @@ describe('isCodecBijective', () => {
     // An asymmetric `eq` can pass both round-trip checks even though `eq` must be
     // an equivalence relation. The direct input comparison detects it.
     const asymmetric = createCodec<number>({
-      parse: raw => (raw === '5' ? 6 : Number(raw)),
-      serialize: value => String(value === 6 ? 5 : value),
+      parse: raw => (raw === '5'
+        ? 6
+        : Number(raw)),
+      serialize: value => String(value === 6
+        ? 5
+        : value),
       eq: (a, b) => a <= b,
     })
 

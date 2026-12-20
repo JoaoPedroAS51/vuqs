@@ -11,7 +11,9 @@ describe('createWebStorage', () => {
       },
       clear: () => values.clear(),
       getItem: (key: string) => values.get(key) ?? null,
-      key: index => [...values.keys()][index] ?? null,
+      key: index => [
+        ...values.keys(),
+      ][index] ?? null,
       setItem: (key: string, value: string) => {
         values.set(key, value)
       },

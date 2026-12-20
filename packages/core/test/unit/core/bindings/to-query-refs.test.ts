@@ -83,7 +83,9 @@ describe('toQueryRefs explicit partial composed writes', () => {
     }
     await flush()
 
-    expect(query.value).toEqual({ record: { b: '10' } })
+    expect(query.value).toEqual({
+      record: { b: '10' },
+    })
     expect(refs.record.value).toEqual({ a: 0, b: 10 })
   })
 })

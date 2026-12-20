@@ -84,7 +84,10 @@ describe('query transactions', () => {
 
     expect(onUrlUpdate).toHaveBeenCalledOnce()
     expect(onUrlUpdate).toHaveBeenCalledWith(expect.objectContaining({
-      query: { q: 'sale', filters: { sort: 'name' } },
+      query: {
+        q: 'sale',
+        filters: { sort: 'name' },
+      },
       options: expect.objectContaining({ history: 'push' }),
     }))
   })
@@ -106,17 +109,31 @@ describe('query transactions', () => {
       () => engine.state.explicitValues.value.q,
       (value) => {
         if (value === 'outer') {
-          engine.query.transact({ mode: 'patch', values: { sort: 'inner' } })
+          engine.query.transact({
+            mode: 'patch',
+            values: { sort: 'inner' },
+          })
         }
       },
       { flush: 'sync' },
     ))
 
-    engine.query.transact({ mode: 'patch', values: { q: 'outer' } })
+    engine.query.transact({
+      mode: 'patch',
+      values: { q: 'outer' },
+    })
 
     expect(starts).toEqual([
-      { id: 1, keys: ['q'], explicitValues: { q: 'outer', sort: 'inner' } },
-      { id: 2, keys: ['sort'], explicitValues: { q: 'outer', sort: 'inner' } },
+      {
+        id: 1,
+        keys: ['q'],
+        explicitValues: { q: 'outer', sort: 'inner' },
+      },
+      {
+        id: 2,
+        keys: ['sort'],
+        explicitValues: { q: 'outer', sort: 'inner' },
+      },
     ])
   })
 
@@ -127,16 +144,26 @@ describe('query transactions', () => {
     engine.query.transactions.observe({ start: starts })
 
     engine.query.transact({ mode: 'patch', values: {} })
-    engine.query.transact({ mode: 'patch', values: { q: 'sale' } })
+    engine.query.transact({
+      mode: 'patch',
+      values: { q: 'sale' },
+    })
 
     expect(starts).toHaveBeenCalledOnce()
-    expect(starts).toHaveBeenCalledWith(expect.objectContaining({ id: 1, keys: ['q'] }))
+    expect(starts).toHaveBeenCalledWith(expect.objectContaining({
+      id: 1,
+      keys: ['q'],
+    }))
   })
 
   it('clears explicit undefined entries and preserves omitted params in a patch', async () => {
     const onUrlUpdate = vi.fn()
     const adapter = createTestingAdapter({
-      searchParams: { q: 'phone', filters: { sort: 'name', keep: '' }, other: 'keep' },
+      searchParams: {
+        q: 'phone',
+        filters: { sort: 'name', keep: '' },
+        other: 'keep',
+      },
       hasMemory: true,
       onUrlUpdate,
     })
@@ -144,7 +171,10 @@ describe('query transactions', () => {
     const starts = vi.fn()
     engine.query.transactions.observe({ start: starts })
 
-    engine.query.transact({ mode: 'patch', values: { sort: undefined } })
+    engine.query.transact({
+      mode: 'patch',
+      values: { sort: undefined },
+    })
 
     expect(starts).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
       id: 1,
@@ -156,20 +186,30 @@ describe('query transactions', () => {
 
     await flush()
 
-    expect(adapter.query.value).toEqual({ q: 'phone', filters: { keep: '' }, other: 'keep' })
+    expect(adapter.query.value).toEqual({
+      q: 'phone',
+      filters: { keep: '' },
+      other: 'keep',
+    })
     expect(onUrlUpdate).toHaveBeenCalledOnce()
   })
 
   it('treats absent and undefined replace entries as clears', async () => {
     const adapter = createTestingAdapter({
-      searchParams: { q: 'phone', filters: { sort: 'name' } },
+      searchParams: {
+        q: 'phone',
+        filters: { sort: 'name' },
+      },
       hasMemory: true,
     })
     const { engine } = createEngine(adapter, schema)
     const starts = vi.fn()
     engine.query.transactions.observe({ start: starts })
 
-    engine.query.transact({ mode: 'replace', values: { q: undefined } })
+    engine.query.transact({
+      mode: 'replace',
+      values: { q: undefined },
+    })
 
     expect(starts).toHaveBeenCalledWith(expect.objectContaining({
       mode: 'replace',
@@ -211,7 +251,9 @@ describe('query transactions', () => {
     })
     installWrite(engine, values => ({
       ...values,
-      page: typeof values.page === 'number' ? values.page + 1 : values.page,
+      page: typeof values.page === 'number'
+        ? values.page + 1
+        : values.page,
     }))
 
     engine.query.transact({
@@ -226,15 +268,24 @@ describe('query transactions', () => {
 
   it.each(['patch', 'replace'] as const)('preserves null as a codec value during %s', async (mode) => {
     const nullable = createCodec<string | null>({
-      parse: raw => raw === 'null' ? null : typeof raw === 'string' ? raw : undefined,
-      serialize: value => value === null ? 'null' : value,
+      parse: raw => raw === 'null'
+        ? null
+        : typeof raw === 'string'
+          ? raw
+          : undefined,
+      serialize: value => value === null
+        ? 'null'
+        : value,
     })
     const adapter = createTestingAdapter({ hasMemory: true })
     const { engine } = createEngine(adapter, {
       value: queryParam('value', nullable),
     })
 
-    engine.query.transact({ mode, values: { value: null } })
+    engine.query.transact({
+      mode,
+      values: { value: null },
+    })
 
     expect(engine.state.explicitValues.value).toEqual({ value: null })
     await flush()
@@ -243,17 +294,32 @@ describe('query transactions', () => {
 
   it('emits starts for explicit no-op writes without suppressing navigation', async () => {
     const onUrlUpdate = vi.fn()
-    const adapter = createTestingAdapter({ searchParams: { q: 'same' }, onUrlUpdate })
+    const adapter = createTestingAdapter({
+      searchParams: { q: 'same' },
+      onUrlUpdate,
+    })
     const { engine } = createEngine(adapter, schema)
     const starts = vi.fn()
     engine.query.transactions.observe({ start: starts })
 
-    engine.query.transact({ mode: 'patch', values: { q: 'same' } })
-    engine.query.transact({ mode: 'patch', values: { sort: undefined } })
+    engine.query.transact({
+      mode: 'patch',
+      values: { q: 'same' },
+    })
+    engine.query.transact({
+      mode: 'patch',
+      values: { sort: undefined },
+    })
 
     expect(starts).toHaveBeenCalledTimes(2)
-    expect(starts.mock.calls[0]![0]).toMatchObject({ id: 1, keys: ['q'] })
-    expect(starts.mock.calls[1]![0]).toMatchObject({ id: 2, keys: ['sort'] })
+    expect(starts.mock.calls[0]![0]).toMatchObject({
+      id: 1,
+      keys: ['q'],
+    })
+    expect(starts.mock.calls[1]![0]).toMatchObject({
+      id: 2,
+      keys: ['sort'],
+    })
 
     await flush()
     expect(onUrlUpdate).toHaveBeenCalledOnce()
@@ -301,7 +367,10 @@ describe('query transactions', () => {
     const starts = vi.fn()
     observer.query.transactions.observe({ start: starts })
 
-    writer.query.transact({ mode: 'patch', values: { q: 'sale', sort: 'name' } })
+    writer.query.transact({
+      mode: 'patch',
+      values: { q: 'sale', sort: 'name' },
+    })
 
     expect(starts).toHaveBeenCalledWith(expect.objectContaining({
       mode: 'patch',
@@ -325,7 +394,10 @@ describe('query transactions', () => {
     sibling.query.transactions.observe({ start: siblingStart })
     isolated.query.transactions.observe({ start: isolatedStart })
 
-    writer.query.transact({ mode: 'patch', values: { q: 'sale' } })
+    writer.query.transact({
+      mode: 'patch',
+      values: { q: 'sale' },
+    })
 
     expect(siblingStart).not.toHaveBeenCalled()
     expect(isolatedStart).not.toHaveBeenCalled()
@@ -351,12 +423,18 @@ describe('query transactions', () => {
     })
     const stop = engine.query.transactions.observe({ start: surviving })
 
-    engine.query.transact({ mode: 'patch', values: { q: 'one' } })
+    engine.query.transact({
+      mode: 'patch',
+      values: { q: 'one' },
+    })
     expect(surviving).toHaveBeenCalledOnce()
     expect(late).not.toHaveBeenCalled()
 
     stop()
-    engine.query.transact({ mode: 'patch', values: { q: 'two' } })
+    engine.query.transact({
+      mode: 'patch',
+      values: { q: 'two' },
+    })
 
     expect(surviving).toHaveBeenCalledOnce()
     expect(late).toHaveBeenCalledOnce()
@@ -375,16 +453,28 @@ describe('query transactions', () => {
         starts.push(transaction)
 
         if (transaction.id === 1) {
-          engine.query.transact({ mode: 'patch', values: { sort: 'name' } })
+          engine.query.transact({
+            mode: 'patch',
+            values: { sort: 'name' },
+          })
         }
       },
     })
 
-    engine.query.transact({ mode: 'patch', values: { q: 'sale' } })
+    engine.query.transact({
+      mode: 'patch',
+      values: { q: 'sale' },
+    })
 
     expect(starts).toEqual([
-      expect.objectContaining({ id: 1, keys: ['q'] }),
-      expect.objectContaining({ id: 2, keys: ['sort'] }),
+      expect.objectContaining({
+        id: 1,
+        keys: ['q'],
+      }),
+      expect.objectContaining({
+        id: 2,
+        keys: ['sort'],
+      }),
     ])
   })
 
@@ -411,7 +501,10 @@ describe('full-request write policy', () => {
     const write = vi.fn((values: Record<string, unknown>) => values)
     installWrite(engine, write)
 
-    engine.query.transact({ mode: 'patch', values: { q: 'sale', sort: 'name' } })
+    engine.query.transact({
+      mode: 'patch',
+      values: { q: 'sale', sort: 'name' },
+    })
 
     expect(write).toHaveBeenCalledOnce()
     expect(write.mock.calls[0]![0]).toEqual({ q: 'sale', sort: 'name' })
@@ -424,12 +517,18 @@ describe('full-request write policy', () => {
     engine.query.transactions.observe({ start: starts })
     installWrite(engine, values => ({ ...values, sort: 'added' }))
 
-    engine.query.transact({ mode: 'patch', values: { q: 'sale' } })
+    engine.query.transact({
+      mode: 'patch',
+      values: { q: 'sale' },
+    })
 
     expect(starts).toHaveBeenCalledOnce()
     expect(starts.mock.calls[0]![0].keys).toEqual(['q', 'sort'])
     await flush()
-    expect(adapter.query.value).toEqual({ q: 'sale', filters: { sort: 'added' } })
+    expect(adapter.query.value).toEqual({
+      q: 'sale',
+      filters: { sort: 'added' },
+    })
   })
 
   it('clears a param introduced by an earlier callback and removed by a later one', async () => {
@@ -439,20 +538,33 @@ describe('full-request write policy', () => {
     })
     const { engine } = createEngine(adapter, wide)
     installWrite(engine, values => ({ ...values, sort: 'introduced' }))
-    installWrite(engine, ({ sort: _sort, ...rest }) => rest, { optional: [['sort']] })
+    installWrite(engine, ({ sort: _sort, ...rest }) => rest, {
+      optional: [
+        ['sort'],
+      ],
+    })
 
-    engine.query.transact({ mode: 'patch', values: { q: 'sale' } })
+    engine.query.transact({
+      mode: 'patch',
+      values: { q: 'sale' },
+    })
 
     await flush()
     expect(adapter.query.value).toEqual({ q: 'sale', page: '3' })
   })
 
   it('leaves a param the patch and callbacks never touched unchanged', async () => {
-    const adapter = createTestingAdapter({ searchParams: { page: '3' }, hasMemory: true })
+    const adapter = createTestingAdapter({
+      searchParams: { page: '3' },
+      hasMemory: true,
+    })
     const { engine } = createEngine(adapter, wide)
     installWrite(engine, values => values)
 
-    engine.query.transact({ mode: 'patch', values: { q: 'sale' } })
+    engine.query.transact({
+      mode: 'patch',
+      values: { q: 'sale' },
+    })
 
     await flush()
     expect(adapter.query.value).toEqual({ q: 'sale', page: '3' })
@@ -466,7 +578,10 @@ describe('full-request write policy', () => {
     engine.query.transactions.observe({ start: starts })
     installWrite(engine, values => ({ ...values, unknown: 'value' }))
 
-    expect(() => engine.query.transact({ mode: 'patch', values: { q: 'sale' } })).toThrow(/unknown/)
+    expect(() => engine.query.transact({
+      mode: 'patch',
+      values: { q: 'sale' },
+    })).toThrow(/unknown/)
 
     expect(engine.state.explicitValues.value).toEqual({})
     expect(starts).not.toHaveBeenCalled()
@@ -476,18 +591,26 @@ describe('full-request write policy', () => {
 
   it('publishes no earlier part when a later param fails to serialize', async () => {
     const failing = createCodec<string>({
-      parse: raw => typeof raw === 'string' ? raw : undefined,
+      parse: raw => typeof raw === 'string'
+        ? raw
+        : undefined,
       serialize: () => {
         throw new Error('cannot encode')
       },
     })
     const onUrlUpdate = vi.fn()
     const adapter = createTestingAdapter({ onUrlUpdate })
-    const { engine } = createEngine(adapter, { q: queryParam('q', codecs.string), bad: queryParam('bad', failing) })
+    const { engine } = createEngine(adapter, {
+      q: queryParam('q', codecs.string),
+      bad: queryParam('bad', failing),
+    })
     const starts = vi.fn()
     engine.query.transactions.observe({ start: starts })
 
-    expect(() => engine.query.transact({ mode: 'patch', values: { q: 'sale', bad: 'x' } })).toThrow('cannot encode')
+    expect(() => engine.query.transact({
+      mode: 'patch',
+      values: { q: 'sale', bad: 'x' },
+    })).toThrow('cannot encode')
 
     expect(engine.state.explicitValues.value).toEqual({})
     expect(starts).not.toHaveBeenCalled()
@@ -496,19 +619,43 @@ describe('full-request write policy', () => {
   })
 
   it('hands callbacks the request as supplied, including explicit undefined and set metadata only', () => {
-    const adapter = createTestingAdapter({ searchParams: { q: 'old' }, hasMemory: true })
+    const adapter = createTestingAdapter({
+      searchParams: { q: 'old' },
+      hasMemory: true,
+    })
     const { engine } = createEngine(adapter, wide)
     const origin = Symbol('module')
     const seen: Array<{ request: Record<string, unknown>, values: Record<string, unknown> }> = []
     installWrite(engine, (values, context) => {
       seen.push({ request: context.request, values })
       return values
-    }, { optional: [['q']] })
+    }, {
+      optional: [
+        ['q'],
+      ],
+    })
 
-    engine.query.transact({ mode: 'patch', values: { q: undefined, page: 2 }, origin, navigation: { history: 'push' }, clearOnDefault: false, defaultPolicy: 'preserve-explicit' })
-    engine.query.transact({ mode: 'replace', values: { page: 4 } })
+    engine.query.transact({
+      mode: 'patch',
+      values: { q: undefined, page: 2 },
+      origin,
+      navigation: { history: 'push' },
+      clearOnDefault: false,
+      defaultPolicy: 'preserve-explicit',
+    })
+    engine.query.transact({
+      mode: 'replace',
+      values: { page: 4 },
+    })
 
-    expect(seen[0]!.request).toEqual({ mode: 'patch', values: { q: undefined, page: 2 }, origin, navigation: { history: 'push' }, clearOnDefault: false, defaultPolicy: 'preserve-explicit' })
+    expect(seen[0]!.request).toEqual({
+      mode: 'patch',
+      values: { q: undefined, page: 2 },
+      origin,
+      navigation: { history: 'push' },
+      clearOnDefault: false,
+      defaultPolicy: 'preserve-explicit',
+    })
     expect(Object.hasOwn(seen[0]!.request.values as object, 'q')).toBe(true)
     expect(Object.keys(seen[1]!.request)).toEqual(['mode', 'values'])
     expect(seen[1]!.values).toEqual({ page: 4 })
@@ -527,9 +674,15 @@ describe('full-request write policy', () => {
       return values
     })
 
-    engine.query.transact({ mode: 'patch', values: { q: 'first' } })
+    engine.query.transact({
+      mode: 'patch',
+      values: { q: 'first' },
+    })
     queries.length = 0
-    engine.query.transact({ mode: 'patch', values: { page: 2 } })
+    engine.query.transact({
+      mode: 'patch',
+      values: { page: 2 },
+    })
 
     expect(queries).toHaveLength(2)
     expect(queries[0]).toBe(queries[1])
@@ -537,7 +690,10 @@ describe('full-request write policy', () => {
   })
 
   it('clears omitted params in a replacement while callbacks see only the supplied values', async () => {
-    const adapter = createTestingAdapter({ searchParams: { q: 'old', page: '3' }, hasMemory: true })
+    const adapter = createTestingAdapter({
+      searchParams: { q: 'old', page: '3' },
+      hasMemory: true,
+    })
     const { engine } = createEngine(adapter, wide)
     const seen: unknown[] = []
     installWrite(engine, (values) => {
@@ -545,10 +701,17 @@ describe('full-request write policy', () => {
       return values
     })
 
-    engine.query.transact({ mode: 'replace', values: { sort: 'name' } })
+    engine.query.transact({
+      mode: 'replace',
+      values: { sort: 'name' },
+    })
 
     await flush()
-    expect(seen).toEqual([{ sort: 'name' }])
-    expect(adapter.query.value).toEqual({ filters: { sort: 'name' } })
+    expect(seen).toEqual([
+      { sort: 'name' },
+    ])
+    expect(adapter.query.value).toEqual({
+      filters: { sort: 'name' },
+    })
   })
 })

@@ -31,8 +31,16 @@ describe.each([
 ])('nuxt adapter runtime: $name', ({ plugin, createAdapter }) => {
   it.each([
     { name: 'missing vuqs config', config: {} },
-    { name: 'missing adapter config', config: { vuqs: {} } },
-    { name: 'empty adapter options', config: { vuqs: { adapter: {} } } },
+    {
+      name: 'missing adapter config',
+      config: { vuqs: {} },
+    },
+    {
+      name: 'empty adapter options',
+      config: {
+        vuqs: { adapter: {} },
+      },
+    },
   ])('installs the router adapter with $name', ({ config }) => {
     const router = {}
     const adapter = {}
@@ -54,10 +62,21 @@ describe.each([
   it('forwards configured defaults to the request router adapter', () => {
     const router = {}
     const adapter = {}
-    const defaultOptions = { history: 'push', scroll: false, throttleMs: 50, clearOnDefault: false }
+    const defaultOptions = {
+      history: 'push',
+      scroll: false,
+      throttleMs: 50,
+      clearOnDefault: false,
+    }
     const vueApp = {}
     mocks.useRouter.mockReturnValue(router)
-    mocks.useRuntimeConfig.mockReturnValue({ public: { vuqs: { adapter: { defaultOptions } } } })
+    mocks.useRuntimeConfig.mockReturnValue({
+      public: {
+        vuqs: {
+          adapter: { defaultOptions },
+        },
+      },
+    })
     createAdapter.mockReturnValue(adapter)
 
     plugin.setup!({ vueApp } as NuxtApp)

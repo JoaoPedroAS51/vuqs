@@ -67,7 +67,10 @@ async function runAuthorLifecycle() {
   const app = createApp({})
 
   try {
-    app.use(withVuqsTestingAdapter({ searchParams: { q: 'x' }, hasMemory: false }))
+    app.use(withVuqsTestingAdapter({
+      searchParams: { q: 'x' },
+      hasMemory: false,
+    }))
     assert.ok(app.runWithContext(useQueryAdapter))
 
     const schema = { q: codecs.string }
@@ -82,7 +85,9 @@ async function runAuthorLifecycle() {
       name: 'consumer:author',
       states: (core) => {
         core.hooks.on('context:change', context => handler.push(context))
-        core.query.transactions.observe({ start: request => started.push(request.mode) })
+        core.query.transactions.observe({
+          start: request => started.push(request.mode),
+        })
         onScopeDispose(() => {
           teardown += 1
         })
@@ -129,20 +134,36 @@ async function runAuthorLifecycle() {
 
     // A colliding module fails whole and leaves the earlier module intact.
     assert.throws(
-      () => query.use(() => ({ api: { emit: () => {} }, defaults: [{ q: 'never' }] })),
+      () => query.use(() => ({
+        api: {
+          emit: () => {},
+        },
+        defaults: [
+          { q: 'never' },
+        ],
+      })),
       /module key "emit" is already provided/,
     )
     assert.equal(query.values.q, 'y!')
 
     // An invalid declaration is rejected before anything is published.
     assert.throws(
-      () => query.use(() => ({ api: {}, pipeline: [{ stage: 'read' }] })),
+      () => query.use(() => ({
+        api: {},
+        pipeline: [
+          { stage: 'read' },
+        ],
+      })),
       /invalid pipeline registration/,
     )
 
     // A module used after creation, outside the creation scope, is still owned by the binding.
     scope.run(() => {})
-    query.use(core => ({ api: { late: () => core.hooks.on('context:change', context => handler.push(`late:${context}`)) } })).late()
+    query.use(core => ({
+      api: {
+        late: () => core.hooks.on('context:change', context => handler.push(`late:${context}`)),
+      },
+    })).late()
     query.emit()
     assert.deepEqual(handler, ['a', 'a', 'late:a'])
 
@@ -186,8 +207,16 @@ async function runAuthorDefaults() {
 
     const later = ref({})
     const withLater = defineQueryModule({
-      states: () => ({ api: {}, defaults: [later] }),
-      state: () => ({ api: {}, defaults: [ref({})] }),
+      states: () => ({
+        api: {},
+        defaults: [later],
+      }),
+      state: () => ({
+        api: {},
+        defaults: [
+          ref({}),
+        ],
+      }),
     })
     const grouped = scope.run(() => app.runWithContext(() => useQueryStates({ q: codecs.string }).use(withRuntimeDefaults()).use(withLater())))
     assert.ok(grouped)
@@ -246,7 +275,9 @@ async function runAuthorWrites() {
 
     // One write-pipeline invocation sees the complete request, and a param it adds joins the transaction.
     query.patch({ q: 'a' })
-    assert.deepEqual(calls, [{ q: 'a' }])
+    assert.deepEqual(calls, [
+      { q: 'a' },
+    ])
     await new Promise(resolve => setTimeout(resolve, 0))
     assert.deepEqual(adapter.query.value, { q: 'a', sort: 'added' })
 
@@ -275,8 +306,13 @@ async function runOmission() {
     const adapter = app.runWithContext(useQueryAdapter)
     assert.ok(adapter)
 
-    const gated = queryParam.object('g', { n: queryParam('n', codecs.integer.withDefault(1)) }).withDefaultsWhenPresent()
-    const query = scope.run(() => app.runWithContext(() => useQueryStates({ page: queryParam('page', codecs.integer.withDefault(1)), g: gated })))
+    const gated = queryParam.object('g', {
+      n: queryParam('n', codecs.integer.withDefault(1)),
+    }).withDefaultsWhenPresent()
+    const query = scope.run(() => app.runWithContext(() => useQueryStates({
+      page: queryParam('page', codecs.integer.withDefault(1)),
+      g: gated,
+    })))
     assert.ok(query)
     const settle = () => new Promise(resolve => setTimeout(resolve, 0))
 
@@ -286,9 +322,13 @@ async function runOmission() {
     assert.deepEqual(adapter.query.value, {})
 
     // A default-equal value that holds an object's presence is kept.
-    query.patch({ g: { n: 1 } })
+    query.patch({
+      g: { n: 1 },
+    })
     await settle()
-    assert.deepEqual(adapter.query.value, { g: { n: '1' } })
+    assert.deepEqual(adapter.query.value, {
+      g: { n: '1' },
+    })
     assert.deepEqual({ ...query.values.g }, { n: 1 })
   }
   finally {
@@ -316,8 +356,16 @@ async function runAuthorPublication() {
 
   try {
     for (const facade of [
-      { key: 'q', create: () => useQueryStates({ q: codecs.string }), read: query => query.values.q },
-      { key: 'value', create: () => useQueryState('q', codecs.string), read: query => query.value },
+      {
+        key: 'q',
+        create: () => useQueryStates({ q: codecs.string }),
+        read: query => query.values.q,
+      },
+      {
+        key: 'value',
+        create: () => useQueryState('q', codecs.string),
+        read: query => query.value,
+      },
     ]) {
       const scope = effectScope()
       const query = scope.run(() => app.runWithContext(facade.create))
@@ -325,7 +373,9 @@ async function runAuthorPublication() {
 
       const setup = core => ({
         api: { tag: 1 },
-        defaults: [{ [facade.key]: 'a' }],
+        defaults: [
+          { [facade.key]: 'a' },
+        ],
         pipeline: [
           core.pipeline.define('read', values => ({ ...values, [facade.key]: `${values[facade.key]}!` }), { projection: 'resolved' }),
           core.pipeline.define('read', values => ({ ...values, [facade.key]: `${values[facade.key]}?` }), { projection: 'resolved' }),
@@ -339,9 +389,16 @@ async function runAuthorPublication() {
 
       // A failing API leaves nothing of the attempted installation behind.
       const failing = core => ({
-        api: { ok: 1, get boom() { throw new Error('getter failed') } },
-        defaults: [{ [facade.key]: 'never' }],
-        pipeline: [core.pipeline.define('read', values => ({ ...values, [facade.key]: 'never' }), { projection: 'resolved' })],
+        api: {
+          ok: 1,
+          get boom() { throw new Error('getter failed') },
+        },
+        defaults: [
+          { [facade.key]: 'never' },
+        ],
+        pipeline: [
+          core.pipeline.define('read', values => ({ ...values, [facade.key]: 'never' }), { projection: 'resolved' }),
+        ],
       })
       assert.throws(() => query.use(defineQueryModule({ states: failing, state: failing })()), /getter failed/)
       assert.equal(seen.length, 1)

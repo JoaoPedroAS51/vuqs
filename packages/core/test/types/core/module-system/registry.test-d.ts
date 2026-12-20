@@ -82,7 +82,10 @@ const withArrayContext = defineQueryModule({
   ) => {
     const result = withContext.definition.states(core, options)
 
-    return { api: { ...result.api, registered: true as const }, pipeline: result.pipeline.slice() }
+    return {
+      api: { ...result.api, registered: true as const },
+      pipeline: result.pipeline.slice(),
+    }
   },
 })
 
@@ -90,8 +93,16 @@ declare const activeContext: 'a' | 'b'
 
 describe('registry-based pipeline effects', () => {
   it('preserves option-dependent effects from a stored module with a descriptor array', () => {
-    const stored = withArrayContext({ active: activeContext, only: { value: ['b'] } })
-    const query = useQueryStates({ value: codecs.integer.withDefault(1), other: codecs.string.withDefault('kept') }).use(stored)
+    const stored = withArrayContext({
+      active: activeContext,
+      only: {
+        value: ['b'],
+      },
+    })
+    const query = useQueryStates({
+      value: codecs.integer.withDefault(1),
+      other: codecs.string.withDefault('kept'),
+    }).use(stored)
 
     expectTypeOf(query.values.value).toEqualTypeOf<number | undefined>()
     expectTypeOf(query.values.other).toEqualTypeOf<string>()
@@ -134,37 +145,63 @@ describe('registry-based single-state authoring', () => {
 // A larger catalog with unrelated entries
 const withCatalogA = defineQueryModule({
   name: 'test:catalog-a',
-  states: _core => ({ api: { catalogA: true as const } }),
-  state: (_core, _key) => ({ api: { catalogA: true as const } }),
+  states: _core => ({
+    api: { catalogA: true as const },
+  }),
+  state: (_core, _key) => ({
+    api: { catalogA: true as const },
+  }),
 })
 const withCatalogB = defineQueryModule({
   name: 'test:catalog-b',
-  states: _core => ({ api: { catalogB: 'b' as const } }),
+  states: _core => ({
+    api: { catalogB: 'b' as const },
+  }),
 })
 const withCatalogC = defineQueryModule({
   name: 'test:catalog-c',
-  states: _core => ({ api: { catalogC: 3 as const } }),
+  states: _core => ({
+    api: { catalogC: 3 as const },
+  }),
 })
 const withCatalogD = defineQueryModule({
   name: 'test:catalog-d',
-  states: _core => ({ api: { catalogD: ['d'] as const } }),
+  states: _core => ({
+    api: {
+      catalogD: ['d'] as const,
+    },
+  }),
 })
 const withCatalogE = defineQueryModule({
   name: 'test:catalog-e',
-  states: _core => ({ api: { catalogE: { nested: true as const } } }),
-  state: (_core, _key) => ({ api: { catalogE: { nested: true as const } } }),
+  states: _core => ({
+    api: {
+      catalogE: { nested: true as const },
+    },
+  }),
+  state: (_core, _key) => ({
+    api: {
+      catalogE: { nested: true as const },
+    },
+  }),
 })
 const withMismatch = defineQueryModule({
   name: 'test:mismatch',
-  states: () => ({ api: { count: 'not a number' } }),
-  state: () => ({ api: { count: 'not a number' } }),
+  states: () => ({
+    api: { count: 'not a number' },
+  }),
+  state: () => ({
+    api: { count: 'not a number' },
+  }),
 })
 const withUnion = defineQueryModule({
   name: 'test:union',
   states: <TSchema extends QueryStateSchema, const TOptions extends { mode: 'a' | 'b' }>(
     _core: QueryCore<TSchema>,
     options: TOptions,
-  ): { api: { mode: TOptions['mode'] } } => ({ api: { mode: options.mode } }),
+  ): { api: { mode: TOptions['mode'] } } => ({
+    api: { mode: options.mode },
+  }),
 })
 
 describe('registry catalog size', () => {
@@ -253,7 +290,9 @@ describe('contextual definitions', () => {
         expectTypeOf(core).not.toBeAny()
         expectTypeOf(options?.tag).toEqualTypeOf<string | undefined>()
 
-        return { api: { tagged: options?.tag } }
+        return {
+          api: { tagged: options?.tag },
+        }
       },
       state: (core, key) => {
         expectTypeOf(core).not.toBeAny()
@@ -261,7 +300,9 @@ describe('contextual definitions', () => {
 
         expectTypeOf(text).toBeString()
 
-        return { api: { key } }
+        return {
+          api: { key },
+        }
       },
     })
 
@@ -270,18 +311,39 @@ describe('contextual definitions', () => {
   })
 
   it('rejects malformed results at the definition', () => {
-    // @ts-expect-error a result without `api`
-    defineQueryModule({ name: 'test:catalog-b', states: () => ({ nope: 1 }) })
-    // @ts-expect-error `api` must be an object
-    defineQueryModule({ name: 'test:catalog-b', states: () => ({ api: 1 }) })
-    // @ts-expect-error pipeline entries must be descriptors
-    defineQueryModule({ name: 'test:catalog-b', states: () => ({ api: {}, pipeline: [1] }) })
-    // @ts-expect-error defaults entries must be sources
-    defineQueryModule({ name: 'test:catalog-b', states: () => ({ api: {}, defaults: [1] }) })
+    defineQueryModule({
+      name: 'test:catalog-b',
+      // @ts-expect-error a result without `api`
+      states: () => ({ nope: 1 }),
+    })
+    defineQueryModule({
+      name: 'test:catalog-b',
+      // @ts-expect-error `api` must be an object
+      states: () => ({ api: 1 }),
+    })
+    defineQueryModule({
+      name: 'test:catalog-b',
+      states: () => ({
+        api: {},
+        // @ts-expect-error pipeline entries must be descriptors
+        pipeline: [1],
+      }),
+    })
+    defineQueryModule({
+      name: 'test:catalog-b',
+      states: () => ({
+        api: {},
+        // @ts-expect-error defaults entries must be sources
+        defaults: [1],
+      }),
+    })
   })
 
   it('accepts a result with only an API', () => {
-    defineQueryModule({ name: 'test:catalog-b', states: () => ({ api: {} }) })
+    defineQueryModule({
+      name: 'test:catalog-b',
+      states: () => ({ api: {} }),
+    })
   })
 })
 

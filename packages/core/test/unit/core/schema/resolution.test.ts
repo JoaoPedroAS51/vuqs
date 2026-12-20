@@ -30,7 +30,9 @@ describe('composeParamDefaults', () => {
 
   it('keeps a nested object without its own default out of the composed value', () => {
     const container = queryParam.object({
-      inner: queryParam.object({ x: queryParam('x', codecs.integer) }),
+      inner: queryParam.object({
+        x: queryParam('x', codecs.integer),
+      }),
       flag: queryParam('flag', codecs.boolean.withDefault(false)),
     })
     const composed = composeParamDefaults(container, staticCandidate(container), { flag: true })
@@ -54,15 +56,21 @@ describe('composeParamDefaults', () => {
 
   it('treats an empty contribution as a direct object source', () => {
     const container = queryParam.object({
-      record: queryParam.object({ a: queryParam('a', codecs.integer.withDefault(1)) }).withDefaultsWhenPresent(),
+      record: queryParam.object({
+        a: queryParam('a', codecs.integer.withDefault(1)),
+      }).withDefaultsWhenPresent(),
     })
     const inherited = staticCandidate(container)
     const direct = composeParamDefaults(container, inherited, {})
 
     expect(inherited?.direct).toBe(false)
-    expect(inherited?.value).toEqual({ record: { a: 1 } })
+    expect(inherited?.value).toEqual({
+      record: { a: 1 },
+    })
     expect(direct?.direct).toBe(true)
-    expect(direct?.value).toEqual({ record: { a: 1 } })
+    expect(direct?.value).toEqual({
+      record: { a: 1 },
+    })
   })
 
   it('replaces atomic values as a whole and lets null override', () => {
@@ -76,10 +84,23 @@ describe('composeParamDefaults', () => {
 
   it('folds later sources over earlier ones per child', () => {
     const schema = { record }
-    const candidates = composeDefaultCandidates(schema, ['record'], [{ record: { a: 5, b: 20 } }, { record: { a: 99 } }])
+    const candidates = composeDefaultCandidates(schema, ['record'], [
+      {
+        record: { a: 5, b: 20 },
+      },
+      {
+        record: { a: 99 },
+      },
+    ])
 
-    expect(projectDefaultCandidates(candidates)).toEqual({ record: { a: 99, b: 20, c: 2 } })
-    expect(projectDefaultCandidates(composeDefaultCandidates(schema, ['record'], [{ record: { a: 5, b: 20 } }]))).toEqual({
+    expect(projectDefaultCandidates(candidates)).toEqual({
+      record: { a: 99, b: 20, c: 2 },
+    })
+    expect(projectDefaultCandidates(composeDefaultCandidates(schema, ['record'], [
+      {
+        record: { a: 5, b: 20 },
+      },
+    ]))).toEqual({
       record: { a: 5, b: 20, c: 2 },
     })
   })
@@ -108,7 +129,9 @@ describe('resolveParamValue', () => {
 
   it('does not create an object from candidates that only gated descendants hold', () => {
     const container = queryParam.object({
-      record: queryParam.object({ a: queryParam('a', codecs.integer.withDefault(1)) }).withDefaultsWhenPresent(),
+      record: queryParam.object({
+        a: queryParam('a', codecs.integer.withDefault(1)),
+      }).withDefaultsWhenPresent(),
     })
 
     expect(resolveParamValue(container, undefined, staticCandidate(container))).toBeUndefined()
@@ -142,19 +165,28 @@ describe('resolveParamValue', () => {
 describe('resolveQueryStateValues', () => {
   it('resolves custom codec defaults through normalization, nesting and prefixing', () => {
     const codec = createCodec<number>({
-      parse: raw => typeof raw === 'number' ? raw : undefined,
+      parse: raw => typeof raw === 'number'
+        ? raw
+        : undefined,
       serialize: value => value,
     })
     const child = queryParam('child', codec.withDefault(10))
     const record = queryParam.object({ child, other: codecs.string })
     const prefixed = queryParam.object('prefix', record)
-    const schema = defineQuerySchema({ root: codec.withDefault(10), record, prefixed, absent: codec })
+    const schema = defineQuerySchema({
+      root: codec.withDefault(10),
+      record,
+      prefixed,
+      absent: codec,
+    })
     const keys = ['root', 'record', 'prefixed', 'absent'] as const
     const candidates = composeDefaultCandidates(schema, keys, [])
 
     expect(resolveQueryStateValues(schema, keys, {
       record: record.read({ other: 'x' }),
-      prefixed: prefixed.read({ prefix: { other: 'x' } }),
+      prefixed: prefixed.read({
+        prefix: { other: 'x' },
+      }),
     }, candidates)).toEqual({
       root: 10,
       record: { child: 10, other: 'x' },

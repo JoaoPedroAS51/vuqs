@@ -11,10 +11,15 @@ const urlParts = computed<UrlPart[]>(() => {
   let first = true
 
   for (const [key, raw] of Object.entries(route.query)) {
-    const values = Array.isArray(raw) ? raw : [raw]
+    const values = Array.isArray(raw)
+      ? raw
+      : [raw]
 
     for (const value of values) {
-      parts.push({ kind: 'sep', text: first ? '?' : '&' })
+      parts.push({
+        kind: 'sep',
+        text: first ? '?' : '&',
+      })
       parts.push({ kind: 'key', text: key })
       parts.push({ kind: 'eq', text: '=' })
       parts.push({ kind: 'val', text: value ?? '' })

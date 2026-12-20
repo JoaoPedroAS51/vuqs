@@ -254,7 +254,9 @@ class DebugHub {
   private process(draft: EmissionDraft): void {
     const separator = draft.code.indexOf(':')
     /* v8 ignore next -- every catalog code is `scope:name`, so `:` is always present */
-    const scope = separator === -1 ? draft.code : draft.code.slice(0, separator)
+    const scope = separator === -1
+      ? draft.code
+      : draft.code.slice(0, separator)
 
     const event: DebugEvent = Object.freeze({
       code: draft.code,
@@ -284,7 +286,10 @@ class DebugHub {
       // Deep-freeze the payload as well as the envelope: the record is stored once and
       // shared by both history buffers and every replay, so mutable `data` would allow one
       // reporter to corrupt what the next one replays.
-      normalized = Object.freeze({ ...event, data: deepFreeze(normalizeForHistory(event.data)) })
+      normalized = Object.freeze({
+        ...event,
+        data: deepFreeze(normalizeForHistory(event.data)),
+      })
     }
     catch {
       normalized = Object.freeze({ ...event, data: '[Unnormalizable]' })
@@ -361,7 +366,11 @@ export class DebugChannel implements DebugChannelHandle {
 
     for (const { kind, describe, context } of this.snapshotSources) {
       try {
-        entries.push({ kind, value: describe(), context } as SnapshotEntry)
+        entries.push({
+          kind,
+          value: describe(),
+          context,
+        } as SnapshotEntry)
       }
       catch {
         entries.push({ kind, value: undefined, context })
@@ -520,7 +529,9 @@ export function retainDebugHistory(options: RetainHistoryOptions = {}): () => vo
 export function isDebugArmed(channel?: DebugChannelHandle): boolean {
   const concrete = resolveDebugChannel(channel)
 
-  return concrete === undefined ? hub.armed() : concrete.armed()
+  return concrete === undefined
+    ? hub.armed()
+    : concrete.armed()
 }
 
 /**
@@ -562,14 +573,22 @@ function emit(channel: DebugChannel | undefined, code: string, level: DebugLevel
     return
   }
 
-  hub.enqueue({ channel, code, level, payload, context })
+  hub.enqueue({
+    channel,
+    code,
+    level,
+    payload,
+    context,
+  })
 }
 
 function resolveEmit(sink: DebugChannelHandle): { channel: DebugChannel | undefined, base?: DebugEmissionContext } {
   // Reuse the one handle→channel resolver; only the base context is target-specific.
   return {
     channel: resolveDebugChannel(sink),
-    base: sink instanceof DebugTarget ? sink.base : undefined,
+    base: sink instanceof DebugTarget
+      ? sink.base
+      : undefined,
   }
 }
 
@@ -583,7 +602,10 @@ function mergeContext(base: DebugEmissionContext | undefined, context: DebugEmis
   }
 
   // The base (binding) context is spread last, so a call site cannot override it.
-  return { ...context, ...base }
+  return {
+    ...context,
+    ...base,
+  }
 }
 
 function buildContext(runtimeId: string | undefined, emission?: DebugEmissionContext): DebugContext | undefined {
@@ -608,7 +630,9 @@ function buildContext(runtimeId: string | undefined, emission?: DebugEmissionCon
     }
   }
 
-  return Object.keys(context).length > 0 ? Object.freeze(context) : undefined
+  return Object.keys(context).length > 0
+    ? Object.freeze(context)
+    : undefined
 }
 
 function safeDeliver(reporter: Reporter, event: DebugEvent): void {
@@ -623,5 +647,7 @@ function safeDeliver(reporter: Reporter, event: DebugEvent): void {
 }
 
 function nowMonotonic(): number | undefined {
-  return typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : undefined
+  return typeof performance !== 'undefined' && typeof performance.now === 'function'
+    ? performance.now()
+    : undefined
 }

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 const search = useQueryState('q', codecs.string.withDefault('none'))
 const page = useQueryState('page', codecs.integer.withDefault(1))
-const schema = defineQuerySchema({ sort: codecs.literal(['name', 'price']).withDefault('name') })
+const schema = defineQuerySchema({
+  sort: codecs.literal(['name', 'price']).withDefault('name'),
+})
 const filters = useQueryStates(schema).use(withActiveParams())
 const { sort } = toQueryRefs(filters)
 const filterModel = toQueryRef(filters)

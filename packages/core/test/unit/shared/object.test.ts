@@ -16,7 +16,13 @@ describe('structuralEq', () => {
   })
 
   it('compares arrays by index, recursively', () => {
-    expect(structuralEq([1, [2, 3]], [1, [2, 3]])).toBe(true)
+    expect(structuralEq([
+      1,
+      [2, 3],
+    ], [
+      1,
+      [2, 3],
+    ])).toBe(true)
     expect(structuralEq([1, 2], [1, 2, 3])).toBe(false)
     expect(structuralEq([1, 2], [1, 3])).toBe(false)
   })
@@ -27,7 +33,13 @@ describe('structuralEq', () => {
   })
 
   it('compares plain objects by key, recursively', () => {
-    expect(structuralEq({ a: 1, b: { c: 2 } }, { a: 1, b: { c: 2 } })).toBe(true)
+    expect(structuralEq({
+      a: 1,
+      b: { c: 2 },
+    }, {
+      a: 1,
+      b: { c: 2 },
+    })).toBe(true)
     expect(structuralEq({ a: 1 }, { a: 1, b: 2 })).toBe(false)
     expect(structuralEq({ a: 1 }, { a: 2 })).toBe(false)
   })
@@ -45,8 +57,24 @@ describe('structuralEq', () => {
   })
 
   it('compares dates nested in objects and arrays', () => {
-    expect(structuralEq({ dates: [new Date(0)] }, { dates: [new Date(0)] })).toBe(true)
-    expect(structuralEq({ dates: [new Date(0)] }, { dates: [new Date(1)] })).toBe(false)
+    expect(structuralEq({
+      dates: [
+        new Date(0),
+      ],
+    }, {
+      dates: [
+        new Date(0),
+      ],
+    })).toBe(true)
+    expect(structuralEq({
+      dates: [
+        new Date(0),
+      ],
+    }, {
+      dates: [
+        new Date(1),
+      ],
+    })).toBe(false)
   })
 })
 
@@ -69,7 +97,10 @@ describe('structuralClone', () => {
   })
 
   it('clones an array recursively', () => {
-    const source = [{ a: 1 }, { a: 2 }]
+    const source = [
+      { a: 1 },
+      { a: 2 },
+    ]
     const clone = structuralClone(source)
 
     expect(clone).toEqual(source)
@@ -78,7 +109,9 @@ describe('structuralClone', () => {
   })
 
   it('clones a plain object recursively', () => {
-    const source = { a: { b: 1 } }
+    const source = {
+      a: { b: 1 },
+    }
     const clone = structuralClone(source)
 
     expect(clone).toEqual(source)

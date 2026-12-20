@@ -18,7 +18,9 @@ export class HistoryBuffer<T> {
   }
 
   retain(limit: number): () => void {
-    const lease = { limit: clampLimit(limit) }
+    const lease = {
+      limit: clampLimit(limit),
+    }
     this.leases.add(lease)
     this.applyCapacity()
 
@@ -75,7 +77,9 @@ export class HistoryBuffer<T> {
     }
 
     const kept = this.snapshot()
-    const trimmed = kept.length > next ? kept.slice(kept.length - next) : kept
+    const trimmed = kept.length > next
+      ? kept.slice(kept.length - next)
+      : kept
     this.buffer = trimmed.slice()
     this.head = 0
     this.size = trimmed.length

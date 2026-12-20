@@ -55,45 +55,61 @@ describe('withActiveParams composed activity', () => {
   })
 
   it.each(orders)('keeps a partial explicit value active even when it resolves to the default (%s)', (_label, runtimeFirst) => {
-    const q = mount({ record: { b: '100' } }, record(), runtimeFirst)
+    const q = mount({
+      record: { b: '100' },
+    }, record(), runtimeFirst)
 
     expect(q.values.record).toEqual({ a: 0, b: 100 })
     expect(q.isActive('record')).toBe(true)
   })
 
   it.each(orders)('treats a complete explicit default as inactive and a changed one as active (%s)', (_label, runtimeFirst) => {
-    const equal = mount({ record: { a: '0', b: '100' } }, record(), runtimeFirst)
-    const changed = mount({ record: { a: '0', b: '10' } }, record(), runtimeFirst)
+    const equal = mount({
+      record: { a: '0', b: '100' },
+    }, record(), runtimeFirst)
+    const changed = mount({
+      record: { a: '0', b: '10' },
+    }, record(), runtimeFirst)
 
     expect(equal.isActive('record')).toBe(false)
     expect(changed.isActive('record')).toBe(true)
   })
 
   it.each(orders)('treats a complete explicit default of a gated object as inactive while it stays resolved (%s)', (_label, runtimeFirst) => {
-    const q = mount({ record: { a: '0', b: '100' } }, record().withDefaultsWhenPresent(), runtimeFirst)
+    const q = mount({
+      record: { a: '0', b: '100' },
+    }, record().withDefaultsWhenPresent(), runtimeFirst)
 
     expect(q.isActive('record')).toBe(false)
     expect(q.values.record).toEqual({ a: 0, b: 100 })
   })
 
   it.each(orders)('does not make a kept default active (%s)', (_label, runtimeFirst) => {
-    const q = mount({ record: { a: '0', b: '100' } }, record().keepOnDefault(), runtimeFirst)
+    const q = mount({
+      record: { a: '0', b: '100' },
+    }, record().keepOnDefault(), runtimeFirst)
 
     expect(q.isActive('record')).toBe(false)
   })
 
   it.each(orders)('compares against the composed runtime candidate (%s)', (_label, runtimeFirst) => {
-    const q = mount({ record: { a: '5', b: '100' } }, record(), runtimeFirst)
+    const q = mount({
+      record: { a: '5', b: '100' },
+    }, record(), runtimeFirst)
 
     expect(q.isActive('record')).toBe(true)
 
-    q.setDefaults({ record: { a: 5 } })
+    q.setDefaults({
+      record: { a: 5 },
+    })
     expect(q.isActive('record')).toBe(false)
   })
 
   it('uses an equality that accepts partial explicit values without filling them', () => {
     const lenient = record().withEquality((x, y) => (x.b ?? 100) === (y.b ?? 100))
-    const q = mount({ record: { b: '100' } }, lenient, false)
+    const q = mount({
+      record: { b: '100' },
+    }, lenient, false)
 
     expect(q.isActive('record')).toBe(false)
   })

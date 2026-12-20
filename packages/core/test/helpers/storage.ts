@@ -16,7 +16,9 @@ export function snapshot(
 ): StoredQuerySnapshot {
   return {
     format: 1,
-    ...(version === undefined ? {} : { version }),
+    ...(version === undefined
+      ? {}
+      : { version }),
     savedAt: 1,
     query,
   }
@@ -32,5 +34,11 @@ export function createMemoryStorage(initial?: unknown): MemoryStorage {
     current = undefined
   })
 
-  return { storage: { load, save, remove }, load, save, remove, current: () => current }
+  return {
+    storage: { load, save, remove },
+    load,
+    save,
+    remove,
+    current: () => current,
+  }
 }

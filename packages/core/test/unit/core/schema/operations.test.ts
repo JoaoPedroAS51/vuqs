@@ -11,14 +11,21 @@ const schema = {
 
 describe('parseQueryStates', () => {
   it('parses present fields and omits absent ones', () => {
-    expect(parseQueryStates(schema, { currency: 'USD', filters: { sort: 'name' } })).toEqual({
+    expect(parseQueryStates(schema, {
+      currency: 'USD',
+      filters: { sort: 'name' },
+    })).toEqual({
       currency: 'USD',
       sort: 'name',
     })
   })
 
   it('parses nested array fields', () => {
-    expect(parseQueryStates(schema, { filters: { statuses: ['active', 'archived'] } })).toEqual({
+    expect(parseQueryStates(schema, {
+      filters: {
+        statuses: ['active', 'archived'],
+      },
+    })).toEqual({
       statuses: ['active', 'archived'],
     })
   })
@@ -30,9 +37,16 @@ describe('parseQueryStates', () => {
 
 describe('serializeQueryStates', () => {
   it('merges fields into a nested query object', () => {
-    expect(serializeQueryStates(schema, { currency: 'USD', sort: 'name', statuses: ['active'] })).toEqual({
+    expect(serializeQueryStates(schema, {
       currency: 'USD',
-      filters: { sort: 'name', statuses: ['active'] },
+      sort: 'name',
+      statuses: ['active'],
+    })).toEqual({
+      currency: 'USD',
+      filters: {
+        sort: 'name',
+        statuses: ['active'],
+      },
     })
   })
 
@@ -56,21 +70,36 @@ describe('omitManagedKeys', () => {
   })
 
   it('does not mutate the input query', () => {
-    const query = { currency: 'USD', filters: { sort: 'name' } }
+    const query = {
+      currency: 'USD',
+      filters: { sort: 'name' },
+    }
 
     omitManagedKeys(schema, query)
 
-    expect(query).toEqual({ currency: 'USD', filters: { sort: 'name' } })
+    expect(query).toEqual({
+      currency: 'USD',
+      filters: { sort: 'name' },
+    })
   })
 
   it('preserves unmanaged siblings, including empty ones', () => {
-    const query = { currency: 'USD', q: '', filters: { owner: 'me' } }
+    const query = {
+      currency: 'USD',
+      q: '',
+      filters: { owner: 'me' },
+    }
 
-    expect(omitManagedKeys(schema, query)).toEqual({ q: '', filters: { owner: 'me' } })
+    expect(omitManagedKeys(schema, query)).toEqual({
+      q: '',
+      filters: { owner: 'me' },
+    })
   })
 
   it('prunes ancestor objects left empty by removal', () => {
-    expect(omitManagedKeys(schema, { filters: { sort: 'name' } })).toEqual({})
+    expect(omitManagedKeys(schema, {
+      filters: { sort: 'name' },
+    })).toEqual({})
   })
 })
 
@@ -82,8 +111,15 @@ describe('buildQuery', () => {
       page: '2',
     }
 
-    expect(buildQuery(schema, currentQuery, { sort: 'name', statuses: ['active'] })).toEqual({
-      filters: { owner: 'me', sort: 'name', statuses: ['active'] },
+    expect(buildQuery(schema, currentQuery, {
+      sort: 'name',
+      statuses: ['active'],
+    })).toEqual({
+      filters: {
+        owner: 'me',
+        sort: 'name',
+        statuses: ['active'],
+      },
       page: '2',
     })
   })
@@ -110,20 +146,40 @@ describe('deeply nested paths', () => {
   }
 
   it('serializes into a 3-level path', () => {
-    expect(serializeQueryStates(deepSchema, { sort: 'name' })).toEqual({ a: { b: { sort: 'name' } } })
+    expect(serializeQueryStates(deepSchema, { sort: 'name' })).toEqual({
+      a: {
+        b: { sort: 'name' },
+      },
+    })
   })
 
   it('parses from a 3-level path', () => {
-    expect(parseQueryStates(deepSchema, { a: { b: { sort: 'name' } } })).toEqual({ sort: 'name' })
+    expect(parseQueryStates(deepSchema, {
+      a: {
+        b: { sort: 'name' },
+      },
+    })).toEqual({ sort: 'name' })
   })
 
   it('prunes every empty ancestor on removal', () => {
-    expect(omitManagedKeys(deepSchema, { a: { b: { sort: 'name' } } })).toEqual({})
+    expect(omitManagedKeys(deepSchema, {
+      a: {
+        b: { sort: 'name' },
+      },
+    })).toEqual({})
   })
 
   it('keeps non-empty ancestors when pruning', () => {
-    expect(omitManagedKeys(deepSchema, { a: { b: { sort: 'name', x: '1' }, c: '2' } })).toEqual({
-      a: { b: { x: '1' }, c: '2' },
+    expect(omitManagedKeys(deepSchema, {
+      a: {
+        b: { sort: 'name', x: '1' },
+        c: '2',
+      },
+    })).toEqual({
+      a: {
+        b: { x: '1' },
+        c: '2',
+      },
     })
   })
 })

@@ -194,10 +194,14 @@ export function createSerializer<TSchema extends QueryStateSchemaInput>(
     }
 
     if (isDebugArmed(globalDebugChannel)) {
-      emitDebug(globalDebugChannel, 'serializer:build', { query: cloneQuery(query) })
+      emitDebug(globalDebugChannel, 'serializer:build', {
+        query: cloneQuery(query),
+      })
     }
 
-    return stringify ? stringify(query) : query
+    return stringify
+      ? stringify(query)
+      : query
   }
 
   return serialize as Serializer<SerializerSchema<TSchema>, ParsedQuery, ParsedQueryRaw | string>

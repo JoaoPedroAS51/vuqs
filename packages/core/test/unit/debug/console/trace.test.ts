@@ -31,19 +31,62 @@ describe('console reporter: trace and filters', () => {
     }
 
     expect(formatCatalogTrace('gtq:schedule', { delayMs: 25, mechanism: 'timer' })).toContain('in 25 ms')
-    expect(formatCatalogTrace('binding:created', { id: 's', keys: ['value'], managedPaths: ['color'] })).toContain('"color"')
-    expect(formatCatalogTrace('binding:set', { id: 's', keys: ['value'], managedPaths: ['color'], touched: ['value'], touchedPaths: ['color'], values: { value: 'green' }, options: {} })).toContain('"color"')
-    expect(formatCatalogTrace('engine:clear-on-default', { id: 's', keys: ['value'], key: 'value', paths: ['page'], defaultValue: 1 })).toContain('"page"')
-    expect(formatCatalogTrace('engine:clear-on-default', { id: 's', keys: ['value'], key: 'value', paths: ['a', 'b'], defaultValue: {} })).toContain('"value"')
-    expect(formatCatalogTrace('adapter:commit', { query: {}, paths: ['q'], pendingPathCount: 0, source: 'external' })).toContain('external URL change')
-    expect(formatCatalogTrace('pipeline:tap', { stages: ['read', 'write'], enforce: 'post' })).toContain('pipelines')
+    expect(formatCatalogTrace('binding:created', {
+      id: 's',
+      keys: ['value'],
+      managedPaths: ['color'],
+    })).toContain('"color"')
+    expect(formatCatalogTrace('binding:set', {
+      id: 's',
+      keys: ['value'],
+      managedPaths: ['color'],
+      touched: ['value'],
+      touchedPaths: ['color'],
+      values: { value: 'green' },
+      options: {},
+    })).toContain('"color"')
+    expect(formatCatalogTrace('engine:clear-on-default', {
+      id: 's',
+      keys: ['value'],
+      key: 'value',
+      paths: ['page'],
+      defaultValue: 1,
+    })).toContain('"page"')
+    expect(formatCatalogTrace('engine:clear-on-default', {
+      id: 's',
+      keys: ['value'],
+      key: 'value',
+      paths: ['a', 'b'],
+      defaultValue: {},
+    })).toContain('"value"')
+    expect(formatCatalogTrace('adapter:commit', {
+      query: {},
+      paths: ['q'],
+      pendingPathCount: 0,
+      source: 'external',
+    })).toContain('external URL change')
+    expect(formatCatalogTrace('pipeline:tap', {
+      stages: ['read', 'write'],
+      enforce: 'post',
+    })).toContain('pipelines')
     expect(formatCatalogTrace('rd:register', { state: 'disposed' })).toContain('Disposed')
-    expect(formatCatalogTrace('rd:set', { defaults: { color: 'green' } })).toContain('"color"')
+    expect(formatCatalogTrace('rd:set', {
+      defaults: { color: 'green' },
+    })).toContain('"color"')
     expect(formatCatalogTrace('ctx:change', { context: 'reviews', valid: [], invalid: [] })).toBe('Changed the query context to "reviews".')
-    expect(formatCatalogTrace('ctx:change', { context: 'reviews', valid: [], invalid: ['a', 'b'] })).toContain('are no longer valid')
+    expect(formatCatalogTrace('ctx:change', {
+      context: 'reviews',
+      valid: [],
+      invalid: ['a', 'b'],
+    })).toContain('are no longer valid')
     expect(formatCatalogTrace('ctx:build', { kept: [], dropped: [] })).toContain('no parameters')
     expect(formatCatalogTrace('storage:restore-start', { key: 'filters', policy: 'never' })).toContain('mirroring')
-    expect(formatCatalogTrace('storage:write', { key: 'filters', revision: 4, operation: 'remove', query: {} })).toContain('removing')
+    expect(formatCatalogTrace('storage:write', {
+      key: 'filters',
+      revision: 4,
+      operation: 'remove',
+      query: {},
+    })).toContain('removing')
   })
 
   it('keeps every documented summary example executable by its real renderer', () => {
@@ -65,14 +108,23 @@ describe('console reporter: trace and filters', () => {
         data: TRACE_PAYLOADS[code],
       })
 
-      const call = reference.level === 'warn' ? warn.mock.calls[0] : log.mock.calls[0]
+      const call = reference.level === 'warn'
+        ? warn.mock.calls[0]
+        : log.mock.calls[0]
       expect(call?.[0], code).toBe(reference.summaryExample)
     }
   })
 
   it('renders unknown future events defensively without exposing them in summary', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
-    const event = { code: 'future:event', scope: 'future', level: 'debug' as const, seq: 1, timestamp: Date.now(), data: {} }
+    const event = {
+      code: 'future:event',
+      scope: 'future',
+      level: 'debug' as const,
+      seq: 1,
+      timestamp: Date.now(),
+      data: {},
+    }
 
     createConsoleReporter({ preset: 'trace' })(event)
     createConsoleReporter({ preset: 'summary' })(event)
@@ -85,16 +137,34 @@ describe('console reporter: trace and filters', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
     const channel = withReporter({ preset: 'trace' })
 
-    channel.debug('binding:created', { id: 'b', keys: ['q'], managedPaths: ['q'] }, { bindingId: 'b' })
-    channel.debug('gtq:enqueue', { deltas: { q: 'x' }, pendingPathCount: 1 }, { bindingId: 'b', transactionIds: [1], batchId: 2 })
+    channel.debug('binding:created', {
+      id: 'b',
+      keys: ['q'],
+      managedPaths: ['q'],
+    }, { bindingId: 'b' })
+    channel.debug('gtq:enqueue', {
+      deltas: { q: 'x' },
+      pendingPathCount: 1,
+    }, {
+      bindingId: 'b',
+      transactionIds: [1],
+      batchId: 2,
+    })
 
     expect(log).toHaveBeenCalledTimes(2)
     expect(log.mock.calls[1]?.[0]).toBe('[vuqs trace] gtq:enqueue — Queued 1 URL change; 1 path is now pending.')
     expect(log.mock.calls[1]?.[1]).toMatchObject({
       sequence: expect.any(Number),
       scope: 'gtq',
-      context: { runtimeId: 'rt-console', bindingId: 'b', transactionIds: [1], batchId: 2 },
-      data: { deltas: { q: 'x' } },
+      context: {
+        runtimeId: 'rt-console',
+        bindingId: 'b',
+        transactionIds: [1],
+        batchId: 2,
+      },
+      data: {
+        deltas: { q: 'x' },
+      },
     })
   })
 
@@ -102,10 +172,21 @@ describe('console reporter: trace and filters', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
     const channel = withReporter({
       preset: 'trace',
-      filter: { include: { scopes: ['gtq'] }, exclude: { codes: ['gtq:schedule'] } },
+      filter: {
+        include: {
+          scopes: ['gtq'],
+        },
+        exclude: {
+          codes: ['gtq:schedule'],
+        },
+      },
     })
 
-    channel.debug('binding:created', { id: 'b', keys: ['q'], managedPaths: ['q'] }, { bindingId: 'b' })
+    channel.debug('binding:created', {
+      id: 'b',
+      keys: ['q'],
+      managedPaths: ['q'],
+    }, { bindingId: 'b' })
     channel.debug('gtq:schedule', { delayMs: 0, mechanism: 'microtask' })
     channel.debug('gtq:reset')
 
@@ -117,8 +198,12 @@ describe('console reporter: trace and filters', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
     const channel = withReporter({
       filter: {
-        include: { scopes: ['gtq'] },
-        exclude: { scopes: ['adapter'] },
+        include: {
+          scopes: ['gtq'],
+        },
+        exclude: {
+          scopes: ['adapter'],
+        },
       },
     })
 
@@ -129,8 +214,17 @@ describe('console reporter: trace and filters', () => {
 
   it('a flush does not create a summary for an excluded binding', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
-    const channel = withReporter({ filter: { exclude: { bindingIds: ['binding-b'] } } })
-    const batch = { batchId: 1, transactionIds: [1] }
+    const channel = withReporter({
+      filter: {
+        exclude: {
+          bindingIds: ['binding-b'],
+        },
+      },
+    })
+    const batch = {
+      batchId: 1,
+      transactionIds: [1],
+    }
 
     channel.debug('binding:set', {
       id: 'binding-b',
@@ -141,7 +235,11 @@ describe('console reporter: trace and filters', () => {
       values: { b: 'excluded' },
       options: {},
     }, { ...batch, bindingId: 'binding-b' })
-    channel.debug('gtq:flush', { paths: ['b'], query: { b: 'excluded' }, options: {} }, batch)
+    channel.debug('gtq:flush', {
+      paths: ['b'],
+      query: { b: 'excluded' },
+      options: {},
+    }, batch)
     channel.debug('adapter:commit', {
       query: { b: 'excluded' },
       paths: ['b'],
@@ -154,8 +252,17 @@ describe('console reporter: trace and filters', () => {
 
   it('projects a coalesced summary only to bindings matching the filter', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
-    const channel = withReporter({ filter: { include: { bindingIds: ['binding-a'] } } })
-    const batch = { batchId: 1, transactionIds: [1, 2] }
+    const channel = withReporter({
+      filter: {
+        include: {
+          bindingIds: ['binding-a'],
+        },
+      },
+    })
+    const batch = {
+      batchId: 1,
+      transactionIds: [1, 2],
+    }
 
     channel.debug('binding:set', {
       id: 'binding-a',
@@ -207,11 +314,18 @@ describe('console reporter: trace and filters', () => {
       },
     })
     expect((log.mock.calls[0]?.[1] as { data: { changes: object, query: object } }).data).not.toMatchObject({
-      changes: { b: expect.anything() },
-      query: { b: expect.anything() },
+      changes: {
+        b: expect.anything(),
+      },
+      query: {
+        b: expect.anything(),
+      },
     })
 
-    const removalBatch = { batchId: 2, transactionIds: [3, 4] }
+    const removalBatch = {
+      batchId: 2,
+      transactionIds: [3, 4],
+    }
     channel.debug('binding:set', {
       id: 'binding-a',
       keys: ['a'],
@@ -221,7 +335,11 @@ describe('console reporter: trace and filters', () => {
       values: { a: null },
       options: {},
     }, { ...removalBatch, bindingId: 'binding-a' })
-    channel.debug('gtq:flush', { paths: ['a', 'b'], query: { b: 'still-private' }, options: {} }, removalBatch)
+    channel.debug('gtq:flush', {
+      paths: ['a', 'b'],
+      query: { b: 'still-private' },
+      options: {},
+    }, removalBatch)
     channel.debug('adapter:commit', {
       query: { b: 'still-private' },
       paths: ['a', 'b'],
@@ -230,17 +348,51 @@ describe('console reporter: trace and filters', () => {
     }, removalBatch)
 
     expect(log.mock.calls[1]?.[0]).toBe('[vuqs] Removed "a" from the URL.')
-    expect(log.mock.calls[1]?.[1]).toMatchObject({ data: { changes: { a: '[Removed]' }, query: {} } })
+    expect(log.mock.calls[1]?.[1]).toMatchObject({
+      data: {
+        changes: { a: '[Removed]' },
+        query: {},
+      },
+    })
   })
 
   it.each([
-    { name: 'level', mismatch: { level: 'warn' } },
-    { name: 'scope', mismatch: { scope: 'storage' } },
-    { name: 'code', mismatch: { code: 'rd:clear' } },
-    { name: 'runtime', mismatch: { context: { runtimeId: 'other', bindingId: 'b' } } },
-    { name: 'binding', mismatch: { context: { runtimeId: 'rt-console', bindingId: 'other' } } },
-    { name: 'missing runtime', mismatch: { context: { bindingId: 'b' } } },
-    { name: 'missing binding', mismatch: { context: { runtimeId: 'rt-console' } } },
+    {
+      name: 'level',
+      mismatch: { level: 'warn' },
+    },
+    {
+      name: 'scope',
+      mismatch: { scope: 'storage' },
+    },
+    {
+      name: 'code',
+      mismatch: { code: 'rd:clear' },
+    },
+    {
+      name: 'runtime',
+      mismatch: {
+        context: { runtimeId: 'other', bindingId: 'b' },
+      },
+    },
+    {
+      name: 'binding',
+      mismatch: {
+        context: { runtimeId: 'rt-console', bindingId: 'other' },
+      },
+    },
+    {
+      name: 'missing runtime',
+      mismatch: {
+        context: { bindingId: 'b' },
+      },
+    },
+    {
+      name: 'missing binding',
+      mismatch: {
+        context: { runtimeId: 'rt-console' },
+      },
+    },
   ] satisfies Array<{ name: string, mismatch: Partial<DebugEvent> }>)('filters a mismatched $name independently', ({ mismatch }) => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -263,10 +415,15 @@ describe('console reporter: trace and filters', () => {
       seq: 1,
       timestamp: 0,
       context: { runtimeId: 'rt-console', bindingId: 'b' },
-      data: { defaults: { q: 'x' } },
+      data: {
+        defaults: { q: 'x' },
+      },
     }
 
-    reporter({ ...event, ...mismatch })
+    reporter({
+      ...event,
+      ...mismatch,
+    })
     expect(log).not.toHaveBeenCalled()
     expect(warn).not.toHaveBeenCalled()
 
@@ -299,11 +456,23 @@ describe('console reporter: trace and filters', () => {
   it('escapes and bounds dynamic label lists in trace and summary', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const trace = withReporter({ preset: 'trace', previewLimits: { maxItems: 2 } })
+    const trace = withReporter({
+      preset: 'trace',
+      previewLimits: { maxItems: 2 },
+    })
     const exactTrace = withReporter({ preset: 'trace' })
-    const zeroItems = withReporter({ preset: 'trace', previewLimits: { maxItems: 0 } })
+    const zeroItems = withReporter({
+      preset: 'trace',
+      previewLimits: { maxItems: 0 },
+    })
     const summary = withReporter()
-    const paths = ['quote"path', 'line\nbreak', 'third', 'fourth', 'fifth']
+    const paths = [
+      'quote"path',
+      'line\nbreak',
+      'third',
+      'fourth',
+      'fifth',
+    ]
 
     trace.debug('binding:created', { id: 'wide', keys: paths, managedPaths: paths })
     summary.debug('adapter:commit', {
@@ -313,7 +482,9 @@ describe('console reporter: trace and filters', () => {
       source: 'external',
     })
     zeroItems.debug('binding:created', { id: 'zero', keys: paths, managedPaths: paths })
-    exactTrace.debug('gtq:settle', { dropped: ['first', 'second', 'third'] })
+    exactTrace.debug('gtq:settle', {
+      dropped: ['first', 'second', 'third'],
+    })
     exactTrace.warn('storage:error', { key: 'filters', operation: 'save', error: null })
 
     expect(log.mock.calls[0]?.[0]).toBe('[vuqs trace] binding:created — Created a query binding for "quote\\"path", "line\\nbreak", and 3 more parameters.')
@@ -328,16 +499,30 @@ describe('console reporter: trace and filters', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
     const summary = withReporter()
     const trace = withReporter({ preset: 'trace' })
-    const shortenedTrace = withReporter({ preset: 'trace', previewLimits: { maxStringLength: 9 } })
+    const shortenedTrace = withReporter({
+      preset: 'trace',
+      previewLimits: { maxStringLength: 9 },
+    })
     const newline = 'line\nbreak'
     const quote = 'quote"path'
     const marker = '[+5 more]'
 
     emitCommittedWrite(summary, 1, [newline], { [newline]: 'x' })
     emitCommittedWrite(summary, 2, [newline, quote], { [newline]: 'x', [quote]: 'y' })
-    summary.debug('rd:set', { defaults: { 'default\nkey': 'x' } })
-    summary.debug('adapter:commit', { query: { [marker]: 'real' }, paths: [marker], pendingPathCount: 0, source: 'external' })
-    trace.debug('binding:created', { id: 'marker', keys: [marker], managedPaths: [marker] })
+    summary.debug('rd:set', {
+      defaults: { 'default\nkey': 'x' },
+    })
+    summary.debug('adapter:commit', {
+      query: { [marker]: 'real' },
+      paths: [marker],
+      pendingPathCount: 0,
+      source: 'external',
+    })
+    trace.debug('binding:created', {
+      id: 'marker',
+      keys: [marker],
+      managedPaths: [marker],
+    })
     shortenedTrace.debug('binding:created', {
       id: 'literal-marker-after-shortened-label',
       keys: ['very-long-label', marker],
@@ -358,19 +543,39 @@ describe('console reporter: trace and filters', () => {
 
   it('distinguishes one-item truncation markers from real labels', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
-    const trace = withReporter({ preset: 'trace', previewLimits: { maxItems: 2 } })
-    const zeroItems = withReporter({ preset: 'trace', previewLimits: { maxItems: 0 } })
-    const summary = withReporter({ previewLimits: { maxItems: 2 } })
+    const trace = withReporter({
+      preset: 'trace',
+      previewLimits: { maxItems: 2 },
+    })
+    const zeroItems = withReporter({
+      preset: 'trace',
+      previewLimits: { maxItems: 0 },
+    })
+    const summary = withReporter({
+      previewLimits: { maxItems: 2 },
+    })
 
-    trace.debug('binding:created', { id: 'three', keys: ['a', 'b', 'c'], managedPaths: ['a', 'b', 'c'] })
-    zeroItems.debug('binding:created', { id: 'one', keys: ['only'], managedPaths: ['only'] })
+    trace.debug('binding:created', {
+      id: 'three',
+      keys: ['a', 'b', 'c'],
+      managedPaths: ['a', 'b', 'c'],
+    })
+    zeroItems.debug('binding:created', {
+      id: 'one',
+      keys: ['only'],
+      managedPaths: ['only'],
+    })
     summary.debug('adapter:commit', {
       query: {},
       paths: ['a', 'b', 'c'],
       pendingPathCount: 0,
       source: 'external',
     })
-    summary.debug('ctx:change', { context: 'reviews', valid: [], invalid: ['a', 'b', 'c'] })
+    summary.debug('ctx:change', {
+      context: 'reviews',
+      valid: [],
+      invalid: ['a', 'b', 'c'],
+    })
 
     expect(log.mock.calls.map(call => call[0])).toEqual([
       '[vuqs trace] binding:created — Created a query binding for "a", "b", and 1 more parameter.',
@@ -387,19 +592,40 @@ describe('console reporter: trace and filters', () => {
       redact(preview, event) {
         const envelope = preview as { data?: Record<string, unknown> }
         if (event.code === 'rd:set') {
-          return { ...envelope, data: { defaults: { 'a': 1, 'b': 2, '…': '[truncated]' } } }
+          return {
+            ...envelope,
+            data: {
+              defaults: { 'a': 1, 'b': 2, '…': '[truncated]' },
+            },
+          }
         }
         if (event.code === 'gtq:enqueue') {
-          return { ...envelope, data: { deltas: { 'a': 1, 'b': 2, '…': '[truncated]' }, pendingPathCount: 5 } }
+          return {
+            ...envelope,
+            data: {
+              deltas: { 'a': 1, 'b': 2, '…': '[truncated]' },
+              pendingPathCount: 5,
+            },
+          }
         }
         if (event.code === 'serializer:build') {
-          return { ...envelope, data: { query: { 'a': 1, 'b': 2, '…': '[truncated]' } } }
+          return {
+            ...envelope,
+            data: {
+              query: { 'a': 1, 'b': 2, '…': '[truncated]' },
+            },
+          }
         }
         return preview
       },
     })
     const summary = withReporter({
-      redact: preview => ({ ...(preview as object), data: { defaults: { 'a': 1, 'b': 2, '…': '[truncated]' } } }),
+      redact: preview => ({
+        ...(preview as object),
+        data: {
+          defaults: { 'a': 1, 'b': 2, '…': '[truncated]' },
+        },
+      }),
     })
     const literal = withReporter()
     const five = { a: 1, b: 2, c: 3, d: 4, e: 5 }
@@ -408,7 +634,9 @@ describe('console reporter: trace and filters', () => {
     projected.debug('gtq:enqueue', { deltas: five, pendingPathCount: 5 })
     projected.debug('serializer:build', { query: five })
     summary.debug('rd:set', { defaults: five })
-    literal.debug('rd:set', { defaults: { '…': 'literal' } })
+    literal.debug('rd:set', {
+      defaults: { '…': 'literal' },
+    })
 
     expect(log.mock.calls.map(call => call[0])).toEqual([
       '[vuqs trace] rd:set — Set runtime defaults for "a", "b", and 3 more parameters.',

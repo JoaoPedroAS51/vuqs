@@ -6,7 +6,9 @@ import { withRuntimeDefaults } from '../../../src/modules/runtime-defaults/modul
 import { withTestQuery } from '../../helpers/adapter'
 
 describe('explicit values and default resolution', () => {
-  const schema = { page: queryParam('page', codecs.integer.withDefault(1)) }
+  const schema = {
+    page: queryParam('page', codecs.integer.withDefault(1)),
+  }
 
   const mount = (initial: Parameters<typeof withTestQuery>[0]) => {
     const { build } = withTestQuery(initial)
@@ -60,7 +62,9 @@ describe('explicit values and default resolution', () => {
 describe('explicit values through transforms, prefixes, and objects', () => {
   it('omits a param whose transform rejects a present value', () => {
     const positive = queryParam('n', codecs.integer.withDefault(1)).transform<number>({
-      read: v => (v > 0 ? v : undefined),
+      read: v => (v > 0
+        ? v
+        : undefined),
       write: v => v,
     })
     const q = withTestQuery({ n: '-5' })
@@ -71,8 +75,12 @@ describe('explicit values through transforms, prefixes, and objects', () => {
   })
 
   it('omits a nested object whose only present value is invalid and has no default', () => {
-    const inner = queryParam.object('range', { from: queryParam('f', codecs.integer) })
-    const q = withTestQuery({ range: { f: 'bad' } })
+    const inner = queryParam.object('range', {
+      from: queryParam('f', codecs.integer),
+    })
+    const q = withTestQuery({
+      range: { f: 'bad' },
+    })
       .build(() => useQueryStates({ range: inner }).use(withRuntimeDefaults()))
 
     expect(q.explicitValues).toEqual({})
@@ -83,10 +91,14 @@ describe('explicit values through transforms, prefixes, and objects', () => {
       a: queryParam('a', codecs.string),
       b: queryParam('b', codecs.string),
     })
-    const q = withTestQuery({ pair: { a: 'x' } })
+    const q = withTestQuery({
+      pair: { a: 'x' },
+    })
       .build(() => useQueryStates({ pair }).use(withRuntimeDefaults()))
 
-    expect(q.explicitValues).toEqual({ pair: { a: 'x' } })
+    expect(q.explicitValues).toEqual({
+      pair: { a: 'x' },
+    })
     expect(q.values.pair).toEqual({ a: 'x' }) // `b` has no default, so it stays out
   })
 
@@ -98,16 +110,24 @@ describe('explicit values through transforms, prefixes, and objects', () => {
       })
       .withDefaultsWhenPresent()
 
-    const q = withTestQuery({ range: { from: 'x' } })
+    const q = withTestQuery({
+      range: { from: 'x' },
+    })
       .build(() => useQueryStates({ range }).use(withRuntimeDefaults()))
 
-    expect(q.explicitValues).toEqual({ range: { from: 'x' } })
+    expect(q.explicitValues).toEqual({
+      range: { from: 'x' },
+    })
     expect(q.values.range).toEqual({ from: 'x', to: 'B' })
   })
 
   it('omits a present object with only an invalid child from explicit values and resolves its defaults', () => {
-    const inner = queryParam.object('range', { from: queryParam('f', codecs.integer.withDefault(0)) })
-    const q = withTestQuery({ range: { f: 'bad' } })
+    const inner = queryParam.object('range', {
+      from: queryParam('f', codecs.integer.withDefault(0)),
+    })
+    const q = withTestQuery({
+      range: { f: 'bad' },
+    })
       .build(() => useQueryStates({ range: inner }).use(withRuntimeDefaults()))
 
     expect(q.explicitValues).toEqual({}) // invalid child → no valid value
@@ -158,15 +178,23 @@ describe('runtime defaults over object children', () => {
   }
 
   it('a runtime default fills a missing child of a present object', () => {
-    const q = mount({ range: { to: '5' } })
-    q.setDefaults({ range: { from: 99, to: 99 } })
+    const q = mount({
+      range: { to: '5' },
+    })
+    q.setDefaults({
+      range: { from: 99, to: 99 },
+    })
 
-    expect(q.explicitValues).toEqual({ range: { to: 5 } }) // pure
+    expect(q.explicitValues).toEqual({
+      range: { to: 5 },
+    }) // pure
     expect(q.values.range).toEqual({ from: 99, to: 5 }) // runtime `from` wins the gap
   })
 
   it('falls back to the codec child default when no runtime default is set', () => {
-    const q = mount({ range: { to: '5' } })
+    const q = mount({
+      range: { to: '5' },
+    })
 
     expect(q.values.range).toEqual({ from: 0, to: 5 })
   })
@@ -178,9 +206,13 @@ describe('runtime defaults over object children', () => {
         to: queryParam('to', codecs.integer.withDefault(0)),
       })
       .withDefaultsWhenPresent()
-    const { build } = withTestQuery({ range: { to: '5' } })
+    const { build } = withTestQuery({
+      range: { to: '5' },
+    })
     const q = build(() => useQueryStates({ range: whenPresent }).use(withRuntimeDefaults()))
-    q.setDefaults({ range: { from: 99, to: 99 } })
+    q.setDefaults({
+      range: { from: 99, to: 99 },
+    })
 
     expect(q.values.range).toEqual({ from: 99, to: 5 })
   })
@@ -194,7 +226,9 @@ describe('runtime defaults over object children', () => {
       .withDefaultsWhenPresent()
     const { build } = withTestQuery({})
     const q = build(() => useQueryStates({ range: whenPresent }).use(withRuntimeDefaults()))
-    q.setDefaults({ range: { from: 99, to: 99 } })
+    q.setDefaults({
+      range: { from: 99, to: 99 },
+    })
 
     // A runtime default is a layer, not the object's own default: it applies only
     // when the object is present, so an absent whenPresent object stays absent.
@@ -210,12 +244,18 @@ describe('runtime defaults over object children', () => {
       .withDefaultsWhenPresent()
     const test = withTestQuery({})
     const q = test.build(() => useQueryStates({ range: whenPresent }).use(withRuntimeDefaults()))
-    q.setDefaults({ range: { from: 99, to: 99 } })
+    q.setDefaults({
+      range: { from: 99, to: 99 },
+    })
 
-    q.patch({ range: { from: 99, to: 99 } })
+    q.patch({
+      range: { from: 99, to: 99 },
+    })
     await new Promise(resolve => setTimeout(resolve, 0))
 
-    expect(test.query.value).toEqual({ range: { from: '99', to: '99' } })
+    expect(test.query.value).toEqual({
+      range: { from: '99', to: '99' },
+    })
     expect(q.values.range).toEqual({ from: 99, to: 99 })
   })
 })
@@ -223,7 +263,10 @@ describe('runtime defaults over object children', () => {
 describe('default mutation safety', () => {
   it('clones an absent object default so a mutation cannot corrupt the shared default', () => {
     const range = queryParam
-      .object('range', { from: queryParam('from', codecs.integer), to: queryParam('to', codecs.integer) })
+      .object('range', {
+        from: queryParam('from', codecs.integer),
+        to: queryParam('to', codecs.integer),
+      })
       .withDefault({ from: 1, to: 2 })
 
     const q1 = withTestQuery({}).build(() => useQueryStates({ range }))
@@ -249,13 +292,25 @@ describe('transformed params and default sources', () => {
   }
 
   it.each([
-    ['own default before the gate', () => range().withDefault({ a: 0, b: 100 }).withDefaultsWhenPresent()],
-    ['gate before the own default', () => range().withDefaultsWhenPresent().withDefault({ a: 0, b: 100 })],
+    [
+      'own default before the gate',
+      () => range().withDefault({ a: 0, b: 100 }).withDefaultsWhenPresent(),
+    ],
+    [
+      'gate before the own default',
+      () => range().withDefaultsWhenPresent().withDefault({ a: 0, b: 100 }),
+    ],
   ])('derives no output default from a gated input with %s', (_name, build) => {
     const absent = withTestQuery({})
-      .build(() => useQueryStates({ text: build().transform(text) }).use(withRuntimeDefaults()))
-    const present = withTestQuery({ range: { b: '10' } })
-      .build(() => useQueryStates({ text: build().transform(text) }).use(withRuntimeDefaults()))
+      .build(() => useQueryStates({
+        text: build().transform(text),
+      }).use(withRuntimeDefaults()))
+    const present = withTestQuery({
+      range: { b: '10' },
+    })
+      .build(() => useQueryStates({
+        text: build().transform(text),
+      }).use(withRuntimeDefaults()))
 
     expect(absent.explicitValues.text).toBeUndefined()
     expect(absent.values.text).toBeUndefined()
@@ -294,14 +349,23 @@ describe('transformed params and default sources', () => {
       a: queryParam('a', codecs.integer.withDefault(1)),
       b: queryParam('b', codecs.integer.withDefault(100)),
     })
-    const identity = base.transform({ read: value => value, write: value => value })
-    const present = withTestQuery({ range: { b: '10' } })
+    const identity = base.transform({
+      read: value => value,
+      write: value => value,
+    })
+    const present = withTestQuery({
+      range: { b: '10' },
+    })
       .build(() => useQueryStates({ range: identity }).use(withRuntimeDefaults()))
     const absent = withTestQuery({})
       .build(() => useQueryStates({ range: identity }).use(withRuntimeDefaults()))
 
-    present.setDefaults({ range: { a: 5, b: 100 } })
-    absent.setDefaults({ range: { a: 5, b: 100 } })
+    present.setDefaults({
+      range: { a: 5, b: 100 },
+    })
+    absent.setDefaults({
+      range: { a: 5, b: 100 },
+    })
 
     expect(present.explicitValues.range).toEqual({ a: 1, b: 10 })
     expect(present.values.range).toEqual({ a: 1, b: 10 })
@@ -310,7 +374,12 @@ describe('transformed params and default sources', () => {
 
   it('lets an applicable output default resolve a rejected transform result', () => {
     const positive = queryParam('n', codecs.integer.withDefault(1))
-      .transform<string>({ read: v => (v > 0 ? `#${v}` : undefined), write: v => Number(v.slice(1)) })
+      .transform<string>({
+        read: v => (v > 0
+          ? `#${v}`
+          : undefined),
+        write: v => Number(v.slice(1)),
+      })
       .withDefault('fallback')
     const q = withTestQuery({ n: '0' })
       .build(() => useQueryStates({ n: positive }).use(withRuntimeDefaults()))

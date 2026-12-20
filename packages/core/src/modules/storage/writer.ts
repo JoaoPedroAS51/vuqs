@@ -163,7 +163,9 @@ export function createStorageWriter(options: StorageWriterOptions): StorageWrite
           ? undefined
           : {
               format: 1,
-              ...(target.version === undefined ? {} : { version: target.version }),
+              ...(target.version === undefined
+                ? {}
+                : { version: target.version }),
               savedAt: Date.now(),
               query,
             },
@@ -193,7 +195,9 @@ export function createStorageWriter(options: StorageWriterOptions): StorageWrite
       while (pendingWrite !== undefined) {
         const write = pendingWrite
         pendingWrite = undefined
-        const operation = write.snapshot === undefined ? 'remove' : 'save'
+        const operation = write.snapshot === undefined
+          ? 'remove'
+          : 'save'
 
         emitDebug(debug, 'storage:write', {
           key: target.key,

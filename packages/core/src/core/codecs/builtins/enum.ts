@@ -37,7 +37,9 @@ export function enumCodec<const T extends Record<string, string | number>>(enumO
       }
 
       const text = getQueryString(value)
-      return text === undefined ? undefined : byString.get(text)
+      return text === undefined
+        ? undefined
+        : byString.get(text)
     }),
     serialize: value => String(value),
   })

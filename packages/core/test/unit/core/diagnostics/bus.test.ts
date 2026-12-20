@@ -16,7 +16,9 @@ describe('debug bus: emission', () => {
   it('delivers a frozen envelope with scope, level, seq and auto runtimeId', () => {
     const { channel, events } = collect(createDebugChannel('rt-1'))
 
-    channel.debug('gtq:settle', { dropped: ['a', 'b'] })
+    channel.debug('gtq:settle', {
+      dropped: ['a', 'b'],
+    })
 
     expect(events).toHaveLength(1)
 
@@ -26,7 +28,9 @@ describe('debug bus: emission', () => {
     expect(event.scope).toBe('gtq')
     expect(event.level).toBe('debug')
     expect(typeof event.seq).toBe('number')
-    expect(event.data).toEqual({ dropped: ['a', 'b'] })
+    expect(event.data).toEqual({
+      dropped: ['a', 'b'],
+    })
     expect(event.context?.runtimeId).toBe('rt-1')
     expect(Object.isFrozen(event)).toBe(true)
   })
@@ -51,9 +55,14 @@ describe('debug bus: emission', () => {
   it('merges caller context under the auto runtimeId', () => {
     const { channel, events } = collect(createDebugChannel('rt-ctx'))
 
-    channel.debug('gtq:settle', { dropped: [] }, { transactionIds: [7] })
+    channel.debug('gtq:settle', { dropped: [] }, {
+      transactionIds: [7],
+    })
 
-    expect(events[0]?.context).toEqual({ transactionIds: [7], runtimeId: 'rt-ctx' })
+    expect(events[0]?.context).toEqual({
+      transactionIds: [7],
+      runtimeId: 'rt-ctx',
+    })
   })
 
   it('is inert when emitting through a handle that resolves to no channel', () => {
@@ -140,20 +149,32 @@ describe('debug bus: history replay', () => {
     const channel = createDebugChannel('rt-replay')
     track(retainDebugHistory({ channel, limit: 10 }))
 
-    channel.debug('gtq:settle', { dropped: ['x'] })
+    channel.debug('gtq:settle', {
+      dropped: ['x'],
+    })
 
     const replayed: DebugEvent[] = []
     track(channel.addReporter(e => replayed.push(e), { replay: true }))
 
     expect(replayed).toHaveLength(1)
-    expect(replayed[0]?.data).toEqual({ dropped: ['x'] })
+    expect(replayed[0]?.data).toEqual({
+      dropped: ['x'],
+    })
   })
 
   it('deep-freezes a retained payload so one replay cannot corrupt the next', () => {
     const channel = createDebugChannel('rt-replay-freeze')
     track(retainDebugHistory({ channel, limit: 10 }))
 
-    channel.debug('binding:set', { id: '0', keys: ['q'], managedPaths: ['q'], touched: ['q'], touchedPaths: ['q'], values: { q: 'clean' }, options: {} })
+    channel.debug('binding:set', {
+      id: '0',
+      keys: ['q'],
+      managedPaths: ['q'],
+      touched: ['q'],
+      touchedPaths: ['q'],
+      values: { q: 'clean' },
+      options: {},
+    })
 
     // A first replay reporter tries to mutate the retained (nested) payload in place.
     track(channel.addReporter((event) => {
@@ -190,7 +211,11 @@ describe('debug bus: history replay', () => {
     track(retainDebugHistory({ channel, limit: 2 }))
 
     for (let i = 0; i < 4; i++) {
-      channel.debug('gtq:settle', { dropped: [String(i)] })
+      channel.debug('gtq:settle', {
+        dropped: [
+          String(i),
+        ],
+      })
     }
 
     const replayed: DebugEvent[] = []
@@ -216,7 +241,11 @@ describe('debug bus: history replay', () => {
     track(retainDebugHistory({ channel, limit: 2 }))
 
     for (let i = 0; i < 5; i++) {
-      channel.debug('gtq:settle', { dropped: [String(i)] })
+      channel.debug('gtq:settle', {
+        dropped: [
+          String(i),
+        ],
+      })
     }
 
     const wide: DebugEvent[] = []
@@ -278,7 +307,12 @@ describe('debug bus: context dimensions', () => {
     channel.debug('gtq:settle', { dropped: [] }, { bindingId: 'b1', batchId: 9, transactionIds: ids })
     ids.push(3)
 
-    expect(events[0]?.context).toEqual({ bindingId: 'b1', batchId: 9, transactionIds: [1, 2], runtimeId: 'rt-dims' })
+    expect(events[0]?.context).toEqual({
+      bindingId: 'b1',
+      batchId: 9,
+      transactionIds: [1, 2],
+      runtimeId: 'rt-dims',
+    })
   })
 
   it('omits monotonicTime when User Timing is unavailable', () => {
@@ -315,16 +349,25 @@ describe('debug bus: binding target', () => {
     expect(isDebugArmed(target)).toBe(true)
 
     // The base bindingId wins: a call site cannot override or spoof it.
-    emitDebug(target, 'ctx:change', { context: 'c', valid: [], invalid: [] }, { bindingId: 'spoofed', transactionIds: [1] })
+    emitDebug(target, 'ctx:change', { context: 'c', valid: [], invalid: [] }, {
+      bindingId: 'spoofed',
+      transactionIds: [1],
+    })
 
     expect(events).toHaveLength(1)
-    expect(events[0]!.context).toEqual({ runtimeId: 'rt-bound', bindingId: 'b7', transactionIds: [1] })
-    // A source registered through the target is owned by the channel it wraps.
-    expect(getDebugSnapshot(channel).engines).toEqual([{
-      ...engineSnapshot('e'),
+    expect(events[0]!.context).toEqual({
       runtimeId: 'rt-bound',
       bindingId: 'b7',
-    }])
+      transactionIds: [1],
+    })
+    // A source registered through the target is owned by the channel it wraps.
+    expect(getDebugSnapshot(channel).engines).toEqual([
+      {
+        ...engineSnapshot('e'),
+        runtimeId: 'rt-bound',
+        bindingId: 'b7',
+      },
+    ])
   })
 })
 
@@ -332,7 +375,9 @@ describe('debug bus: public channel targeting', () => {
   it('routes addDebugReporter/retainDebugHistory to a specific channel', () => {
     const channel = createDebugChannel('rt-public')
     track(retainDebugHistory({ channel, limit: 5 }))
-    channel.debug('gtq:settle', { dropped: ['a'] })
+    channel.debug('gtq:settle', {
+      dropped: ['a'],
+    })
 
     const seen: DebugEvent[] = []
     track(addDebugReporter(event => seen.push(event), { channel, replay: true }))
@@ -359,18 +404,28 @@ describe('debug bus: public channel targeting', () => {
 
   it.each(['channel', 'hub'] as const)('applies the default history limit to the %s', (target) => {
     const channel = createDebugChannel('rt-default-limit')
-    const options = target === 'channel' ? { channel } : {}
+    const options = target === 'channel'
+      ? { channel }
+      : {}
     track(retainDebugHistory(options))
 
     for (let index = 0; index < 201; index++) {
-      channel.debug('gtq:settle', { dropped: [String(index)] })
+      channel.debug('gtq:settle', {
+        dropped: [
+          String(index),
+        ],
+      })
     }
 
     const replay: DebugEvent[] = []
     track(addDebugReporter(event => replay.push(event), { ...options, replay: true }))
 
     expect(replay.map(event => event.data)).toEqual(
-      Array.from({ length: 200 }, (_, index) => ({ dropped: [String(index + 1)] })),
+      Array.from({ length: 200 }, (_, index) => ({
+        dropped: [
+          String(index + 1),
+        ],
+      })),
     )
   })
 
@@ -385,14 +440,22 @@ describe('debug bus: public channel targeting', () => {
     track(addDebugReporter(() => {}, { channel }))
 
     for (let index = 0; index <= capacity; index++) {
-      channel.debug('gtq:settle', { dropped: [String(index)] })
+      channel.debug('gtq:settle', {
+        dropped: [
+          String(index),
+        ],
+      })
     }
 
     const replay: DebugEvent[] = []
     track(addDebugReporter(event => replay.push(event), { channel, replay: true }))
 
     expect(replay.map(event => event.data)).toEqual(
-      Array.from({ length: capacity }, (_, index) => ({ dropped: [String(index + 1)] })),
+      Array.from({ length: capacity }, (_, index) => ({
+        dropped: [
+          String(index + 1),
+        ],
+      })),
     )
   })
 

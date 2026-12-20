@@ -207,7 +207,9 @@ export function createQueryBinding<TSchema extends QueryStateSchema>(
       query: {
         current: engine.query.current,
         transact: engine.query.transact,
-        transactions: { observe: observer => own(engine.query.transactions.observe(observer)) },
+        transactions: {
+          observe: observer => own(engine.query.transactions.observe(observer)),
+        },
       },
       debug: engine.debug,
     }),
@@ -279,7 +281,9 @@ export function createQueryStateRef<TSchema extends QueryStateSchema, TKey exten
     binding.transact({
       mode: 'patch',
       values: { [key]: value } as QueryStateWriteValues<TSchema>,
-      navigation: options === undefined ? undefined : navigation,
+      navigation: options === undefined
+        ? undefined
+        : navigation,
       clearOnDefault,
     })
   }

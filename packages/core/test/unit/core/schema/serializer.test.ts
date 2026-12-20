@@ -28,13 +28,19 @@ describe('createSerializer', () => {
     const serialize = createSerializer(schema)
 
     expect(serialize({ q: 'phone' })).toEqual({ q: 'phone' })
-    expect(serialize({ q: 'phone', sort: 'name' })).toEqual({ q: 'phone', filters: { sort: 'name' } })
+    expect(serialize({ q: 'phone', sort: 'name' })).toEqual({
+      q: 'phone',
+      filters: { sort: 'name' },
+    })
   })
 
   it('merges over a base, keeping untouched managed fields', () => {
     const serialize = createSerializer(schema)
 
-    expect(serialize({ q: 'old', filters: { sort: 'name' } }, { q: 'new' })).toEqual({
+    expect(serialize({
+      q: 'old',
+      filters: { sort: 'name' },
+    }, { q: 'new' })).toEqual({
       q: 'new',
       filters: { sort: 'name' },
     })
@@ -49,20 +55,37 @@ describe('createSerializer', () => {
   it('clears an explicit undefined param and prunes its empty ancestors', () => {
     const serialize = createSerializer(schema)
 
-    expect(serialize({ q: 'old', filters: { sort: 'name' } }, { sort: undefined })).toEqual({ q: 'old' })
+    expect(serialize({
+      q: 'old',
+      filters: { sort: 'name' },
+    }, { sort: undefined })).toEqual({ q: 'old' })
   })
 
   it('preserves omitted params and unmanaged siblings when clearing', () => {
     const serialize = createSerializer(schema)
 
-    const base = { q: 'old', filters: { sort: 'name', keep: '' }, other: 'keep' }
+    const base = {
+      q: 'old',
+      filters: { sort: 'name', keep: '' },
+      other: 'keep',
+    }
 
-    expect(serialize(base, { sort: undefined })).toEqual({ q: 'old', filters: { keep: '' }, other: 'keep' })
-    expect(base).toEqual({ q: 'old', filters: { sort: 'name', keep: '' }, other: 'keep' })
+    expect(serialize(base, { sort: undefined })).toEqual({
+      q: 'old',
+      filters: { keep: '' },
+      other: 'keep',
+    })
+    expect(base).toEqual({
+      q: 'old',
+      filters: { sort: 'name', keep: '' },
+      other: 'keep',
+    })
   })
 
   it('serializes null as a JSON value and clears it with undefined', () => {
-    const serialize = createSerializer({ payload: codecs.json<{ id: number } | null>() })
+    const serialize = createSerializer({
+      payload: codecs.json<{ id: number } | null>(),
+    })
 
     expect(serialize({ payload: null })).toEqual({ payload: 'null' })
     expect(serialize({ payload: '{"id":1}', keep: 'me' }, { payload: null })).toEqual({ payload: 'null', keep: 'me' })
@@ -92,9 +115,19 @@ describe('createSerializer', () => {
       count: codecs.integer.withDefault(0).nullable(),
     }, { clearOnDefault: false })
 
-    const base = { search: { q: 'first', keep: '' }, count: '3', other: 'keep' }
-    expect(serialize(base, { q: null, count: null })).toEqual({ search: { keep: '' }, other: 'keep' })
-    expect(serialize({ q: 'second', count: 0 })).toEqual({ search: { q: 'second' }, count: '0' })
+    const base = {
+      search: { q: 'first', keep: '' },
+      count: '3',
+      other: 'keep',
+    }
+    expect(serialize(base, { q: null, count: null })).toEqual({
+      search: { keep: '' },
+      other: 'keep',
+    })
+    expect(serialize({ q: 'second', count: 0 })).toEqual({
+      search: { q: 'second' },
+      count: '0',
+    })
   })
 
   it('drops a value equal to its default', () => {
@@ -148,15 +181,22 @@ describe('createSerializer', () => {
   })
 
   it('renders a string with the stringify option', () => {
-    const serialize = createSerializer(schema, { stringify: query => JSON.stringify(query) })
+    const serialize = createSerializer(schema, {
+      stringify: query => JSON.stringify(query),
+    })
 
     expect(serialize({ q: 'phone' })).toBe('{"q":"phone"}')
   })
 
   it('accepts a string base with the parse option', () => {
-    const serialize = createSerializer(schema, { parse: search => JSON.parse(search) })
+    const serialize = createSerializer(schema, {
+      parse: search => JSON.parse(search),
+    })
 
-    expect(serialize('{"q":"old"}', { sort: 'name' })).toEqual({ q: 'old', filters: { sort: 'name' } })
+    expect(serialize('{"q":"old"}', { sort: 'name' })).toEqual({
+      q: 'old',
+      filters: { sort: 'name' },
+    })
   })
 
   it('throws on a string base without the parse option', () => {
@@ -174,23 +214,47 @@ describe('createSerializer', () => {
     })
 
     it('omits a complete value equal to the composed default and keeps the base', () => {
-      const serialize = createSerializer({ range: range() })
+      const serialize = createSerializer({
+        range: range(),
+      })
 
-      expect(serialize({ keep: 'me' }, { range: { a: 0, b: 100 } })).toEqual({ keep: 'me' })
-      expect(createSerializer({ range: range() }, { clearOnDefault: false })({ range: { a: 0, b: 100 } })).toEqual({
+      expect(serialize({ keep: 'me' }, {
+        range: { a: 0, b: 100 },
+      })).toEqual({ keep: 'me' })
+      expect(createSerializer({
+        range: range(),
+      }, { clearOnDefault: false })({
+        range: { a: 0, b: 100 },
+      })).toEqual({
         range: { a: '0', b: '100' },
       })
     })
 
     it('serializes a partial composed value without injecting defaulted children', () => {
-      expect(createSerializer({ range: range() })({ range: { b: 10 } })).toEqual({ range: { b: '10' } })
+      expect(createSerializer({
+        range: range(),
+      })({
+        range: { b: 10 },
+      })).toEqual({
+        range: { b: '10' },
+      })
     })
 
     it.each([
-      ['own default before the gate', () => range().withDefault({ a: 0, b: 100 }).withDefaultsWhenPresent()],
-      ['gate before the own default', () => range().withDefaultsWhenPresent().withDefault({ a: 0, b: 100 })],
+      [
+        'own default before the gate',
+        () => range().withDefault({ a: 0, b: 100 }).withDefaultsWhenPresent(),
+      ],
+      [
+        'gate before the own default',
+        () => range().withDefaultsWhenPresent().withDefault({ a: 0, b: 100 }),
+      ],
     ])('keeps the presence of a gated object equal to its candidates with %s', (_name, build) => {
-      expect(createSerializer({ range: build() })({ range: { a: 0, b: 100 } })).toEqual({
+      expect(createSerializer({
+        range: build(),
+      })({
+        range: { a: 0, b: 100 },
+      })).toEqual({
         range: { a: '0', b: '100' },
       })
     })
@@ -201,8 +265,14 @@ describe('createSerializer', () => {
       }).withDefaultsWhenPresent()
       const parent = queryParam.object('parent', { child })
 
-      expect(createSerializer({ parent })({ parent: { child: { a: 1 } } })).toEqual({
-        parent: { child: { a: '1' } },
+      expect(createSerializer({ parent })({
+        parent: {
+          child: { a: 1 },
+        },
+      })).toEqual({
+        parent: {
+          child: { a: '1' },
+        },
       })
     })
   })

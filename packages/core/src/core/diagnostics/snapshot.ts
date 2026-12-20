@@ -86,7 +86,9 @@ export function getDebugSnapshot(channel?: DebugChannelHandle): DebugSnapshot {
   }
   else {
     const resolved = resolveDebugChannel(channel)
-    channels = resolved === undefined ? [] : [resolved]
+    channels = resolved === undefined
+      ? []
+      : [resolved]
   }
 
   for (const source of channels) {
@@ -110,17 +112,28 @@ function bucket(entry: SnapshotEntry, runtimeId: string | undefined, engines: En
   try {
     const context = {
       runtimeId,
-      ...(entry.context?.bindingId === undefined ? {} : { bindingId: entry.context.bindingId }),
+      ...(entry.context?.bindingId === undefined
+        ? {}
+        : { bindingId: entry.context.bindingId }),
     }
 
     if (entry.kind === 'engine') {
-      engines.push({ ...entry.value, ...context })
+      engines.push({
+        ...entry.value,
+        ...context,
+      })
     }
     else if (entry.kind === 'queue') {
-      queues.push({ ...entry.value, ...context })
+      queues.push({
+        ...entry.value,
+        ...context,
+      })
     }
     else {
-      storage.push({ ...entry.value, ...context })
+      storage.push({
+        ...entry.value,
+        ...context,
+      })
     }
   }
   catch {

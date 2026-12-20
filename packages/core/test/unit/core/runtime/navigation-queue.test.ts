@@ -13,10 +13,40 @@ const flush = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 0)
 
 describe.each(['synchronous', 'asynchronous'] as const)('%s query commits', (mode) => {
   it.each([
-    { name: 'number', deltas: { page: '3' }, written: { page: '3' }, committed: { page: 3 } },
-    { name: 'boolean', deltas: { enabled: 'false' }, written: { enabled: 'false' }, committed: { enabled: false } },
-    { name: 'array', deltas: { ids: ['1', '2'] }, written: { ids: ['1', '2'] }, committed: { ids: [1, 2] } },
-    { name: 'nested number', deltas: { 'filters.limit': '0' }, written: { filters: { limit: '0' } }, committed: { filters: { limit: 0 } } },
+    {
+      name: 'number',
+      deltas: { page: '3' },
+      written: { page: '3' },
+      committed: { page: 3 },
+    },
+    {
+      name: 'boolean',
+      deltas: { enabled: 'false' },
+      written: { enabled: 'false' },
+      committed: { enabled: false },
+    },
+    {
+      name: 'array',
+      deltas: {
+        ids: ['1', '2'],
+      },
+      written: {
+        ids: ['1', '2'],
+      },
+      committed: {
+        ids: [1, 2],
+      },
+    },
+    {
+      name: 'nested number',
+      deltas: { 'filters.limit': '0' },
+      written: {
+        filters: { limit: '0' },
+      },
+      committed: {
+        filters: { limit: 0 },
+      },
+    },
   ])('releases the pending $name write after navigation commits', async ({ deltas, written, committed }) => {
     const query = ref<ParsedQuery>({ other: 'keep' })
     const commit = () => {
@@ -132,7 +162,9 @@ describe('shared update queue', () => {
       if (event.code === 'adapter:error') {
         errors.push(event.data)
       }
-    }, { channel: getDebugChannel(adapter) })
+    }, {
+      channel: getDebugChannel(adapter),
+    })
     const queue = new ThrottledQueue(adapter)
 
     try {
@@ -420,7 +452,10 @@ describe('shared update queue', () => {
 
   it('releases the adapter observer after the last binding and pending path are gone', () => {
     const query = ref<ParsedQuery>({})
-    const adapter = { query, navigate: vi.fn<QueryStateNavigate>() }
+    const adapter = {
+      query,
+      navigate: vi.fn<QueryStateNavigate>(),
+    }
     const app = createApp({})
     installQueryAdapter(app, adapter)
     const commits: ParsedQuery[] = []
@@ -428,7 +463,9 @@ describe('shared update queue', () => {
       if (event.code === 'adapter:commit') {
         commits.push((event.data as { query: ParsedQuery }).query)
       }
-    }, { channel: getDebugChannel(adapter) })
+    }, {
+      channel: getDebugChannel(adapter),
+    })
 
     onTestFinished(stopReporter)
 
@@ -445,7 +482,9 @@ describe('shared update queue', () => {
     second.run(() => app.runWithContext(() => useQueryState('q', codecs.string)))
     query.value = { q: 'after-remount' }
 
-    expect(commits).toEqual([{ q: 'after-remount' }])
+    expect(commits).toEqual([
+      { q: 'after-remount' },
+    ])
 
     second.stop()
     stopReporter()
@@ -560,15 +599,51 @@ describe('shared update queue', () => {
 
 describe('coalesced scroll option', () => {
   it.each<{ name: string, scrolls: NavigateOptions['scroll'][], expected: NavigateOptions['scroll'] }>([
-    { name: 'false then true', scrolls: [false, true], expected: true },
-    { name: 'true then false', scrolls: [true, false], expected: true },
-    { name: 'an object then false', scrolls: [{ top: 100 }, false], expected: { top: 100 } },
-    { name: 'two objects', scrolls: [{ top: 100 }, { top: 400 }], expected: { top: 400 } },
-    { name: 'an object then true', scrolls: [{ top: 100 }, true], expected: true },
-    { name: 'only false', scrolls: [false, false], expected: false },
+    {
+      name: 'false then true',
+      scrolls: [false, true],
+      expected: true,
+    },
+    {
+      name: 'true then false',
+      scrolls: [true, false],
+      expected: true,
+    },
+    {
+      name: 'an object then false',
+      scrolls: [
+        { top: 100 },
+        false,
+      ],
+      expected: { top: 100 },
+    },
+    {
+      name: 'two objects',
+      scrolls: [
+        { top: 100 },
+        { top: 400 },
+      ],
+      expected: { top: 400 },
+    },
+    {
+      name: 'an object then true',
+      scrolls: [
+        { top: 100 },
+        true,
+      ],
+      expected: true,
+    },
+    {
+      name: 'only false',
+      scrolls: [false, false],
+      expected: false,
+    },
   ])('navigates with the last scrolling value: $name', async ({ scrolls, expected }) => {
     const navigate = vi.fn<QueryStateNavigate>()
-    const queue = new ThrottledQueue({ query: ref<ParsedQuery>({}), navigate })
+    const queue = new ThrottledQueue({
+      query: ref<ParsedQuery>({}),
+      navigate,
+    })
 
     try {
       scrolls.forEach((scroll, index) => queue.push({ [`p${index}`]: 'v' }, { scroll }, 0))
@@ -585,7 +660,10 @@ describe('coalesced scroll option', () => {
 
 describe('pending overlay settlement', () => {
   it('makes binding ownership disposal idempotent', () => {
-    const queue = new ThrottledQueue({ query: ref<ParsedQuery>({}), navigate: vi.fn<QueryStateNavigate>() })
+    const queue = new ThrottledQueue({
+      query: ref<ParsedQuery>({}),
+      navigate: vi.fn<QueryStateNavigate>(),
+    })
     const release = queue.retainBinding()
 
     release()
@@ -595,15 +673,22 @@ describe('pending overlay settlement', () => {
   it.each(['resolve', 'reject'] as const)('ignores a stale async %s after reset', async (outcome) => {
     let finish: (() => void) | undefined
     const navigation = new Promise<void>((resolve, reject) => {
-      finish = () => outcome === 'resolve' ? resolve() : reject(new Error('stale'))
+      finish = () => outcome === 'resolve'
+        ? resolve()
+        : reject(new Error('stale'))
     })
-    const adapter = { query: ref<ParsedQuery>({}), navigate: vi.fn(() => navigation) }
+    const adapter = {
+      query: ref<ParsedQuery>({}),
+      navigate: vi.fn(() => navigation),
+    }
     const errors: unknown[] = []
     const stop = addDebugReporter((event) => {
       if (event.code === 'adapter:error') {
         errors.push(event.data)
       }
-    }, { channel: getDebugChannel(adapter) })
+    }, {
+      channel: getDebugChannel(adapter),
+    })
     const queue = new ThrottledQueue(adapter)
 
     queue.push({ q: 'x' }, {}, 0)
@@ -619,7 +704,10 @@ describe('pending overlay settlement', () => {
 
   it('discards a write reset by a synchronous overlay observer without leaking its options', async () => {
     const navigate = vi.fn<QueryStateNavigate>()
-    const queue = new ThrottledQueue({ query: ref<ParsedQuery>({}), navigate })
+    const queue = new ThrottledQueue({
+      query: ref<ParsedQuery>({}),
+      navigate,
+    })
     let pending = true
     const stop = watchEffect(() => {
       if (pending && 'q' in queue.overlay.value) {
@@ -640,7 +728,10 @@ describe('pending overlay settlement', () => {
 
   it('handles an empty push and empty reset without starting overlay work', async () => {
     const navigate = vi.fn<QueryStateNavigate>()
-    const queue = new ThrottledQueue({ query: ref<ParsedQuery>({}), navigate })
+    const queue = new ThrottledQueue({
+      query: ref<ParsedQuery>({}),
+      navigate,
+    })
 
     queue.push({}, {}, 0)
     queue.reset()
@@ -659,7 +750,9 @@ describe('pending overlay settlement', () => {
     const overlay = queue.overlay.value
 
     for (let index = 0; index < 200; index++) {
-      queue.push({ [`p${index}`]: String(index) }, {}, 0)
+      queue.push({
+        [`p${index}`]: String(index),
+      }, {}, 0)
       expect(queue.overlay.value).toBe(overlay)
     }
 

@@ -63,7 +63,9 @@ describe('withStorage mirroring', () => {
         saves.push(next)
         active++
         maxActive = Math.max(maxActive, active)
-        const operation = saves.length === 1 ? firstWrite.promise : Promise.resolve()
+        const operation = saves.length === 1
+          ? firstWrite.promise
+          : Promise.resolve()
         return operation.finally(() => {
           active--
         })
@@ -82,12 +84,17 @@ describe('withStorage mirroring', () => {
     state.patch({ q: 'three' })
     const flushed = state.storage.flush()
 
-    expect(saves.map(item => item.query)).toEqual([{ q: 'one' }])
+    expect(saves.map(item => item.query)).toEqual([
+      { q: 'one' },
+    ])
 
     firstWrite.resolve()
     await flushed
 
-    expect(saves.map(item => item.query)).toEqual([{ q: 'one' }, { q: 'three' }])
+    expect(saves.map(item => item.query)).toEqual([
+      { q: 'one' },
+      { q: 'three' },
+    ])
     expect(maxActive).toBe(1)
   })
 
@@ -99,7 +106,9 @@ describe('withStorage mirroring', () => {
       load: () => undefined,
       save: (_key, next) => {
         saves.push(next)
-        return saves.length === 1 ? firstWrite.promise : laterWrite.promise
+        return saves.length === 1
+          ? firstWrite.promise
+          : laterWrite.promise
       },
       remove: () => undefined,
     }
@@ -124,7 +133,10 @@ describe('withStorage mirroring', () => {
     await flushing
 
     expect(flushed).toBe(true)
-    expect(saves.map(item => item.query)).toEqual([{ q: 'before' }, { q: 'after' }])
+    expect(saves.map(item => item.query)).toEqual([
+      { q: 'before' },
+      { q: 'after' },
+    ])
 
     laterWrite.resolve()
     await state.storage.flush()
@@ -168,7 +180,9 @@ describe('withStorage mirroring', () => {
       load: () => undefined,
       save: (_key, next) => {
         saves.push(next)
-        return saves.length === 1 ? undefined : mirroredWrite.promise
+        return saves.length === 1
+          ? undefined
+          : mirroredWrite.promise
       },
       remove: () => undefined,
     }
@@ -197,7 +211,10 @@ describe('withStorage mirroring', () => {
     await new Promise(resolve => setTimeout(resolve, 0))
 
     expect(order).toEqual(['ready', 'flush'])
-    expect(saves.map(item => item.query)).toEqual([{ q: 'url' }, { q: 'mirrored' }])
+    expect(saves.map(item => item.query)).toEqual([
+      { q: 'url' },
+      { q: 'mirrored' },
+    ])
 
     let settled = false
     const mirroredFlush = state.storage.flush().then(() => {

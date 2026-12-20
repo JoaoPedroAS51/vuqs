@@ -70,10 +70,30 @@ describe('no-pages fixture', async () => {
 
   describe('scroll', () => {
     it.each([
-      { button: '#scroll-true', from: { x: 500, y: 800 }, url: '**/scroll?page=2', expected: { x: 0, y: 0 } },
-      { button: '#scroll-object', from: { x: 0, y: 0 }, url: '**/scroll?page=2', expected: { x: 0, y: 400 } },
-      { button: '#scroll-vertical', from: { x: 500, y: 800 }, url: '**/scroll?page=2', expected: { x: 500, y: 0 } },
-      { button: '#scroll-coalesce', from: { x: 500, y: 800 }, url: '**/scroll?page=3', expected: { x: 0, y: 0 } },
+      {
+        button: '#scroll-true',
+        from: { x: 500, y: 800 },
+        url: '**/scroll?page=2',
+        expected: { x: 0, y: 0 },
+      },
+      {
+        button: '#scroll-object',
+        from: { x: 0, y: 0 },
+        url: '**/scroll?page=2',
+        expected: { x: 0, y: 400 },
+      },
+      {
+        button: '#scroll-vertical',
+        from: { x: 500, y: 800 },
+        url: '**/scroll?page=2',
+        expected: { x: 500, y: 0 },
+      },
+      {
+        button: '#scroll-coalesce',
+        from: { x: 500, y: 800 },
+        url: '**/scroll?page=3',
+        expected: { x: 0, y: 0 },
+      },
     ])('scrolls a $button write as requested', async ({ button, from, url, expected }) => {
       const page = await openScrolled(from)
       try {
@@ -139,5 +159,8 @@ async function waitForScroll(page: NuxtPage, { x, y }: ScrollPosition): Promise<
 }
 
 function readScroll(page: NuxtPage): Promise<ScrollPosition> {
-  return page.evaluate(() => ({ x: Math.round(window.scrollX), y: Math.round(window.scrollY) }))
+  return page.evaluate(() => ({
+    x: Math.round(window.scrollX),
+    y: Math.round(window.scrollY),
+  }))
 }

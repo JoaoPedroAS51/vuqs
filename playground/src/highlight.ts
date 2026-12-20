@@ -19,7 +19,9 @@ export function highlightJson(value: unknown): string {
     let cls = 'tok-num'
 
     if (match.startsWith('"')) {
-      cls = /:\s*$/.test(match) ? 'tok-key' : 'tok-str'
+      cls = /:\s*$/.test(match)
+        ? 'tok-key'
+        : 'tok-str'
     }
     else if (match === 'true' || match === 'false') {
       cls = 'tok-bool'

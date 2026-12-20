@@ -31,7 +31,11 @@ describe('dropDefaults', () => {
     })
 
     it('drops a complete value equal to the composed default', () => {
-      expect(dropDefaults({ range: range() }, { range: { a: 0, b: 100 } })).toEqual({})
+      expect(dropDefaults({
+        range: range(),
+      }, {
+        range: { a: 0, b: 100 },
+      })).toEqual({})
     })
 
     it('keeps the retained explicit value instead of materializing defaults', () => {
@@ -40,15 +44,34 @@ describe('dropDefaults', () => {
         b: queryParam('b', codecs.integer),
       }).withDefault({ a: 0, b: 10 })
 
-      expect(dropDefaults({ record: object }, { record: { b: 10 } })).toEqual({ record: { b: 10 } })
+      expect(dropDefaults({ record: object }, {
+        record: { b: 10 },
+      })).toEqual({
+        record: { b: 10 },
+      })
     })
 
     it.each([
-      ['own default before the gate', () => range().withDefault({ a: 0, b: 100 }).withDefaultsWhenPresent()],
-      ['gate before the own default', () => range().withDefaultsWhenPresent().withDefault({ a: 0, b: 100 })],
-      ['gate without an own default', () => range().withDefaultsWhenPresent()],
+      [
+        'own default before the gate',
+        () => range().withDefault({ a: 0, b: 100 }).withDefaultsWhenPresent(),
+      ],
+      [
+        'gate before the own default',
+        () => range().withDefaultsWhenPresent().withDefault({ a: 0, b: 100 }),
+      ],
+      [
+        'gate without an own default',
+        () => range().withDefaultsWhenPresent(),
+      ],
     ])('keeps a gated object equal to its candidates with %s', (_name, build) => {
-      expect(dropDefaults({ range: build() }, { range: { a: 0, b: 100 } })).toEqual({ range: { a: 0, b: 100 } })
+      expect(dropDefaults({
+        range: build(),
+      }, {
+        range: { a: 0, b: 100 },
+      })).toEqual({
+        range: { a: 0, b: 100 },
+      })
     })
 
     it('keeps an ungated parent whose gated descendant omission would hide the descendant', () => {
@@ -57,7 +80,15 @@ describe('dropDefaults', () => {
       }).withDefaultsWhenPresent()
       const parent = queryParam.object('parent', { child })
 
-      expect(dropDefaults({ parent }, { parent: { child: { a: 1 } } })).toEqual({ parent: { child: { a: 1 } } })
+      expect(dropDefaults({ parent }, {
+        parent: {
+          child: { a: 1 },
+        },
+      })).toEqual({
+        parent: {
+          child: { a: 1 },
+        },
+      })
     })
   })
 })
@@ -116,12 +147,18 @@ describe('prepareDefaultOmission', () => {
       a: queryParam('a', codecs.integer.withDefault(0)),
     }).withDefaultsWhenPresent()
 
-    expect(prepareDefaultOmission({ gated }, ['gated'], { range: { a: '0' } }, createStaticOmissionEvaluator({ gated }))).toBeUndefined()
+    expect(prepareDefaultOmission({ gated }, ['gated'], {
+      range: { a: '0' },
+    }, createStaticOmissionEvaluator({ gated }))).toBeUndefined()
   })
 
   it('compares the complete read, so an unsafe combination keeps every omission', () => {
-    const a = queryParam.object('a', { n: queryParam('n', codecs.integer.withDefault(1)) }).withDefaultsWhenPresent()
-    const b = queryParam.object('b', { n: queryParam('n', codecs.integer.withDefault(1)) }).withDefaultsWhenPresent()
+    const a = queryParam.object('a', {
+      n: queryParam('n', codecs.integer.withDefault(1)),
+    }).withDefaultsWhenPresent()
+    const b = queryParam.object('b', {
+      n: queryParam('n', codecs.integer.withDefault(1)),
+    }).withDefaultsWhenPresent()
     const both = { a, b }
     const fill: ReturnType<typeof createStaticOmissionEvaluator> = {
       ...createStaticOmissionEvaluator(both),
@@ -129,14 +166,24 @@ describe('prepareDefaultOmission', () => {
         const base = createStaticOmissionEvaluator(both).resolved(query)
         const filler = base.a ?? base.b
 
-        return filler === undefined ? base : { a: filler, b: filler }
+        return filler === undefined
+          ? base
+          : { a: filler, b: filler }
       },
     }
 
-    expect(prepareDefaultOmission(both, ['a'], { a: { n: '1' }, b: { n: '1' } }, fill)).toEqual({
+    expect(prepareDefaultOmission(both, ['a'], {
+      a: { n: '1' },
+      b: { n: '1' },
+    }, fill)).toEqual({
       keys: ['a'],
-      query: { b: { n: '1' } },
+      query: {
+        b: { n: '1' },
+      },
     })
-    expect(prepareDefaultOmission(both, ['a', 'b'], { a: { n: '1' }, b: { n: '1' } }, fill)).toBeUndefined()
+    expect(prepareDefaultOmission(both, ['a', 'b'], {
+      a: { n: '1' },
+      b: { n: '1' },
+    }, fill)).toBeUndefined()
   })
 })

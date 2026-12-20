@@ -70,12 +70,24 @@ describe('adapter isolation', () => {
     const a = build(() =>
       useQueryStates({ a: codecs.string, ca: codecs.string })
         .use(withRuntimeDefaults())
-        .use(withContext({ active: tabA, preserve: ['a'], only: { ca: ['products'] } })),
+        .use(withContext({
+          active: tabA,
+          preserve: ['a'],
+          only: {
+            ca: ['products'],
+          },
+        })),
     )
     const b = build(() =>
       useQueryStates({ b: codecs.string, cb: codecs.string })
         .use(withRuntimeDefaults())
-        .use(withContext({ active: tabB, preserve: ['b'], only: { cb: ['products'] } })),
+        .use(withContext({
+          active: tabB,
+          preserve: ['b'],
+          only: {
+            cb: ['products'],
+          },
+        })),
     )
     a.setDefaults({ a: 'da' })
     b.setDefaults({ b: 'db' })
@@ -93,7 +105,12 @@ describe('adapter isolation', () => {
 
     // These event payloads carry no id. Their context must identify the binding,
     // and events from the two bindings must not share one.
-    const idless = new Set(['pipeline:tap', 'rd:set', 'rd:register', 'ctx:build'])
+    const idless = new Set([
+      'pipeline:tap',
+      'rd:set',
+      'rd:register',
+      'ctx:build',
+    ])
     const scoped = events.filter(event => idless.has(event.code))
     expect(scoped.length).toBeGreaterThan(0)
     expect(scoped.every(event => event.context?.bindingId === idA || event.context?.bindingId === idB)).toBe(true)

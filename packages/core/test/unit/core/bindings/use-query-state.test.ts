@@ -78,9 +78,13 @@ describe('useQueryState', () => {
   it('preserves ref identity and behavior when composing a single-state module', async () => {
     const { query, run } = setup({ q: 'phone' })
     const module = defineQueryModule({
-      states: () => ({ api: { grouped: true } }),
+      states: () => ({
+        api: { grouped: true },
+      }),
       state: (core, key) => ({
-        api: { explicitValue: computed(() => core.state.explicitValues.value[key]) },
+        api: {
+          explicitValue: computed(() => core.state.explicitValues.value[key]),
+        },
       }),
     })
     const q = run(() => useQueryState('q', codecs.string))
@@ -113,14 +117,18 @@ describe('useQueryState', () => {
       to: queryParam('to', codecs.string),
     }).transform({
       read(value) {
-        return value.from && value.to ? { from: value.from, to: value.to } : undefined
+        return value.from && value.to
+          ? { from: value.from, to: value.to }
+          : undefined
       },
       write: value => value,
     })
     const module = defineQueryModule({
       states: () => ({ api: {} }),
       state: (core, key) => ({
-        api: { currentValue: computed(() => core.state.values.value[key]) },
+        api: {
+          currentValue: computed(() => core.state.values.value[key]),
+        },
       }),
     })
     const q = run(() => useQueryState(range))
@@ -160,12 +168,16 @@ describe('useQueryState explicit partial composed writes', () => {
     }
     await flush()
 
-    expect(query.value).toEqual({ record: { b: '10' } })
+    expect(query.value).toEqual({
+      record: { b: '10' },
+    })
     expect(state.value).toEqual({ a: 0, b: 10 })
   })
 
   it('reveals the composed default after clearing', async () => {
-    const { query, run } = setup({ record: { b: '10' } })
+    const { query, run } = setup({
+      record: { b: '10' },
+    })
     const state = run(() => useQueryState(record))
 
     state.clear()

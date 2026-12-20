@@ -29,7 +29,9 @@ describe('withRuntimeDefaults inference', () => {
       to: queryParam('to', codecs.string),
     }).transform({
       read(value): { from: string, to: string } | undefined {
-        return value.from && value.to ? { from: value.from, to: value.to } : undefined
+        return value.from && value.to
+          ? { from: value.from, to: value.to }
+          : undefined
       },
       write: value => value,
     })
@@ -51,14 +53,18 @@ describe('withRuntimeDefaults composed contribution inference', () => {
     const grouped = useQueryStates({ record }).use(withRuntimeDefaults())
     const single = useQueryState(record).use(withRuntimeDefaults())
 
-    grouped.setDefaults({ record: { a: 10 } })
+    grouped.setDefaults({
+      record: { a: 10 },
+    })
     grouped.setDefaults({ record: {} })
     single.setDefault({ a: 10 })
     single.setDefault({})
     expectTypeOf(single.setDefault).parameter(0).toEqualTypeOf<{ a?: number, b?: number }>()
 
-    // @ts-expect-error - numeric child
-    grouped.setDefaults({ record: { a: 'x' } })
+    grouped.setDefaults({
+      // @ts-expect-error - numeric child
+      record: { a: 'x' },
+    })
     // @ts-expect-error - numeric child
     single.setDefault({ a: 'x' })
     // @ts-expect-error - whole-object null
@@ -76,12 +82,22 @@ describe('withRuntimeDefaults composed contribution inference', () => {
   })
 
   it('rejects incomplete atomic contributions', () => {
-    const atomic = queryParam.object('atomic', { payload: codecs.json<{ a: number, b: number }>() })
+    const atomic = queryParam.object('atomic', {
+      payload: codecs.json<{ a: number, b: number }>(),
+    })
     const grouped = useQueryStates({ atomic }).use(withRuntimeDefaults())
 
-    // @ts-expect-error - a JSON child is atomic: `b` is required
-    grouped.setDefaults({ atomic: { payload: { a: 1 } } })
-    grouped.setDefaults({ atomic: { payload: { a: 1, b: 2 } } })
+    grouped.setDefaults({
+      atomic: {
+        // @ts-expect-error - a JSON child is atomic: `b` is required
+        payload: { a: 1 },
+      },
+    })
+    grouped.setDefaults({
+      atomic: {
+        payload: { a: 1, b: 2 },
+      },
+    })
   })
 
   it('does not narrow the declared read through a runtime contribution', () => {
@@ -110,12 +126,18 @@ describe('withRuntimeDefaults lookalike value shapes', () => {
       transformed: useQueryState(transformed).use(withRuntimeDefaults()),
     }
 
-    grouped.setDefaults({ composed: { a: 1 } })
+    grouped.setDefaults({
+      composed: { a: 1 },
+    })
     singles.composed.setDefault({ a: 1 })
-    // @ts-expect-error - a JSON value is atomic
-    grouped.setDefaults({ json: { a: 1 } })
-    // @ts-expect-error - a transformed output is atomic
-    grouped.setDefaults({ transformed: { a: 1 } })
+    grouped.setDefaults({
+      // @ts-expect-error - a JSON value is atomic
+      json: { a: 1 },
+    })
+    grouped.setDefaults({
+      // @ts-expect-error - a transformed output is atomic
+      transformed: { a: 1 },
+    })
     // @ts-expect-error - a JSON value is atomic
     singles.json.setDefault({ a: 1 })
     // @ts-expect-error - a transformed output is atomic

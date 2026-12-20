@@ -74,23 +74,38 @@ describe('explicit partial composed writes', () => {
     const refs = toQueryRefs(query)
     const serialize = createSerializer(schema)
 
-    query.patch({ record: { b: 10 } })
-    query.replace({ record: { b: 10 } })
-    query.binding.transact({ mode: 'patch', values: { record: { b: 10 } } })
+    query.patch({
+      record: { b: 10 },
+    })
+    query.replace({
+      record: { b: 10 },
+    })
+    query.binding.transact({
+      mode: 'patch',
+      values: {
+        record: { b: 10 },
+      },
+    })
     single.set({ b: 10 })
     single.value = { b: 10 }
     refs.record.set({ b: 10 })
     refs.record.value = { b: 10 }
-    toQueryRef(query).value = { record: { b: 10 } }
-    serialize({ record: { b: 10 } })
+    toQueryRef(query).value = {
+      record: { b: 10 },
+    }
+    serialize({
+      record: { b: 10 },
+    })
   })
 
   it('rejects invalid leaf values in the partial input', () => {
     const query = useQueryStates(schema)
     const single = useQueryState(record)
 
-    // @ts-expect-error - numeric child
-    query.patch({ record: { b: 'x' } })
+    query.patch({
+      // @ts-expect-error - numeric child
+      record: { b: 'x' },
+    })
     // @ts-expect-error - numeric child
     single.set({ a: 'x' })
     // @ts-expect-error - whole-object null is not accepted
@@ -117,12 +132,22 @@ describe('explicit partial composed writes', () => {
   })
 
   it('keeps atomic write requirements', () => {
-    const atomic = queryParam.object({ payload: codecs.json<{ a: number, b: number }>() })
+    const atomic = queryParam.object({
+      payload: codecs.json<{ a: number, b: number }>(),
+    })
     const query = useQueryStates({ atomic })
 
-    // @ts-expect-error - a JSON child is atomic: `b` is required
-    query.patch({ atomic: { payload: { a: 1 } } })
-    query.patch({ atomic: { payload: { a: 1, b: 2 } } })
+    query.patch({
+      atomic: {
+        // @ts-expect-error - a JSON child is atomic: `b` is required
+        payload: { a: 1 },
+      },
+    })
+    query.patch({
+      atomic: {
+        payload: { a: 1, b: 2 },
+      },
+    })
     query.patch({ atomic: {} })
   })
 })

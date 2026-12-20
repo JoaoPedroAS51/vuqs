@@ -12,18 +12,31 @@ const flush = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 0)
 describe('createTestingAdapter', () => {
   it.each([false, true])('applies navigation with hasMemory=%s', async (hasMemory) => {
     const onUrlUpdate = vi.fn()
-    const adapter = createTestingAdapter({ searchParams: { q: 'old' }, hasMemory, onUrlUpdate })
+    const adapter = createTestingAdapter({
+      searchParams: { q: 'old' },
+      hasMemory,
+      onUrlUpdate,
+    })
 
     await adapter.navigate({ q: 'new' }, {})
-    expect(adapter.query.value).toEqual({ q: hasMemory ? 'new' : 'old' })
-    expect(onUrlUpdate).toHaveBeenCalledExactlyOnceWith({ query: { q: 'new' }, options: {} })
+    expect(adapter.query.value).toEqual({
+      q: hasMemory ? 'new' : 'old',
+    })
+    expect(onUrlUpdate).toHaveBeenCalledExactlyOnceWith({
+      query: { q: 'new' },
+      options: {},
+    })
   })
 
   describe('searchParams parsing', () => {
     it.each(['plain', 'reactive', 'readonly'] as const)('copies %s query objects before reading their properties', (kind) => {
       const nested = reactive({ hasOwnProperty: 'nested' })
       const original = { hasOwnProperty: 'initial', filters: nested }
-      const input = kind === 'plain' ? original : kind === 'reactive' ? reactive(original) : readonly(original)
+      const input = kind === 'plain'
+        ? original
+        : kind === 'reactive'
+          ? reactive(original)
+          : readonly(original)
 
       const adapter = createTestingAdapter({ searchParams: input })
       const app = createApp({})
@@ -35,12 +48,27 @@ describe('createTestingAdapter', () => {
       expect(own.value).toBe('initial')
       expect(nestedOwn.value).toBe('nested')
       nested.hasOwnProperty = 'changed'
-      expect(adapter.query.value).toEqual({ hasOwnProperty: 'initial', filters: { hasOwnProperty: 'nested' } })
+      expect(adapter.query.value).toEqual({
+        hasOwnProperty: 'initial',
+        filters: { hasOwnProperty: 'nested' },
+      })
     })
 
     it('copies arrays containing reactive objects without changing scalar values', () => {
-      const rows = reactive([{ hasOwnProperty: 'row', tags: reactive(['a']) }])
-      const input = reactive({ rows, zero: 0, enabled: false, blank: '', nil: null, absent: undefined })
+      const rows = reactive([
+        {
+          hasOwnProperty: 'row',
+          tags: reactive(['a']),
+        },
+      ])
+      const input = reactive({
+        rows,
+        zero: 0,
+        enabled: false,
+        blank: '',
+        nil: null,
+        absent: undefined,
+      })
       const adapter = createTestingAdapter({ searchParams: input })
 
       rows[0]!.hasOwnProperty = 'changed'
@@ -48,7 +76,12 @@ describe('createTestingAdapter', () => {
       rows.push({ hasOwnProperty: 'extra', tags: [] })
 
       expect(adapter.query.value).toEqual({
-        rows: [{ hasOwnProperty: 'row', tags: ['a'] }],
+        rows: [
+          {
+            hasOwnProperty: 'row',
+            tags: ['a'],
+          },
+        ],
         zero: 0,
         enabled: false,
         blank: '',
@@ -60,7 +93,11 @@ describe('createTestingAdapter', () => {
     it.each(['string', 'URLSearchParams'] as const)('preserves hasOwnProperty from %s input', (kind) => {
       const search = 'hasOwnProperty=initial&filters.hasOwnProperty=nested'
 
-      const adapter = createTestingAdapter({ searchParams: kind === 'string' ? search : new URLSearchParams(search) })
+      const adapter = createTestingAdapter({
+        searchParams: kind === 'string'
+          ? search
+          : new URLSearchParams(search),
+      })
       const app = createApp({})
       installQueryAdapter(app, adapter)
 
@@ -90,13 +127,17 @@ describe('createTestingAdapter', () => {
     })
 
     it('parses a URLSearchParams instance', () => {
-      const adapter = createTestingAdapter({ searchParams: new URLSearchParams('count=42') })
+      const adapter = createTestingAdapter({
+        searchParams: new URLSearchParams('count=42'),
+      })
 
       expect(adapter.query.value).toEqual({ count: '42' })
     })
 
     it('parses a plain record', () => {
-      const adapter = createTestingAdapter({ searchParams: { count: '42', q: 'hello' } })
+      const adapter = createTestingAdapter({
+        searchParams: { count: '42', q: 'hello' },
+      })
 
       expect(adapter.query.value).toEqual({ count: '42', q: 'hello' })
     })
@@ -104,25 +145,39 @@ describe('createTestingAdapter', () => {
     it('collects repeated keys into an array', () => {
       const adapter = createTestingAdapter({ searchParams: 'tag=a&tag=b&tag=c' })
 
-      expect(adapter.query.value).toEqual({ tag: ['a', 'b', 'c'] })
+      expect(adapter.query.value).toEqual({
+        tag: ['a', 'b', 'c'],
+      })
     })
 
     it('nests dot-notation keys from a query string', () => {
       const adapter = createTestingAdapter({ searchParams: '?filters.sort=name' })
 
-      expect(adapter.query.value).toEqual({ filters: { sort: 'name' } })
+      expect(adapter.query.value).toEqual({
+        filters: { sort: 'name' },
+      })
     })
 
     it('nests dot-notation keys from a record', () => {
-      const adapter = createTestingAdapter({ searchParams: { 'filters.sort': 'name' } })
+      const adapter = createTestingAdapter({
+        searchParams: { 'filters.sort': 'name' },
+      })
 
-      expect(adapter.query.value).toEqual({ filters: { sort: 'name' } })
+      expect(adapter.query.value).toEqual({
+        filters: { sort: 'name' },
+      })
     })
 
     it('accepts an already-nested query object', () => {
-      const adapter = createTestingAdapter({ searchParams: { filters: { sort: 'name' } } })
+      const adapter = createTestingAdapter({
+        searchParams: {
+          filters: { sort: 'name' },
+        },
+      })
 
-      expect(adapter.query.value).toEqual({ filters: { sort: 'name' } })
+      expect(adapter.query.value).toEqual({
+        filters: { sort: 'name' },
+      })
     })
 
     it('exposes the initial nested value to a composable bound to a dot-path', () => {
@@ -140,24 +195,50 @@ describe('createTestingAdapter', () => {
   describe.each([false, true])('query snapshots with hasMemory=%s', (hasMemory) => {
     it('records a copied navigation query with reactive values', async () => {
       const onUrlUpdate = vi.fn()
-      const adapter = createTestingAdapter({ searchParams: { hasOwnProperty: 'initial' }, hasMemory, onUrlUpdate })
-      const next = reactive({ hasOwnProperty: 'next', rows: reactive([{ hasOwnProperty: 'row' }]) })
+      const adapter = createTestingAdapter({
+        searchParams: { hasOwnProperty: 'initial' },
+        hasMemory,
+        onUrlUpdate,
+      })
+      const next = reactive({
+        hasOwnProperty: 'next',
+        rows: reactive([
+          { hasOwnProperty: 'row' },
+        ]),
+      })
 
       await adapter.navigate(next, { history: 'push' })
       next.hasOwnProperty = 'changed'
       next.rows[0]!.hasOwnProperty = 'changed'
 
       expect(onUrlUpdate).toHaveBeenCalledExactlyOnceWith({
-        query: { hasOwnProperty: 'next', rows: [{ hasOwnProperty: 'row' }] },
+        query: {
+          hasOwnProperty: 'next',
+          rows: [
+            { hasOwnProperty: 'row' },
+          ],
+        },
         options: { history: 'push' },
       })
       expect(adapter.query.value).toEqual(hasMemory
-        ? { hasOwnProperty: 'next', rows: [{ hasOwnProperty: 'row' }] }
+        ? {
+            hasOwnProperty: 'next',
+            rows: [
+              { hasOwnProperty: 'row' },
+            ],
+          }
         : { hasOwnProperty: 'initial' })
     })
 
     it('updates composables when the query is replaced instead of mutated', async () => {
-      const adapter = createTestingAdapter({ searchParams: { q: 'initial', filters: { sort: 'initial' }, tags: ['a'] }, hasMemory })
+      const adapter = createTestingAdapter({
+        searchParams: {
+          q: 'initial',
+          filters: { sort: 'initial' },
+          tags: ['a'],
+        },
+        hasMemory,
+      })
       const app = createApp({})
       installQueryAdapter(app, adapter)
 
@@ -181,7 +262,11 @@ describe('createTestingAdapter', () => {
       expect(sort.value).toBe('initial')
       expect(tags.value).toEqual(['a'])
 
-      adapter.query.value = { q: 'replaced', filters: { sort: 'replaced' }, tags: ['c'] }
+      adapter.query.value = {
+        q: 'replaced',
+        filters: { sort: 'replaced' },
+        tags: ['c'],
+      }
       await nextTick()
 
       expect(q.value).toBe('replaced')
@@ -192,7 +277,9 @@ describe('createTestingAdapter', () => {
 
   describe('hasMemory: false (default)', () => {
     it.each(['toString', 'valueOf', 'toLocaleString'])('supports the query path %s', async (path) => {
-      const adapter = createTestingAdapter({ searchParams: { [path]: 'initial' } })
+      const adapter = createTestingAdapter({
+        searchParams: { [path]: 'initial' },
+      })
       const app = createApp({})
       installQueryAdapter(app, adapter)
 
@@ -242,7 +329,10 @@ describe('createTestingAdapter', () => {
     it('coalesces one batch without carrying it into the next navigation', async () => {
       const onUrlUpdate = vi.fn()
 
-      const adapter = createTestingAdapter({ searchParams: { keep: 'initial' }, onUrlUpdate })
+      const adapter = createTestingAdapter({
+        searchParams: { keep: 'initial' },
+        onUrlUpdate,
+      })
       const app = createApp({})
       installQueryAdapter(app, adapter)
       const { values } = app.runWithContext(() => useQueryStates({ q: codecs.string, page: codecs.integer, sort: codecs.string }))
@@ -282,7 +372,10 @@ describe('createTestingAdapter', () => {
       page.set(2)
       await flush()
 
-      expect(onUrlUpdate).toHaveBeenLastCalledWith({ query: { page: '2' }, options: expect.anything() })
+      expect(onUrlUpdate).toHaveBeenLastCalledWith({
+        query: { page: '2' },
+        options: expect.anything(),
+      })
       expect(first.value).toBe('search')
       expect(second.value).toBe('search')
     })
@@ -290,7 +383,12 @@ describe('createTestingAdapter', () => {
     it('preserves nested siblings in the initial base after a simulated removal', async () => {
       const onUrlUpdate = vi.fn()
 
-      const adapter = createTestingAdapter({ searchParams: { filters: { sort: 'initial', category: 'keep' } }, onUrlUpdate })
+      const adapter = createTestingAdapter({
+        searchParams: {
+          filters: { sort: 'initial', category: 'keep' },
+        },
+        onUrlUpdate,
+      })
       const app = createApp({})
       installQueryAdapter(app, adapter)
 
@@ -303,18 +401,27 @@ describe('createTestingAdapter', () => {
       await flush()
 
       expect(onUrlUpdate.mock.calls.map(([event]) => event.query)).toEqual([
-        { filters: { category: 'keep' } },
-        { filters: { sort: 'initial', category: 'changed' } },
+        {
+          filters: { category: 'keep' },
+        },
+        {
+          filters: { sort: 'initial', category: 'changed' },
+        },
       ])
       expect(sort.value).toBeUndefined()
       expect(category.value).toBe('changed')
-      expect(adapter.query.value).toEqual({ filters: { sort: 'initial', category: 'keep' } })
+      expect(adapter.query.value).toEqual({
+        filters: { sort: 'initial', category: 'keep' },
+      })
     })
 
     it('restores the last simulated value when a later navigation throws', async () => {
       const onUrlUpdate = vi.fn()
 
-      const adapter = createTestingAdapter({ searchParams: { q: 'initial' }, onUrlUpdate })
+      const adapter = createTestingAdapter({
+        searchParams: { q: 'initial' },
+        onUrlUpdate,
+      })
       const app = createApp({})
       installQueryAdapter(app, adapter)
 
@@ -333,7 +440,10 @@ describe('createTestingAdapter', () => {
       page.set(2)
       await flush()
 
-      expect(onUrlUpdate).toHaveBeenLastCalledWith({ query: { q: 'initial', page: '2' }, options: expect.anything() })
+      expect(onUrlUpdate).toHaveBeenLastCalledWith({
+        query: { q: 'initial', page: '2' },
+        options: expect.anything(),
+      })
       expect(q.value).toBe('completed')
     })
 
@@ -350,7 +460,10 @@ describe('createTestingAdapter', () => {
       q.set('first')
       await flush()
 
-      expect(onUrlUpdate.mock.calls.map(([event]) => event.query)).toEqual([{ q: 'first' }, { q: 'newer' }])
+      expect(onUrlUpdate.mock.calls.map(([event]) => event.query)).toEqual([
+        { q: 'first' },
+        { q: 'newer' },
+      ])
       expect(q.value).toBe('newer')
       expect(adapter.query.value).toEqual({})
     })
@@ -422,9 +535,15 @@ describe('createTestingAdapter', () => {
       expect(onUrlUpdate).toHaveBeenCalledTimes(2)
       expect(onUrlUpdate.mock.calls.map(([event]) => event.query)).toEqual([
         { q: 'changed', keep: 'untouched' },
-        { q: hasMemory ? 'changed' : 'initial', keep: 'untouched', page: '2' },
+        {
+          q: hasMemory ? 'changed' : 'initial',
+          keep: 'untouched',
+          page: '2',
+        },
       ])
-      expect(adapter.query.value).toEqual(hasMemory ? { q: 'changed', keep: 'untouched', page: '2' } : initial)
+      expect(adapter.query.value).toEqual(hasMemory
+        ? { q: 'changed', keep: 'untouched', page: '2' }
+        : initial)
       expect(values.q).toBe('changed')
       expect(values.page).toBe(2)
 
@@ -434,7 +553,11 @@ describe('createTestingAdapter', () => {
     it('uses the configured query base after clearing a param', async () => {
       const onUrlUpdate = vi.fn()
 
-      const adapter = createTestingAdapter({ searchParams: { q: 'initial', keep: 'untouched' }, hasMemory, onUrlUpdate })
+      const adapter = createTestingAdapter({
+        searchParams: { q: 'initial', keep: 'untouched' },
+        hasMemory,
+        onUrlUpdate,
+      })
       const app = createApp({})
       installQueryAdapter(app, adapter)
 
@@ -448,7 +571,9 @@ describe('createTestingAdapter', () => {
 
       expect(onUrlUpdate.mock.calls.map(([event]) => event.query)).toEqual([
         { keep: 'untouched' },
-        hasMemory ? { keep: 'untouched', page: '2' } : { q: 'initial', keep: 'untouched', page: '2' },
+        hasMemory
+          ? { keep: 'untouched', page: '2' }
+          : { q: 'initial', keep: 'untouched', page: '2' },
       ])
       expect(q.value).toBeUndefined()
       expect(page.value).toBe(2)
@@ -519,7 +644,9 @@ describe('createTestingAdapter', () => {
 
   describe('defaultOptions', () => {
     it('exposes the configured defaultOptions', () => {
-      const adapter = createTestingAdapter({ defaultOptions: { history: 'push', throttleMs: 100 } })
+      const adapter = createTestingAdapter({
+        defaultOptions: { history: 'push', throttleMs: 100 },
+      })
 
       expect(adapter.defaultOptions).toEqual({ history: 'push', throttleMs: 100 })
     })
@@ -556,7 +683,9 @@ describe('createTestingAdapter', () => {
 
 describe('resetQueue', () => {
   it('clears simulated values along with pending writes without memory', async () => {
-    const adapter = createTestingAdapter({ searchParams: { q: 'initial' } })
+    const adapter = createTestingAdapter({
+      searchParams: { q: 'initial' },
+    })
     const app = createApp({})
     installQueryAdapter(app, adapter)
 
@@ -577,7 +706,10 @@ describe('resetQueue', () => {
   it('does not retain a simulated attempt that was reset during its callback', async () => {
     const onUrlUpdate = vi.fn()
 
-    const adapter = createTestingAdapter({ searchParams: { q: 'initial' }, onUrlUpdate })
+    const adapter = createTestingAdapter({
+      searchParams: { q: 'initial' },
+      onUrlUpdate,
+    })
     const app = createApp({})
     installQueryAdapter(app, adapter)
 
@@ -590,7 +722,10 @@ describe('resetQueue', () => {
     q.set('stale')
     await flush()
 
-    expect(onUrlUpdate.mock.calls.map(([event]) => event.query)).toEqual([{ q: 'stale' }, { q: 'newer' }])
+    expect(onUrlUpdate.mock.calls.map(([event]) => event.query)).toEqual([
+      { q: 'stale' },
+      { q: 'newer' },
+    ])
     expect(q.value).toBe('newer')
     expect(adapter.query.value).toEqual({ q: 'initial' })
   })

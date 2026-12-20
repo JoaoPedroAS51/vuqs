@@ -153,7 +153,9 @@ export function useQueryState(
   }
 
   const { defaultValue, ...navigateOptions } = codecOrOptions ?? {}
-  const codec = defaultValue === undefined ? codecs.string : codecs.string.withDefault(defaultValue)
+  const codec = defaultValue === undefined
+    ? codecs.string
+    : codecs.string.withDefault(defaultValue)
 
   return toQueryStateRef(queryParam(path, codec), navigateOptions)
 }

@@ -10,12 +10,18 @@ describe('console reporter: payload policy', () => {
   it('prints a stable preview rather than a live object reference', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
     const channel = withReporter({ preset: 'trace' })
-    const payload = { defaults: { q: 'clean' } }
+    const payload = {
+      defaults: { q: 'clean' },
+    }
 
     channel.debug('rd:set', payload)
     payload.defaults.q = 'mutated'
 
-    expect(log.mock.calls[0]?.[1]).toMatchObject({ data: { defaults: { q: 'clean' } } })
+    expect(log.mock.calls[0]?.[1]).toMatchObject({
+      data: {
+        defaults: { q: 'clean' },
+      },
+    })
     expect((log.mock.calls[0]?.[1] as { data: unknown }).data).not.toBe(payload)
   })
 
@@ -31,7 +37,9 @@ describe('console reporter: payload policy', () => {
         throw new Error('boom')
       },
     })
-    closed.debug('rd:set', { defaults: { visible: 'never exposed' } })
+    closed.debug('rd:set', {
+      defaults: { visible: 'never exposed' },
+    })
 
     const preview = log.mock.calls[0]?.[1] as { data: { defaults: Record<string, unknown> } }
 
@@ -71,30 +79,65 @@ describe('console reporter: payload policy', () => {
     const redact: ConsoleReporterOptions['redact'] = (preview, event) => {
       const envelope = preview as { data?: Record<string, unknown> }
       if (event.code === 'ctx:change') {
-        return { ...envelope, data: { ...envelope.data, context: '[Redacted]', invalid: [] } }
+        return {
+          ...envelope,
+          data: { ...envelope.data, context: '[Redacted]', invalid: [] },
+        }
       }
       if (event.code === 'storage:error') {
-        return { ...envelope, data: { ...envelope.data, key: '[Redacted]' } }
+        return {
+          ...envelope,
+          data: { ...envelope.data, key: '[Redacted]' },
+        }
       }
       if (event.code === 'adapter:error') {
         const raw = event.data as DebugEventMap['adapter:error']
         return raw.rolledBack === undefined
-          ? { ...envelope, data: { error: null, rolledBack: [] } }
-          : { ...envelope, data: { error: null } }
+          ? {
+              ...envelope,
+              data: { error: null, rolledBack: [] },
+            }
+          : {
+              ...envelope,
+              data: { error: null },
+            }
       }
       return preview
     }
     const summary = withReporter({ redact })
     const trace = withReporter({ preset: 'trace', redact })
-    const hidden = withReporter({ payload: 'hidden', redact: () => null })
-    const genericTrace = withReporter({ preset: 'trace', payload: 'hidden', redact: () => null })
-    const partialTrace = withReporter({ preset: 'trace', payload: 'hidden', redact: () => ({ data: {} }) })
+    const hidden = withReporter({
+      payload: 'hidden',
+      redact: () => null,
+    })
+    const genericTrace = withReporter({
+      preset: 'trace',
+      payload: 'hidden',
+      redact: () => null,
+    })
+    const partialTrace = withReporter({
+      preset: 'trace',
+      payload: 'hidden',
+      redact: () => ({ data: {} }),
+    })
 
-    summary.debug('ctx:change', { context: 'tenant-secret', valid: [], invalid: ['private-path'] })
+    summary.debug('ctx:change', {
+      context: 'tenant-secret',
+      valid: [],
+      invalid: ['private-path'],
+    })
     summary.warn('storage:error', { key: 'tenant-storage-secret', operation: 'save', error: null })
     summary.warn('adapter:error', { adapter: 'tenant-adapter-secret', error: null })
-    summary.warn('adapter:error', { adapter: 'tenant-adapter-secret', error: null, rolledBack: ['tenant-path-secret'] })
-    trace.debug('ctx:change', { context: 'tenant-secret', valid: [], invalid: ['private-path'] })
+    summary.warn('adapter:error', {
+      adapter: 'tenant-adapter-secret',
+      error: null,
+      rolledBack: ['tenant-path-secret'],
+    })
+    trace.debug('ctx:change', {
+      context: 'tenant-secret',
+      valid: [],
+      invalid: ['private-path'],
+    })
     hidden.debug('ctx:change', { context: 'hidden-tenant-secret', valid: [], invalid: [] })
     hidden.warn('engine:parse-miss', { path: 'hidden-query-secret', raw: 'bad' })
     hidden.warn('storage:error', { key: 'hidden-storage-error-secret', operation: 'load', error: null })
@@ -150,8 +193,17 @@ describe('console reporter: payload policy', () => {
       paths: ['page'],
       defaultValue: 1,
     }, defaultsContext)
-    channel.debug('gtq:flush', { paths: ['page'], query: {}, options: {} }, defaultsContext)
-    channel.debug('adapter:commit', { query: {}, paths: ['page'], pendingPathCount: 1, source: 'write' }, defaultsContext)
+    channel.debug('gtq:flush', {
+      paths: ['page'],
+      query: {},
+      options: {},
+    }, defaultsContext)
+    channel.debug('adapter:commit', {
+      query: {},
+      paths: ['page'],
+      pendingPathCount: 1,
+      source: 'write',
+    }, defaultsContext)
 
     expect(log.mock.calls.map(call => call[0])).toEqual([
       '[vuqs] Updated the URL and added a browser history entry.',
@@ -179,7 +231,9 @@ describe('console reporter: payload policy', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
     const channel = withReporter()
 
-    channel.debug('rd:set', { defaults: { q: 'x' } }, {
+    channel.debug('rd:set', {
+      defaults: { q: 'x' },
+    }, {
       bindingId: 'binding-q',
       transactionIds: [4],
       batchId: 9,
@@ -192,13 +246,17 @@ describe('console reporter: payload policy', () => {
         transactionIds: [4],
         batchId: 9,
       },
-      data: { defaults: { q: 'x' } },
+      data: {
+        defaults: { q: 'x' },
+      },
     })
   })
 
   it('supports explicit full and hidden payload modes', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
-    const raw = { defaults: { q: 'raw' } }
+    const raw = {
+      defaults: { q: 'raw' },
+    }
     const full = withReporter({ preset: 'trace', payload: 'full' })
     full.debug('rd:set', raw)
     const hidden = withReporter({ preset: 'trace', payload: 'hidden' })
@@ -214,7 +272,11 @@ describe('console reporter: payload policy', () => {
     const value = { q: 'raw' }
     const channel = withReporter({ payload: 'full' })
 
-    channel.debug('module:log', { namespace: 'raw-module', message: 'value %O', values: [value] })
+    channel.debug('module:log', {
+      namespace: 'raw-module',
+      message: 'value %O',
+      values: [value],
+    })
 
     expect(log).toHaveBeenCalledWith('[vuqs raw-module] value %O', value)
   })
@@ -223,7 +285,11 @@ describe('console reporter: payload policy', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const channel = withReporter({ payload: 'hidden' })
 
-    channel.warn('module:warn', { namespace: 'hidden-module', message: 'secret %s', values: ['value'] })
+    channel.warn('module:warn', {
+      namespace: 'hidden-module',
+      message: 'secret %s',
+      values: ['value'],
+    })
 
     expect(warn).toHaveBeenCalledWith('[vuqs hidden-module] secret %s')
   })
@@ -235,14 +301,23 @@ describe('console reporter: payload policy', () => {
     globalDebugChannel.debug('rd:set', { defaults: {} }, { bindingId: 'fallback' })
 
     expect(log.mock.calls[0]?.[0]).toBe('[vuqs trace] rd:set — Set an empty runtime-default layer.')
-    expect(log.mock.calls[0]?.[1]).toMatchObject({ context: { bindingId: 'fallback' } })
+    expect(log.mock.calls[0]?.[1]).toMatchObject({
+      context: { bindingId: 'fallback' },
+    })
   })
 
   it('clamps non-finite preview limits without exposing raw data', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
-    const channel = withReporter({ preset: 'trace', previewLimits: { maxDepth: Number.POSITIVE_INFINITY } })
+    const channel = withReporter({
+      preset: 'trace',
+      previewLimits: { maxDepth: Number.POSITIVE_INFINITY },
+    })
 
-    channel.debug('rd:set', { defaults: { nested: { q: 'x' } } })
+    channel.debug('rd:set', {
+      defaults: {
+        nested: { q: 'x' },
+      },
+    })
 
     expect(log.mock.calls[0]?.[1]).toBe('[MaxDepth]')
   })

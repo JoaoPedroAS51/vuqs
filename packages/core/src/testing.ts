@@ -74,9 +74,13 @@ export function testSerializeThenParse<T>(codec: Codec<T>, input: T): boolean {
   if (!codec.eq(input, parsed)) {
     throw new Error(
       `[vuqs] codec is not bijective (in testSerializeThenParse)\n`
-      + `  Expected value:         ${typeof input === 'object' ? JSON.stringify(input) : input}\n`
-      + `  Received parsed value:  ${typeof parsed === 'object' ? JSON.stringify(parsed) : parsed}\n`
-      + `  Serialized as: ${JSON.stringify(serialized)}`,
+      + `  Expected value:         ${typeof input === 'object'
+        ? JSON.stringify(input)
+        : input}\n`
+        + `  Received parsed value:  ${typeof parsed === 'object'
+          ? JSON.stringify(parsed)
+          : parsed}\n`
+          + `  Serialized as: ${JSON.stringify(serialized)}`,
     )
   }
 

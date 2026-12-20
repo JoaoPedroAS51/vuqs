@@ -19,8 +19,12 @@ describe('use() collision guard', () => {
     expect(() =>
       build(() =>
         useQueryStates(schema)
-          .use(() => ({ api: { shared: 1 } }))
-          .use(() => ({ api: { shared: 2 } })),
+          .use(() => ({
+            api: { shared: 1 },
+          }))
+          .use(() => ({
+            api: { shared: 2 },
+          })),
       ),
     ).toThrow(/module key "shared" is already provided/)
   })
@@ -29,7 +33,11 @@ describe('use() collision guard', () => {
     const { build } = setup()
 
     expect(() =>
-      build(() => useQueryStates(schema).use(() => ({ api: { clear: () => {} } }))),
+      build(() => useQueryStates(schema).use(() => ({
+        api: {
+          clear: () => {},
+        },
+      }))),
     ).toThrow(/module key "clear" is already provided/)
   })
 
@@ -37,7 +45,11 @@ describe('use() collision guard', () => {
     const { run } = setup()
     const module = defineQueryModule({
       states: () => ({ api: {} }),
-      state: () => ({ api: { set: () => {} } }),
+      state: () => ({
+        api: {
+          set: () => {},
+        },
+      }),
     })
     const q = run(() => useQueryState('q', codecs.string))
 
@@ -62,7 +74,12 @@ describe('module results', () => {
     const q = build(() => useQueryStates(schema).use((core) => {
       core.pipeline.define('read', hidden, { projection: 'resolved' })
 
-      return { api: {}, pipeline: [core.pipeline.define('read', used, { projection: 'resolved' })] }
+      return {
+        api: {},
+        pipeline: [
+          core.pipeline.define('read', used, { projection: 'resolved' }),
+        ],
+      }
     }))
 
     void q.values.q
@@ -77,7 +94,10 @@ describe('module results', () => {
       const source = ref<{ q?: string }>({})
 
       return {
-        api: { fill: (value: string) => { source.value = { q: value } }, candidates: core.defaults.candidates },
+        api: {
+          fill: (value: string) => { source.value = { q: value } },
+          candidates: core.defaults.candidates,
+        },
         defaults: [source],
       }
     }))
@@ -114,7 +134,10 @@ describe('module declaration validation', () => {
   it('rejects a null default source before anything is published', () => {
     const { build } = setup()
 
-    expect(() => build(() => useQueryStates(schema).use(() => ({ api: {}, defaults: [null as never] })))).toThrow(/invalid default source/)
+    expect(() => build(() => useQueryStates(schema).use(() => ({
+      api: {},
+      defaults: [null as never],
+    })))).toThrow(/invalid default source/)
   })
 
   it('rejects an invalid descriptor before publishing any of the module', () => {
@@ -122,7 +145,9 @@ describe('module declaration validation', () => {
 
     expect(() => build(() => useQueryStates(schema).use(core => ({
       api: {},
-      defaults: [{ q: 'never' }],
+      defaults: [
+        { q: 'never' },
+      ],
       pipeline: [
         core.pipeline.define('read', values => values, { projection: 'resolved' }),
         { stage: 'read' } as never,
@@ -136,7 +161,14 @@ describe('module declaration validation', () => {
     expect(() => build(() => useQueryStates(schema).use(core => ({
       api: {},
       pipeline: [
-        core.pipeline.define('read', values => values, { projection: 'resolved', presence: { optional: [['unknown'] as never] } }),
+        core.pipeline.define('read', values => values, {
+          projection: 'resolved',
+          presence: {
+            optional: [
+              ['unknown'] as never,
+            ],
+          },
+        }),
       ],
     })))).toThrow(/presence path/)
   })

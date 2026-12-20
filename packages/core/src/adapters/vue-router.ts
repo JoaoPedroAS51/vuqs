@@ -34,18 +34,26 @@ export function createVueRouterAdapter(options: VueRouterAdapterOptions = {}): Q
     navigate: async (query, navigateOptions) => {
       // Carry the current hash forward: a location object without `hash` resets it to `''`.
       const location = { query: query as LocationQueryRaw, hash: router.currentRoute.value.hash }
-      const historyMode = navigateOptions.history === 'push' ? 'push' : 'replace'
+      const historyMode = navigateOptions.history === 'push'
+        ? 'push'
+        : 'replace'
       const channel = debugChannelForAdapter(adapter)
       const managed = isManagedNavigation(adapter)
 
       if (!managed && isDebugArmed(channel)) {
-        emitDebug(channel, 'adapter:navigate', { adapter: 'vue-router', mode: historyMode, query: { ...query } })
+        emitDebug(channel, 'adapter:navigate', {
+          adapter: 'vue-router',
+          mode: historyMode,
+          query: { ...query },
+        })
       }
 
       const releaseScroll = registerScroll(router, location, navigateOptions.scroll ?? false)
 
       try {
-        const failure = await (navigateOptions.history === 'push' ? router.push(location) : router.replace(location))
+        const failure = await (navigateOptions.history === 'push'
+          ? router.push(location)
+          : router.replace(location))
 
         // Duplicating the URL completes the attempt without changing the route.
         if (failure !== undefined && !isNavigationFailure(failure, NavigationFailureType.duplicated)) {
@@ -130,7 +138,10 @@ function installScrollBehavior(router: Router): RouterScrollState {
 // `afterEach` runs before the deferred `scrollBehavior` and receives the same route
 // object, so a value bound here reaches only the navigation that carried it.
 function createScrollState(router: Router): RouterScrollState {
-  const state: RouterScrollState = { pending: [], values: new WeakMap() }
+  const state: RouterScrollState = {
+    pending: [],
+    values: new WeakMap(),
+  }
 
   router.afterEach((to, _from, failure) => {
     if (failure) {
@@ -159,7 +170,9 @@ function wrapScrollBehavior(
 
     // A newer navigation may have committed before this deferred call.
     if (scroll !== undefined && to === router.currentRoute.value) {
-      return scroll === true ? { left: 0, top: 0 } : scroll
+      return scroll === true
+        ? { left: 0, top: 0 }
+        : scroll
     }
 
     return base?.(to, from, savedPosition)

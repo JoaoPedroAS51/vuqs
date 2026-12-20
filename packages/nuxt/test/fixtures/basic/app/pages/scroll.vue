@@ -3,7 +3,9 @@ const route = useRoute()
 const page = useQueryState('page', codecs.integer.withDefault(1))
 
 function nextPage(scroll?: boolean | ScrollToOptions) {
-  page.set(page.value + 1, scroll === undefined ? undefined : { scroll })
+  page.set(page.value + 1, scroll === undefined
+    ? undefined
+    : { scroll })
 }
 
 function navigateToReviews() {

@@ -54,7 +54,9 @@ export function createBrowserHistoryAdapter(options: BrowserHistoryAdapterOption
     query: () => query.value,
     navigate(next, navigateOptions) {
       assertActive()
-      const mode = navigateOptions.history === 'push' ? 'push' : 'replace'
+      const mode = navigateOptions.history === 'push'
+        ? 'push'
+        : 'replace'
       const channel = debugChannelForAdapter(adapter)
       const managed = isManagedNavigation(adapter)
 
@@ -82,7 +84,9 @@ export function createBrowserHistoryAdapter(options: BrowserHistoryAdapterOption
         if (scroll !== false) {
           void nextTick(() => {
             if (!disposed) {
-              browser.scrollTo(scroll === true ? { left: 0, top: 0 } : scroll)
+              browser.scrollTo(scroll === true
+                ? { left: 0, top: 0 }
+                : scroll)
             }
           })
         }

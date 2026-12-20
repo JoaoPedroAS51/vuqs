@@ -39,12 +39,18 @@ describe('withContext + withStorage', () => {
             .use(withStorage({ key: 'filters', storage: memory.storage }))
             .use(withContext({
               active,
-              only: { category: ['products'], status: ['orders'] },
+              only: {
+                category: ['products'],
+                status: ['orders'],
+              },
             }))
         : query
             .use(withContext({
               active,
-              only: { category: ['products'], status: ['orders'] },
+              only: {
+                category: ['products'],
+                status: ['orders'],
+              },
             }))
             .use(withStorage({ key: 'filters', storage: memory.storage }))
     })
@@ -54,7 +60,9 @@ describe('withContext + withStorage', () => {
 
     expect(state.values).toEqual({ status: 'open' })
     expect(test.query.value).toEqual({ category: 'gpu', status: 'open' })
-    expect(memory.current()).toEqual(expect.objectContaining({ query: { status: 'open' } }))
+    expect(memory.current()).toEqual(expect.objectContaining({
+      query: { status: 'open' },
+    }))
   })
 
   it.each(compositionOrders)('filters context-invalid snapshot params before restoring the URL (%s)', async (_label, storageFirst) => {
@@ -73,12 +81,18 @@ describe('withContext + withStorage', () => {
             .use(withStorage({ key: 'filters', storage: memory.storage }))
             .use(withContext({
               active,
-              only: { category: ['products'], status: ['orders'] },
+              only: {
+                category: ['products'],
+                status: ['orders'],
+              },
             }))
         : query
             .use(withContext({
               active,
-              only: { category: ['products'], status: ['orders'] },
+              only: {
+                category: ['products'],
+                status: ['orders'],
+              },
             }))
             .use(withStorage({ key: 'filters', storage: memory.storage }))
     })
@@ -88,7 +102,9 @@ describe('withContext + withStorage', () => {
 
     expect(state.values).toEqual({ status: 'open' })
     expect(test.query.value).toEqual({ status: 'open' })
-    expect(memory.current()).toEqual(expect.objectContaining({ query: { status: 'open' } }))
+    expect(memory.current()).toEqual(expect.objectContaining({
+      query: { status: 'open' },
+    }))
   })
 
   it.each(compositionOrders)('keeps a preserved partial object explicit across a context switch and storage mirror (%s)', async (_label, storageFirst) => {
@@ -100,23 +116,37 @@ describe('withContext + withStorage', () => {
     }
     const active = shallowRef<'products' | 'orders'>('products')
     const memory = createMemoryStorage()
-    const test = setup({ record: { b: '10' } })
+    const test = setup({
+      record: { b: '10' },
+    })
     const state = test.build(() => {
       const query = useQueryStates(schema)
 
       return storageFirst
         ? query
             .use(withStorage({ key: 'filters', storage: memory.storage }))
-            .use(withContext({ active, preserve: ['record'] }))
+            .use(withContext({
+              active,
+              preserve: ['record'],
+            }))
         : query
-            .use(withContext({ active, preserve: ['record'] }))
+            .use(withContext({
+              active,
+              preserve: ['record'],
+            }))
             .use(withStorage({ key: 'filters', storage: memory.storage }))
     })
 
     await state.storage.ready
     await state.storage.flush()
 
-    expect(state.buildContextQuery(test.query.value, 'orders')).toEqual({ record: { b: '10' } })
-    expect(memory.current()).toEqual(expect.objectContaining({ query: { record: { b: '10' } } }))
+    expect(state.buildContextQuery(test.query.value, 'orders')).toEqual({
+      record: { b: '10' },
+    })
+    expect(memory.current()).toEqual(expect.objectContaining({
+      query: {
+        record: { b: '10' },
+      },
+    }))
   })
 })

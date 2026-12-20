@@ -22,7 +22,12 @@ describe('withRuntimeDefaults + withContext', () => {
     const q = build(() =>
       useQueryStates(schema)
         .use(withRuntimeDefaults())
-        .use(withContext({ active: tab, only: { category: ['products'] } })),
+        .use(withContext({
+          active: tab,
+          only: {
+            category: ['products'],
+          },
+        })),
     )
 
     q.setDefaults({ q: 'preset' })
@@ -45,7 +50,12 @@ describe('withRuntimeDefaults + withContext', () => {
     const q = build(() =>
       useQueryStates(schema)
         .use(withRuntimeDefaults())
-        .use(withContext({ active: tab, only: { category: ['products'] } })),
+        .use(withContext({
+          active: tab,
+          only: {
+            category: ['products'],
+          },
+        })),
     )
 
     expect(q.values.category).toBe('cpu')
@@ -59,7 +69,9 @@ describe('withRuntimeDefaults + withContext', () => {
   })
 
   it('resets the runtime defaults in either composition order', async () => {
-    const schema = { q: queryParam('q', codecs.string) }
+    const schema = {
+      q: queryParam('q', codecs.string),
+    }
     const { build } = setup()
     const tab = ref<'products' | 'orders'>('products')
     const q = build(() =>
@@ -80,12 +92,19 @@ describe('withRuntimeDefaults + withContext', () => {
   })
 
   it('leaves another module\'s default source in place on a context change', async () => {
-    const schema = { q: queryParam('q', codecs.string) }
+    const schema = {
+      q: queryParam('q', codecs.string),
+    }
     const { build } = setup()
     const tab = ref<'products' | 'orders'>('products')
     const q = build(() =>
       useQueryStates(schema)
-        .use(() => ({ api: {}, defaults: [{ q: 'sibling' }] }))
+        .use(() => ({
+          api: {},
+          defaults: [
+            { q: 'sibling' },
+          ],
+        }))
         .use(withRuntimeDefaults())
         .use(withContext({ active: tab })),
     )

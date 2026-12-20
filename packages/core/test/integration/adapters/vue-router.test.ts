@@ -21,7 +21,14 @@ const flush = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 0)
 function makeRouter(options: Pick<RouterOptions, 'parseQuery' | 'stringifyQuery' | 'scrollBehavior'> = {}) {
   return createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/', component: { render: () => null } }],
+    routes: [
+      {
+        path: '/',
+        component: {
+          render: () => null,
+        },
+      },
+    ],
     ...options,
   })
 }
@@ -43,7 +50,10 @@ describe('createVueRouterAdapter', () => {
   describe('query', () => {
     it('reads the current route query', async () => {
       const router = makeRouter()
-      await router.push({ path: '/', query: { q: 'phone' } })
+      await router.push({
+        path: '/',
+        query: { q: 'phone' },
+      })
 
       const adapter = createVueRouterAdapter({ router })
 
@@ -117,7 +127,10 @@ describe('createVueRouterAdapter', () => {
     })
 
     it.each([
-      { name: 'false', options: { scroll: false } },
+      {
+        name: 'false',
+        options: { scroll: false },
+      },
       { name: 'no value', options: {} },
     ])('does not scroll for $name even when the router scrolls', async ({ options }) => {
       const behavior = routerScroll()
@@ -134,7 +147,9 @@ describe('createVueRouterAdapter', () => {
       const { router, adapter } = await setupScroll(behavior)
 
       await adapter.navigate({ q: 'a' }, { scroll: false })
-      await router.push({ query: { q: 'app' } })
+      await router.push({
+        query: { q: 'app' },
+      })
       const to = router.currentRoute.value
 
       expect(scrollFor(router)).toEqual({ top: 0 })
@@ -145,7 +160,9 @@ describe('createVueRouterAdapter', () => {
       const { router, adapter } = await setupScroll()
 
       await adapter.navigate({ q: 'a' }, { scroll: true })
-      await router.push({ query: { q: 'app' } })
+      await router.push({
+        query: { q: 'app' },
+      })
 
       expect(scrollFor(router)).toBeUndefined()
     })
@@ -157,7 +174,9 @@ describe('createVueRouterAdapter', () => {
 
       await expect(adapter.navigate({ q: 'a' }, { scroll: true })).rejects.toThrow()
       removeGuard()
-      await router.push({ query: { q: 'a' } })
+      await router.push({
+        query: { q: 'a' },
+      })
 
       expect(scrollFor(router)).toEqual({ top: 0 })
     })
@@ -165,7 +184,11 @@ describe('createVueRouterAdapter', () => {
     it('carries no value into a navigation a guard redirects', async () => {
       const behavior = routerScroll()
       const { router, adapter } = await setupScroll(behavior)
-      router.beforeEach(to => to.query.q === 'a' ? { query: { q: 'redirected' } } : undefined)
+      router.beforeEach(to => to.query.q === 'a'
+        ? {
+            query: { q: 'redirected' },
+          }
+        : undefined)
 
       await adapter.navigate({ q: 'a' }, { scroll: true })
 
@@ -179,14 +202,18 @@ describe('createVueRouterAdapter', () => {
 
       await adapter.navigate({ q: 'a' }, { scroll: true })
       const superseded = router.currentRoute.value
-      await router.push({ query: { q: 'b' } })
+      await router.push({
+        query: { q: 'b' },
+      })
 
       expect(scrollFor(router, superseded)).toEqual({ top: 0 })
       expect(behavior).toHaveBeenCalledExactlyOnceWith(superseded, START_LOCATION, null)
     })
 
     it('shares one wrapper and one afterEach guard between adapters on a router', async () => {
-      const router = makeRouter({ scrollBehavior: routerScroll() })
+      const router = makeRouter({
+        scrollBehavior: routerScroll(),
+      })
       await router.push('/')
       const afterEach = vi.spyOn(router, 'afterEach')
       const first = createVueRouterAdapter({ router })
@@ -209,14 +236,18 @@ describe('createVueRouterAdapter', () => {
       const replacement = vi.fn<RouterScrollBehavior>(() => ({ top: 50 }))
 
       router.options.scrollBehavior = replacement
-      await router.push({ query: { q: 'app' } })
+      await router.push({
+        query: { q: 'app' },
+      })
       expect(scrollFor(router)).toEqual({ top: 50 })
 
       await adapter.navigate({ q: 'b' }, { scroll: false })
       expect(router.options.scrollBehavior).not.toBe(replacement)
       expect(scrollFor(router)).toBe(false)
 
-      await router.push({ query: { q: 'app-again' } })
+      await router.push({
+        query: { q: 'app-again' },
+      })
       expect(scrollFor(router)).toEqual({ top: 50 })
     })
 
@@ -261,7 +292,10 @@ describe('createVueRouterAdapter', () => {
     it('exposes the configured defaultOptions', () => {
       const router = makeRouter()
 
-      const adapter = createVueRouterAdapter({ router, defaultOptions: { history: 'push' } })
+      const adapter = createVueRouterAdapter({
+        router,
+        defaultOptions: { history: 'push' },
+      })
 
       expect(adapter.defaultOptions).toEqual({ history: 'push' })
     })
@@ -309,7 +343,10 @@ describe('vue router query runtime', () => {
   })
 
   it('confirms duplicate navigation while preserving the parsed query', async () => {
-    const queries: Record<string, ParsedQuery> = { 'value=3': { value: 3 }, 'value=4': { value: 4 } }
+    const queries: Record<string, ParsedQuery> = {
+      'value=3': { value: 3 },
+      'value=4': { value: 4 },
+    }
     const router = makeRouter({
       parseQuery: search => queries[search] as LocationQuery,
       stringifyQuery: query => stringifyQuery(query),
@@ -339,11 +376,36 @@ describe('vue router query runtime', () => {
   })
 
   it.each([
-    { name: 'number', written: '3', committed: 3, external: 4, search: 'value=3', nextSearch: 'value=4' },
-    { name: 'boolean', written: 'true', committed: true, external: false, search: 'value=true', nextSearch: 'value=false' },
-    { name: 'array', written: ['1', '2'], committed: [1, 2], external: [3, 4], search: 'value=1&value=2', nextSearch: 'value=3&value=4' },
+    {
+      name: 'number',
+      written: '3',
+      committed: 3,
+      external: 4,
+      search: 'value=3',
+      nextSearch: 'value=4',
+    },
+    {
+      name: 'boolean',
+      written: 'true',
+      committed: true,
+      external: false,
+      search: 'value=true',
+      nextSearch: 'value=false',
+    },
+    {
+      name: 'array',
+      written: ['1', '2'],
+      committed: [1, 2],
+      external: [3, 4],
+      search: 'value=1&value=2',
+      nextSearch: 'value=3&value=4',
+    },
   ])('adopts later URL changes after a guard reparses $name input', async ({ written, committed, external, search, nextSearch }) => {
-    const queries: Record<string, ParsedQuery> = { '': {}, [search]: { value: committed }, [nextSearch]: { value: external } }
+    const queries: Record<string, ParsedQuery> = {
+      '': {},
+      [search]: { value: committed },
+      [nextSearch]: { value: external },
+    }
     const router = makeRouter({
       parseQuery: search => queries[search] as LocationQuery,
       stringifyQuery: query => stringifyQuery(query),
@@ -355,14 +417,21 @@ describe('vue router query runtime', () => {
       return serialized ? to.fullPath : undefined
     })
 
-    const adapter = createVueRouterAdapter({ router, defaultOptions: { throttleMs: 0 } })
+    const adapter = createVueRouterAdapter({
+      router,
+      defaultOptions: { throttleMs: 0 },
+    })
     const app = createApp({})
     installQueryAdapter(app, adapter)
 
     const scope = effectScope()
     const codec = createCodec<ParsedQueryValue>({
-      parse: raw => structuralEq(raw, written) ? committed : raw,
-      serialize: value => structuralEq(value, committed) ? written : value,
+      parse: raw => structuralEq(raw, written)
+        ? committed
+        : raw,
+      serialize: value => structuralEq(value, committed)
+        ? written
+        : value,
     })
 
     try {
@@ -387,10 +456,15 @@ describe('vue router query runtime', () => {
 describe('provideVueRouterAdapter', () => {
   it('drives useQueryStates end to end', async () => {
     const router = makeRouter()
-    await router.push({ path: '/', query: { q: 'phone' } })
+    await router.push({
+      path: '/',
+      query: { q: 'phone' },
+    })
     await router.isReady()
 
-    const schema = { q: queryParam('q', codecs.string) }
+    const schema = {
+      q: queryParam('q', codecs.string),
+    }
     let states: UseQueryStatesReturn<typeof schema> | undefined
 
     const Child = defineComponent({
@@ -418,7 +492,9 @@ describe('provideVueRouterAdapter', () => {
     await router.push('/')
     await router.isReady()
 
-    const schema = { q: queryParam('q', codecs.string) }
+    const schema = {
+      q: queryParam('q', codecs.string),
+    }
     let states: UseQueryStatesReturn<typeof schema> | undefined
 
     const Child = defineComponent({

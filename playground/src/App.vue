@@ -4,7 +4,9 @@ import { computed, ref, watchEffect } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
 
 // Use `replace` so edits in the demos do not add a history entry on every write.
-provideVueRouterAdapter({ defaultOptions: { history: 'replace' } })
+provideVueRouterAdapter({
+  defaultOptions: { history: 'replace' },
+})
 
 type Mode = 'system' | 'light' | 'dark'
 type Theme = 'dark' | 'light'
@@ -21,7 +23,9 @@ const modes: { value: Mode, label: string }[] = [
 function getInitialMode(): Mode {
   const saved = localStorage.getItem(STORAGE_KEY)
 
-  return saved === 'system' || saved === 'light' || saved === 'dark' ? saved : 'system'
+  return saved === 'system' || saved === 'light' || saved === 'dark'
+    ? saved
+    : 'system'
 }
 
 const mode = ref<Mode>(getInitialMode())
@@ -31,7 +35,9 @@ media.addEventListener('change', (event) => {
   systemTheme.value = event.matches ? 'dark' : 'light'
 })
 
-const theme = computed<Theme>(() => (mode.value === 'system' ? systemTheme.value : mode.value))
+const theme = computed<Theme>(() => (mode.value === 'system'
+  ? systemTheme.value
+  : mode.value))
 
 watchEffect(() => {
   const root = document.documentElement

@@ -15,7 +15,9 @@ export type QueryScalar = string | number | boolean
  */
 export function fromQueryScalar<T>(decode: (value: QueryScalar) => T | undefined): (raw: ParsedQueryValue) => T | undefined {
   return (raw) => {
-    const value = Array.isArray(raw) ? raw[0] : raw
+    const value = Array.isArray(raw)
+      ? raw[0]
+      : raw
 
     if (value === null || value === undefined || typeof value === 'object') {
       return undefined
@@ -37,7 +39,9 @@ export function fromQueryString<T>(decode: (text: string) => T | undefined): (ra
   return (raw) => {
     const text = getQueryString(raw)
 
-    return text === undefined ? undefined : decode(text)
+    return text === undefined
+      ? undefined
+      : decode(text)
   }
 }
 
@@ -50,7 +54,9 @@ export function fromQueryString<T>(decode: (text: string) => T | undefined): (ra
  */
 export function parseNumber(value: QueryScalar): number | undefined {
   if (typeof value === 'number') {
-    return Number.isFinite(value) ? value : undefined
+    return Number.isFinite(value)
+      ? value
+      : undefined
   }
 
   const text = getQueryString(value)
@@ -60,7 +66,9 @@ export function parseNumber(value: QueryScalar): number | undefined {
   }
 
   const parsed = Number(text)
-  return Number.isFinite(parsed) ? parsed : undefined
+  return Number.isFinite(parsed)
+    ? parsed
+    : undefined
 }
 
 /**
@@ -77,5 +85,7 @@ export function parseInteger(value: QueryScalar): number | undefined {
   }
 
   const parsed = parseNumber(value)
-  return parsed !== undefined && Number.isInteger(parsed) ? parsed : undefined
+  return parsed !== undefined && Number.isInteger(parsed)
+    ? parsed
+    : undefined
 }

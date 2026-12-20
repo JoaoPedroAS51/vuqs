@@ -27,7 +27,9 @@ export function createJsonCodec<T>(options: { validate?: ((value: unknown) => T)
       let result: StandardSchemaV1.Result<T> | Promise<StandardSchemaV1.Result<T>>
 
       try {
-        const parsed: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw
+        const parsed: unknown = typeof raw === 'string'
+          ? JSON.parse(raw)
+          : raw
 
         if (!options.validate) {
           return parsed as T

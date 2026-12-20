@@ -97,7 +97,9 @@ export function createQueryPipeline<TSchema extends QueryStateSchema = QueryStat
     } = {},
   ): AnyPipelineDescriptor => ({
     stage,
-    projection: stage === 'read' ? options.projection : undefined,
+    projection: stage === 'read'
+      ? options.projection
+      : undefined,
     optional: options.presence?.optional ?? [],
     required: options.presence?.required ?? [],
     enforce: options.enforce ?? 'default',
@@ -111,7 +113,9 @@ export function createQueryPipeline<TSchema extends QueryStateSchema = QueryStat
       return value
     }
 
-    const projection = context.stage === 'read' ? context.projection : undefined
+    const projection = context.stage === 'read'
+      ? context.projection
+      : undefined
     const verification = presence.beginRun({ stage, projection })
     let current = value
     let index = 0
@@ -125,7 +129,13 @@ export function createQueryPipeline<TSchema extends QueryStateSchema = QueryStat
 
       const output = descriptor.callback(current, context)
 
-      verification.verify({ descriptor, owner, index, input: current, output })
+      verification.verify({
+        descriptor,
+        owner,
+        index,
+        input: current,
+        output,
+      })
 
       current = output
       observe?.(output)

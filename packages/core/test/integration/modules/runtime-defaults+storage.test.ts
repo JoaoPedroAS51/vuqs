@@ -76,7 +76,9 @@ describe('withRuntimeDefaults + withStorage', () => {
     expect(test.query.value).toEqual({ page: '1' })
     expect(state.explicitValues).toEqual({ page: 1 })
     expect(state.values.page).toBe(1)
-    expect(memory.current()).toEqual(expect.objectContaining({ query: { page: '1' } }))
+    expect(memory.current()).toEqual(expect.objectContaining({
+      query: { page: '1' },
+    }))
   })
 
   describe('nested explicit replay', () => {
@@ -89,7 +91,9 @@ describe('withRuntimeDefaults + withStorage', () => {
       const memory = createMemoryStorage(initial)
       const test = setup()
       const state = test.build(() => {
-        const query = useQueryStates({ record: record() })
+        const query = useQueryStates({
+          record: record(),
+        })
 
         return storageFirst
           ? query
@@ -104,35 +108,57 @@ describe('withRuntimeDefaults + withStorage', () => {
     }
 
     it.each(compositionOrders)('leaves defaults dynamic around a stored partial object (%s)', async (_label, storageFirst) => {
-      const { memory, test, state } = mountNested(snapshot({ record: { b: '10' } }), storageFirst)
+      const { memory, test, state } = mountNested(snapshot({
+        record: { b: '10' },
+      }), storageFirst)
 
       await state.storage.ready
       await flushMicrotasks()
 
-      expect(test.query.value).toEqual({ record: { b: '10' } })
+      expect(test.query.value).toEqual({
+        record: { b: '10' },
+      })
       expect(state.explicitValues.record).toEqual({ b: 10 })
-      expect(memory.current()).toEqual(expect.objectContaining({ query: { record: { b: '10' } } }))
+      expect(memory.current()).toEqual(expect.objectContaining({
+        query: {
+          record: { b: '10' },
+        },
+      }))
 
-      state.setDefaults({ record: { a: 5 } })
+      state.setDefaults({
+        record: { a: 5 },
+      })
       expect(state.values.record).toEqual({ a: 5, b: 10 })
 
-      state.setDefaults({ record: { a: 9 } })
+      state.setDefaults({
+        record: { a: 9 },
+      })
       expect(state.values.record).toEqual({ a: 9, b: 10 })
       expect(state.explicitValues.record).toEqual({ b: 10 })
-      expect(test.query.value).toEqual({ record: { b: '10' } })
+      expect(test.query.value).toEqual({
+        record: { b: '10' },
+      })
     })
 
     it.each(compositionOrders)('keeps a stored explicit value equal to the current runtime default (%s)', async (_label, storageFirst) => {
-      const { test, state } = mountNested(snapshot({ record: { a: '5' } }), storageFirst)
+      const { test, state } = mountNested(snapshot({
+        record: { a: '5' },
+      }), storageFirst)
 
-      state.setDefaults({ record: { a: 5 } })
+      state.setDefaults({
+        record: { a: 5 },
+      })
       await state.storage.ready
       await flushMicrotasks()
 
-      expect(test.query.value).toEqual({ record: { a: '5' } })
+      expect(test.query.value).toEqual({
+        record: { a: '5' },
+      })
       expect(state.explicitValues.record).toEqual({ a: 5 })
 
-      state.setDefaults({ record: { a: 9 } })
+      state.setDefaults({
+        record: { a: 9 },
+      })
       expect(state.values.record).toEqual({ a: 5 })
     })
   })

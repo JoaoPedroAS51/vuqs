@@ -168,7 +168,10 @@ async function expectScroll(page: Page, position: ScrollPosition): Promise<void>
 }
 
 function readScroll(page: Page): Promise<ScrollPosition> {
-  return page.evaluate(() => ({ x: Math.round(window.scrollX), y: Math.round(window.scrollY) }))
+  return page.evaluate(() => ({
+    x: Math.round(window.scrollX),
+    y: Math.round(window.scrollY),
+  }))
 }
 
 // Two animation frames cover the DOM update and any scroll queued after it.
