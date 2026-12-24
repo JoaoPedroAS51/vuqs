@@ -39,9 +39,9 @@ catalog:
   turbo: ^2.11.17
   typescript: npm:@typescript/typescript6@6.0.2
   typescript-next: npm:typescript@7.1.2
-  vite: ^8.4.4
+  vite: ^8.4.5
   vitepress: 2.0.0-alpha.21
   vitest: ^5.1.2
   vue: ^3.5.48
   vue-router: ^5.7.6
-  vue-tsc: ^3.4.3
+  vue-tsc: ^3.4.4
